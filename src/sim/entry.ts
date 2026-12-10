@@ -106,6 +106,12 @@ function setup(digikey: DigiKeyConfig, sc?: SimCacheConfig): typeof stats {
   return stats;
 }
 
+/** For other Sim bundles (e.g. sim/hw-pipeline-v2/build-src/fixentry.ts): call instead of configure() to use digikey_cache. */
+export const DIGIKEY_CACHE_TABLE = { workspaceId: "7b81b770-63cb-4230-81c5-0382ae73c9c1", tableId: "tbl_325050b709e04dfc828112ae093c84df" };
+export function configureWithSimCache(digikey: DigiKeyConfig, apiKey?: string): typeof stats {
+  return setup(digikey, { apiKey, ...DIGIKEY_CACHE_TABLE });
+}
+
 const cacheLog = (s: typeof stats) =>
   `digikey_cache: ${s.hits} hits, ${s.writes} new rows (DigiKey API calls), ${s.misses} misses, ${s.errors} errors`;
 
