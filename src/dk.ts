@@ -1,15 +1,42 @@
 // DigiKey CLI:
-//   npm run dk -- part <MPN> [qty]                   one part, normalized
-//   npm run dk -- search "<keywords>" [limit]        candidates for part selection
-//   npm run dk -- subs <MPN>                          DigiKey substitutes
-//   npm run dk -- bom <file.csv> [buildQty]          every BOM line -> out/<name>.lookup.json
+//   npm run dk -- part <MPN> [qty]                         one part, normalized
+//   npm run dk -- search "<keywords>" [limit]              candidates for part selection
+//   npm run dk -- subs <MPN>                                DigiKey substitutes
+//   npm run dk -- bom <file.csv> [buildQty] [rules.json]   lookup + score every line -> out/<name>.lookup.json, out/<name>.score.json
+//   npm run dk -- score <name.lookup.json> [rules.json]    re-score a saved lookup offline (no API calls)
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { lookupMpn, search, substitutes } from "./digikey.ts";
-import { lookupBom, parseBom } from "./bom.ts";
+import { lookupBom, parseBom, type BomLineLookup } from "./bom.ts";
+import { scoreBom, type CompanyRule, type ScoredLine, type ScoreSummary } from "./score.ts";
 
-const [cmd, arg, extra] = process.argv.slice(2);
+const [cmd, arg, extra, extra2] = process.argv.slice(2);
 const print = (x: unknown) => console.log(JSON.stringify(x, null, 2));
+
+const ICON: Record<string, string> = { red: "🔴", yellow: "🟡", green: "🟢", skipped: "⚪" };
+
+async function loadRules(path?: string): Promise<CompanyRule[]> {
+  if (!path) return [];
+  const data = JSON.parse(await readFile(path, "utf8"));
+  return Array.isArray(data) ? data : (data.rules ?? []);
+}
+
+async function writeScore(stem: string, source: string, buildQty: number, lines: BomLineLookup[], rules: CompanyRule[]) {
+  const { lines: scored, summary } = scoreBom(lines, rules);
+  const file = `out/${stem}.score.json`;
+  await writeFile(file, JSON.stringify({ source, buildQty, rules, generatedAt: new Date().toISOString(), summary, lines: scored }, null, 2));
+  printScore(scored, summary);
+  console.log(`\nwrote ${file}`);
+}
+
+function printScore(lines: ScoredLine[], s: ScoreSummary) {
+  for (const l of lines) {
+    const bad = l.signals.filter((x) => x.level !== "green").map((x) => `${x.signal}: ${x.reason}`);
+    const cost = l.extendedCost !== undefined ? `$${l.extendedCost.toFixed(2)}` : "";
+    console.log(`${ICON[l.overall]} ${String(l.line).padStart(3)} ${(l.mpn || "(no MPN)").padEnd(24)} ${cost.padStart(9)}  ${bad.join(" | ")}`);
+  }
+  console.log(`\n${ICON.red} ${s.red}  ${ICON.yellow} ${s.yellow}  ${ICON.green} ${s.green}  ${ICON.skipped} ${s.skipped}   total $${s.totalCost.toFixed(2)}${s.unpricedLines ? ` (+${s.unpricedLines} unpriced lines)` : ""}`);
+}
 
 try {
   if (cmd === "part" && arg) print(await lookupMpn(arg, Number(extra) || 1));
@@ -20,20 +47,18 @@ try {
     const lines = parseBom(await readFile(arg, "utf8"));
     const results = await lookupBom(lines, buildQty);
     await mkdir("out", { recursive: true });
-    const file = `out/${basename(arg).replace(/\.csv$/i, "")}.lookup.json`;
-    await writeFile(file, JSON.stringify({ bom: arg, buildQty, generatedAt: new Date().toISOString(), lines: results }, null, 2));
-    for (const r of results) {
-      const p = r.lookup.part;
-      const status = r.dnp
-        ? "DNP"
-        : p
-          ? `${p.lifecycle}, stock ${p.stock}/${r.requiredQty}, ${p.unitPrice !== undefined ? `$${p.unitPrice}` : "no price"}, lead ${p.leadWeeks ?? "?"}w`
-          : `${r.lookup.match} (${r.lookup.candidates.length} candidates)`;
-      console.log(`${String(r.line).padStart(3)} ${(r.mpn || r.description).padEnd(28)} ${status}${r.issues.length ? `  ! ${r.issues.join("; ")}` : ""}`);
-    }
-    console.log(`\nwrote ${file}`);
+    const stem = basename(arg).replace(/\.csv$/i, "");
+    await writeFile(`out/${stem}.lookup.json`, JSON.stringify({ bom: arg, buildQty, generatedAt: new Date().toISOString(), lines: results }, null, 2));
+    console.log(`wrote out/${stem}.lookup.json\n`);
+    await writeScore(stem, arg, buildQty, results, await loadRules(extra2));
+  } else if (cmd === "score" && arg) {
+    const saved = JSON.parse(await readFile(arg, "utf8")) as { bom: string; buildQty: number; lines: BomLineLookup[] };
+    await mkdir("out", { recursive: true });
+    await writeScore(basename(arg).replace(/\.lookup\.json$/i, ""), arg, saved.buildQty, saved.lines, await loadRules(extra));
   } else {
-    console.error('usage: npm run dk -- part <MPN> [qty] | search "<keywords>" [limit] | subs <MPN> | bom <file.csv> [buildQty]');
+    console.error(
+      'usage: npm run dk -- part <MPN> [qty] | search "<keywords>" [limit] | subs <MPN> | bom <file.csv> [buildQty] [rules.json] | score <x.lookup.json> [rules.json]',
+    );
     process.exit(1);
   }
 } catch (e) {

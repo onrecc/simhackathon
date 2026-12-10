@@ -1,0 +1,581 @@
+{
+  "source": "out/demo-bom.lookup.json",
+  "buildQty": 100,
+  "rules": [
+    {
+      "rule_id": "R1",
+      "field": "stock",
+      "op": "gte",
+      "value": 1000,
+      "reason": "no parts under 1k stock for a pilot build (manager, checkpoint 2)",
+      "level": "red",
+      "active": true
+    },
+    {
+      "rule_id": "R2",
+      "field": "manufacturer",
+      "op": "not_in",
+      "value": [
+        "FTDI, Future Technology Devices International Ltd"
+      ],
+      "reason": "avoid FTDI after EOL churn (example rule)",
+      "level": "yellow",
+      "active": true
+    }
+  ],
+  "generatedAt": "2026-12-10T01:29:58.219Z",
+  "summary": {
+    "red": 8,
+    "yellow": 3,
+    "green": 3,
+    "skipped": 1,
+    "totalCost": 1562.72,
+    "unpricedLines": 4
+  },
+  "lines": [
+    {
+      "line": 2,
+      "designators": [
+        "U1"
+      ],
+      "mpn": "ESP32-S3-WROOM-1-N8R8",
+      "manufacturer": "Espressif Systems",
+      "requiredQty": 100,
+      "digikeyPn": "5407-ESP32-S3-WROOM-1-N8R8CT-ND",
+      "productUrl": "https://www.digikey.com/en/products/detail/espressif-systems/ESP32-S3-WROOM-1-N8R8/15295891",
+      "overall": "yellow",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "green",
+          "reason": "exact MPN match"
+        },
+        {
+          "signal": "lifecycle",
+          "level": "green",
+          "reason": "Active"
+        },
+        {
+          "signal": "stock",
+          "level": "green",
+          "reason": "stock 6468 >= 3x required 100"
+        },
+        {
+          "signal": "compliance",
+          "level": "yellow",
+          "reason": "Unknown"
+        }
+      ],
+      "unitPrice": 4.7741,
+      "extendedCost": 477.41
+    },
+    {
+      "line": 3,
+      "designators": [
+        "U2"
+      ],
+      "mpn": "TPS63020DSJR",
+      "manufacturer": "Texas Instruments",
+      "requiredQty": 100,
+      "digikeyPn": "296-36491-1-ND",
+      "productUrl": "https://www.digikey.com/en/products/detail/texas-instruments/TPS63020DSJR/2353761",
+      "overall": "red",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "green",
+          "reason": "exact MPN match"
+        },
+        {
+          "signal": "lifecycle",
+          "level": "green",
+          "reason": "Active"
+        },
+        {
+          "signal": "stock",
+          "level": "red",
+          "reason": "stock 0 < required 100"
+        },
+        {
+          "signal": "lead_time",
+          "level": "red",
+          "reason": "lead 26 w > 16 w"
+        },
+        {
+          "signal": "compliance",
+          "level": "green",
+          "reason": "ROHS3 Compliant"
+        },
+        {
+          "signal": "rule:R1",
+          "level": "red",
+          "reason": "company rule: stock gte 1000 (no parts under 1k stock for a pilot build (manager, checkpoint 2))"
+        }
+      ],
+      "unitPrice": 2.3672,
+      "extendedCost": 236.72
+    },
+    {
+      "line": 4,
+      "designators": [
+        "U3"
+      ],
+      "mpn": "LM1117-3.3",
+      "manufacturer": "",
+      "requiredQty": 100,
+      "overall": "yellow",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "yellow",
+          "reason": "ambiguous match; closest: LM1117MPX-3.3/NOPB, LM1117IMPX-3.3/NOPB, LM1117IDTX-3.3/NOPB"
+        }
+      ]
+    },
+    {
+      "line": 5,
+      "designators": [
+        "U4"
+      ],
+      "mpn": "ATMEGA328P-PU",
+      "manufacturer": "Microchip Technology",
+      "requiredQty": 100,
+      "digikeyPn": "ATMEGA328P-PU-ND",
+      "productUrl": "https://www.digikey.com/en/products/detail/microchip-technology/ATMEGA328P-PU/1914589",
+      "overall": "green",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "green",
+          "reason": "exact MPN match"
+        },
+        {
+          "signal": "lifecycle",
+          "level": "green",
+          "reason": "Active"
+        },
+        {
+          "signal": "stock",
+          "level": "green",
+          "reason": "stock 31539 >= 3x required 100"
+        },
+        {
+          "signal": "compliance",
+          "level": "green",
+          "reason": "ROHS3 Compliant"
+        }
+      ],
+      "unitPrice": 2.39,
+      "extendedCost": 239
+    },
+    {
+      "line": 6,
+      "designators": [
+        "U5"
+      ],
+      "mpn": "FT232RL-REEL",
+      "manufacturer": "FTDI, Future Technology Devices International Ltd",
+      "requiredQty": 100,
+      "digikeyPn": "768-1007-1-ND",
+      "productUrl": "https://www.digikey.com/en/products/detail/ftdi-future-technology-devices-international-ltd/FT232RL-REEL/1836385",
+      "overall": "red",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "green",
+          "reason": "exact MPN match"
+        },
+        {
+          "signal": "lifecycle",
+          "level": "red",
+          "reason": "Obsolete, last buy 2024-06-01T05:00:00+00:00"
+        },
+        {
+          "signal": "stock",
+          "level": "red",
+          "reason": "stock 0 < required 100"
+        },
+        {
+          "signal": "lead_time",
+          "level": "red",
+          "reason": "lead 50 w > 16 w"
+        },
+        {
+          "signal": "stocking",
+          "level": "yellow",
+          "reason": "DigiKey does not normally stock this part"
+        },
+        {
+          "signal": "compliance",
+          "level": "green",
+          "reason": "ROHS3 Compliant"
+        },
+        {
+          "signal": "rule:R1",
+          "level": "red",
+          "reason": "company rule: stock gte 1000 (no parts under 1k stock for a pilot build (manager, checkpoint 2))"
+        },
+        {
+          "signal": "rule:R2",
+          "level": "yellow",
+          "reason": "company rule: manufacturer not_in [\"FTDI, Future Technology Devices International Ltd\"] (avoid FTDI after EOL churn (example rule))"
+        }
+      ],
+      "unitPrice": 4.8,
+      "extendedCost": 480
+    },
+    {
+      "line": 7,
+      "designators": [
+        "R1",
+        "R2",
+        "R5"
+      ],
+      "mpn": "",
+      "manufacturer": "",
+      "requiredQty": 300,
+      "overall": "red",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "red",
+          "reason": "no MPN; 5 candidates from description"
+        }
+      ]
+    },
+    {
+      "line": 8,
+      "designators": [
+        "R3"
+      ],
+      "mpn": "RC0603FR-07100KL",
+      "manufacturer": "YAGEO",
+      "requiredQty": 100,
+      "digikeyPn": "311-100KHRCT-ND",
+      "productUrl": "https://www.digikey.com/en/products/detail/yageo/RC0603FR-07100KL/726889",
+      "overall": "red",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "yellow",
+          "reason": "duplicate MPN on another line"
+        },
+        {
+          "signal": "lifecycle",
+          "level": "green",
+          "reason": "Active"
+        },
+        {
+          "signal": "stock",
+          "level": "red",
+          "reason": "stock 0 < required 100"
+        },
+        {
+          "signal": "lead_time",
+          "level": "red",
+          "reason": "lead 24 w > 16 w"
+        },
+        {
+          "signal": "compliance",
+          "level": "green",
+          "reason": "ROHS3 Compliant"
+        },
+        {
+          "signal": "rule:R1",
+          "level": "red",
+          "reason": "company rule: stock gte 1000 (no parts under 1k stock for a pilot build (manager, checkpoint 2))"
+        }
+      ],
+      "unitPrice": 0.0136,
+      "extendedCost": 1.36
+    },
+    {
+      "line": 9,
+      "designators": [
+        "R4"
+      ],
+      "mpn": "RC0603FR-07100KL",
+      "manufacturer": "YAGEO",
+      "requiredQty": 100,
+      "digikeyPn": "311-100KHRCT-ND",
+      "productUrl": "https://www.digikey.com/en/products/detail/yageo/RC0603FR-07100KL/726889",
+      "overall": "red",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "yellow",
+          "reason": "duplicate MPN on another line"
+        },
+        {
+          "signal": "lifecycle",
+          "level": "green",
+          "reason": "Active"
+        },
+        {
+          "signal": "stock",
+          "level": "red",
+          "reason": "stock 0 < required 100"
+        },
+        {
+          "signal": "lead_time",
+          "level": "red",
+          "reason": "lead 24 w > 16 w"
+        },
+        {
+          "signal": "compliance",
+          "level": "green",
+          "reason": "ROHS3 Compliant"
+        },
+        {
+          "signal": "rule:R1",
+          "level": "red",
+          "reason": "company rule: stock gte 1000 (no parts under 1k stock for a pilot build (manager, checkpoint 2))"
+        }
+      ],
+      "unitPrice": 0.0136,
+      "extendedCost": 1.36
+    },
+    {
+      "line": 10,
+      "designators": [
+        "C1"
+      ],
+      "mpn": "GRM188R61A106KE69D",
+      "manufacturer": "Murata Electronics",
+      "requiredQty": 400,
+      "digikeyPn": "490-10474-1-ND",
+      "productUrl": "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61A106KE69D/5026392",
+      "overall": "red",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "yellow",
+          "reason": "qty 4 != 1 designators"
+        },
+        {
+          "signal": "lifecycle",
+          "level": "green",
+          "reason": "Active"
+        },
+        {
+          "signal": "stock",
+          "level": "red",
+          "reason": "stock 0 < required 400"
+        },
+        {
+          "signal": "lead_time",
+          "level": "red",
+          "reason": "lead 19 w > 16 w"
+        },
+        {
+          "signal": "orderable",
+          "level": "red",
+          "reason": "no DigiKey price: not orderable now"
+        },
+        {
+          "signal": "stocking",
+          "level": "yellow",
+          "reason": "DigiKey does not normally stock this part"
+        },
+        {
+          "signal": "compliance",
+          "level": "green",
+          "reason": "ROHS3 Compliant"
+        },
+        {
+          "signal": "rule:R1",
+          "level": "red",
+          "reason": "company rule: stock gte 1000 (no parts under 1k stock for a pilot build (manager, checkpoint 2))"
+        }
+      ]
+    },
+    {
+      "line": 11,
+      "designators": [
+        "C2"
+      ],
+      "mpn": "CL10B104KB8NNNC",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "requiredQty": 200,
+      "digikeyPn": "1276-1000-1-ND",
+      "productUrl": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL10B104KB8NNNC/3886658",
+      "overall": "red",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "yellow",
+          "reason": "qty 2 != 1 designators"
+        },
+        {
+          "signal": "lifecycle",
+          "level": "green",
+          "reason": "Active"
+        },
+        {
+          "signal": "stock",
+          "level": "red",
+          "reason": "stock 0 < required 200"
+        },
+        {
+          "signal": "lead_time",
+          "level": "red",
+          "reason": "lead 61 w > 16 w"
+        },
+        {
+          "signal": "compliance",
+          "level": "green",
+          "reason": "ROHS3 Compliant"
+        },
+        {
+          "signal": "rule:R1",
+          "level": "red",
+          "reason": "company rule: stock gte 1000 (no parts under 1k stock for a pilot build (manager, checkpoint 2))"
+        }
+      ],
+      "unitPrice": 0.0185,
+      "extendedCost": 3.7
+    },
+    {
+      "line": 12,
+      "designators": [
+        "C3"
+      ],
+      "mpn": "",
+      "manufacturer": "",
+      "requiredQty": 100,
+      "overall": "red",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "red",
+          "reason": "no MPN; 5 candidates from description"
+        }
+      ]
+    },
+    {
+      "line": 13,
+      "designators": [
+        "D1"
+      ],
+      "mpn": "150060RS75000",
+      "manufacturer": "Würth Elektronik",
+      "requiredQty": 100,
+      "digikeyPn": "732-4978-1-ND",
+      "productUrl": "https://www.digikey.com/en/products/detail/würth-elektronik/150060RS75000/4489901",
+      "overall": "green",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "green",
+          "reason": "exact MPN match"
+        },
+        {
+          "signal": "lifecycle",
+          "level": "green",
+          "reason": "Active"
+        },
+        {
+          "signal": "stock",
+          "level": "green",
+          "reason": "stock 225944 >= 3x required 100"
+        },
+        {
+          "signal": "compliance",
+          "level": "green",
+          "reason": "ROHS3 Compliant"
+        }
+      ],
+      "unitPrice": 0.1239,
+      "extendedCost": 12.39
+    },
+    {
+      "line": 14,
+      "designators": [
+        "J1"
+      ],
+      "mpn": "USB4105-GF-A",
+      "manufacturer": "GCT",
+      "requiredQty": 100,
+      "digikeyPn": "2073-USB4105-GF-ACT-ND",
+      "productUrl": "https://www.digikey.com/en/products/detail/gct/USB4105-GF-A/11198441",
+      "overall": "green",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "green",
+          "reason": "exact MPN match"
+        },
+        {
+          "signal": "lifecycle",
+          "level": "green",
+          "reason": "Active"
+        },
+        {
+          "signal": "stock",
+          "level": "green",
+          "reason": "stock 297457 >= 3x required 100"
+        },
+        {
+          "signal": "compliance",
+          "level": "green",
+          "reason": "ROHS3 Compliant"
+        }
+      ],
+      "unitPrice": 0.5745,
+      "extendedCost": 57.45
+    },
+    {
+      "line": 15,
+      "designators": [
+        "J2"
+      ],
+      "mpn": "",
+      "manufacturer": "",
+      "requiredQty": 0,
+      "overall": "skipped",
+      "signals": [
+        {
+          "signal": "dnp",
+          "level": "green",
+          "reason": "do not populate"
+        }
+      ]
+    },
+    {
+      "line": 16,
+      "designators": [
+        "Y1"
+      ],
+      "mpn": "ABM8-16.000MHZ-B2-T",
+      "manufacturer": "Abracon LLC",
+      "requiredQty": 100,
+      "digikeyPn": "535-9134-1-ND",
+      "productUrl": "https://www.digikey.com/en/products/detail/abracon-llc/ABM8-16-000MHZ-B2-T/675329",
+      "overall": "yellow",
+      "signals": [
+        {
+          "signal": "data_quality",
+          "level": "yellow",
+          "reason": "MPN formatting differs (BOM: ABM8-16.000MHZ-B2T, DigiKey: ABM8-16.000MHZ-B2-T)"
+        },
+        {
+          "signal": "lifecycle",
+          "level": "green",
+          "reason": "Active"
+        },
+        {
+          "signal": "stock",
+          "level": "green",
+          "reason": "stock 27401 >= 3x required 100"
+        },
+        {
+          "signal": "compliance",
+          "level": "green",
+          "reason": "ROHS3 Compliant"
+        }
+      ],
+      "unitPrice": 0.5333,
+      "extendedCost": 53.33
+    }
+  ]
+}

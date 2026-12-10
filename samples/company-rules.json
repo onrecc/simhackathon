@@ -1,0 +1,20 @@
+[
+  {
+    "rule_id": "R1",
+    "field": "stock",
+    "op": "gte",
+    "value": 1000,
+    "reason": "no parts under 1k stock for a pilot build (manager, checkpoint 2)",
+    "level": "red",
+    "active": true
+  },
+  {
+    "rule_id": "R2",
+    "field": "manufacturer",
+    "op": "not_in",
+    "value": ["FTDI, Future Technology Devices International Ltd"],
+    "reason": "avoid FTDI after EOL churn (example rule)",
+    "level": "yellow",
+    "active": true
+  }
+]
