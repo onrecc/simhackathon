@@ -1,0 +1,140 @@
+{
+ "source": "HW Design Pipeline v2 run d15f9656 (2026-12-10T02:04Z), case A sEMG",
+ "requirements": {
+  "power_source": "Single-cell Li-ion/LiPo battery (1S, 3.7 V nominal) with on-board USB-C charging",
+  "vin_min_v": 3.4,
+  "vin_max_v": 4.2,
+  "rail_v": 3.3,
+  "rail_max_ma": 50,
+  "channels": 2,
+  "interfaces": [
+   "SPI (MCU to biopotential AFE)",
+   "BLE 5 wireless data link",
+   "USB-C (5 V charging input only)",
+   "SWD (programming/debug)",
+   "I2C (battery fuel gauge, optional)"
+  ],
+  "constraints": [
+   "Assumed battery is 1S Li-ion/LiPo: 3.4 V usable minimum, 4.2 V full charge; undervoltage cutoff at or above 3.0 V via protection IC",
+   "Per rule L-LDO-DROPOUT, the 3.3 V rail must use a switching regulator, not an LDO. A buck-boost converter is preferred to hold regulation across the full 3.4-4.2 V range.",
+   "Switching regulator should switch at 1 MHz or higher, or be synchronized, so its fundamental and harmonics stay well outside the sEMG band. Add LC post-filtering or ferrite isolation on the AFE analog supply.",
+   "Rail budget of 50 mA max is an assumption: AFE about 1-5 mA, BLE MCU peak TX about 15-20 mA, LEDs/misc about 5 mA, plus margin",
+   "sEMG signal band is 20-500 Hz; AFE sample rate must be at least 1 kSPS per channel, with resolution of at least 16 bit (24-bit delta-sigma AFE preferred)",
+   "AFE input-referred noise must be 5 uVpp or less over 20-500 Hz; CMRR at 50/60 Hz must be at least 100 dB; input impedance must be at least 1 GOhm",
+   "Electrodes: 2 differential pairs plus 1 reference/bias (right-leg drive) electrode",
+   "Electrode inputs need ESD protection and series current-limiting resistors so that DC patient leakage stays at 10 uA or less, per IEC 60601-1 practice",
+   "Board must not have a galvanic connection to mains while electrodes are attached. Measurement must be disabled, or the board isolated, while USB charging.",
+   "Per rule R2, no FTDI (Future Technology Devices International Ltd) parts are allowed. Use the MCU's native USB or omit USB data entirely.",
+   "Per rule R1, every BOM part must have distributor stock of 1000 units or more",
+   "Build quantity is 10 boards; prefer commonly stocked parts in 0402/0603 or larger packages for prototype assembly",
+   "Target runtime of 8 hours or more on a battery of about 300 mAh or larger is an assumption"
+  ]
+ },
+ "picks": [
+  {
+   "block_id": "afe",
+   "refdes": "U2",
+   "mpn": "ADS1292RIPBSR",
+   "manufacturer": "Texas Instruments",
+   "qty_per_board": 1,
+   "role": "other",
+   "reason": "2-channel 24-bit delta-sigma biopotential AFE with PGA, integrated RLD amplifier, lead-off detection, SPI and DRDY. Up to 8 kSPS, about 8 uVpp-class noise at low gain and well under 5 uVpp in the 20-500 Hz band at gain 6-12, CMRR about 105 dB, high input impedance. TQFP-32 package suits prototype assembly."
+  },
+  {
+   "block_id": "electrode_protection",
+   "refdes": "D1-D3",
+   "mpn": "BAV199,215",
+   "manufacturer": "Nexperia",
+   "qty_per_board": 3,
+   "role": "other",
+   "reason": "Picoamp-leakage dual diodes in SOT-23 that clamp each electrode line (IN1P/N, IN2P/N, RLD) to the rails behind the series resistors. Leakage is far below 1 nA, so DC accuracy and CMRR are preserved."
+  },
+  {
+   "block_id": "electrode_protection",
+   "refdes": "D4-D5",
+   "mpn": "TPD4E05U06DQAR",
+   "manufacturer": "Texas Instruments",
+   "qty_per_board": 2,
+   "role": "other",
+   "reason": "4-channel, ultra-low-capacitance (about 0.5 pF) ESD array rated IEC 61000-4-2 +/-12 kV contact, placed at the electrode connector. The 5 electrode lines are covered across 2 devices."
+  },
+  {
+   "block_id": "electrode_protection",
+   "refdes": "R1-R5",
+   "mpn": "ERJ-2RKF4992X",
+   "manufacturer": "Panasonic",
+   "qty_per_board": 5,
+   "role": "other",
+   "reason": "49.9 kOhm 1% 0402 series current-limiting resistor on each electrode line. It keeps patient DC current well under 10 uA under single fault. 1% tolerance gives a matched RC with the filter capacitors on each differential pair."
+  },
+  {
+   "block_id": "mcu_ble",
+   "refdes": "U3",
+   "mpn": "NRF52832-QFAA-R",
+   "manufacturer": "Nordic Semiconductor",
+   "qty_per_board": 1,
+   "role": "other",
+   "reason": "BLE 5 SoC (Cortex-M4F) drawing about 5.3 mA TX at 0 dBm with the internal DC-DC, well under the 20 mA limit. It has an SPI master up to 8 MHz, TWI/I2C master, SWD, and GPIO interrupts. No USB bridge is needed, consistent with R2 (no FTDI). It is widely stocked."
+  },
+  {
+   "block_id": "charge_interlock",
+   "refdes": "U4",
+   "mpn": "TPS22918DBVR",
+   "manufacturer": "Texas Instruments",
+   "qty_per_board": 1,
+   "role": "other",
+   "reason": "Load switch in SOT-23-6 that gates the filtered AFE rail. Its ON pin is pulled low in hardware whenever VBUS is present, so AFE power and RLD drive are removed independently of firmware. Quick output discharge removes bias from the electrodes."
+  },
+  {
+   "block_id": "charge_interlock",
+   "refdes": "Q1",
+   "mpn": "2N7002,215",
+   "manufacturer": "Nexperia",
+   "qty_per_board": 1,
+   "role": "other",
+   "reason": "N-MOSFET inverter driven by a VBUS divider. It pulls the load-switch ON pin low during USB charging, and the same VBUS-detect node gives the MCU a readable status."
+  },
+  {
+   "block_id": "fuel_gauge",
+   "refdes": "U5",
+   "mpn": "LC709203FQH-01TWG",
+   "manufacturer": "onsemi",
+   "qty_per_board": 1,
+   "role": "other",
+   "reason": "1S Li-ion I2C fuel gauge (HG-CVR algorithm, no sense resistor) with about 15 uA operating current, meeting the under-20 uA requirement. WDFN-12 package."
+  },
+  {
+   "block_id": "debug_ui",
+   "refdes": "J2",
+   "mpn": "FTSH-105-01-F-DV-K",
+   "manufacturer": "Samtec",
+   "qty_per_board": 1,
+   "role": "other",
+   "reason": "Standard 10-pin 1.27 mm Cortex SWD header, connected to SWDIO/SWCLK/nRESET."
+  },
+  {
+   "block_id": "debug_ui",
+   "refdes": "LED1-LED2",
+   "mpn": "LTST-C191KGKT",
+   "manufacturer": "Lite-On",
+   "qty_per_board": 2,
+   "role": "other",
+   "reason": "0603 green status LEDs. They remain visible at the 1-2 mA drive current."
+  },
+  {
+   "block_id": "debug_ui",
+   "refdes": "SW1",
+   "mpn": "PTS810 SJM 250 SMTR LFS",
+   "manufacturer": "C&K",
+   "qty_per_board": 1,
+   "role": "other",
+   "reason": "Small SMD tactile user button that is commonly stocked."
+  }
+ ],
+ "regulator_candidates": [
+  "TPS63802DLAR",
+  "TPS63020DSJR",
+  "TPS63001DRCR"
+ ],
+ "seed_regulator": "MCP1700T-3302E/TT"
+}

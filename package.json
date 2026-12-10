@@ -13,7 +13,9 @@
     "pipe": "node --env-file-if-exists=.env src/cli.ts pipe",
     "typecheck": "tsc --noEmit",
     "build:sim": "node scripts/build-sim.ts",
-    "test:sim": "node --env-file-if-exists=.env scripts/test-sim.ts"
+    "test:sim": "node --env-file-if-exists=.env scripts/test-sim.ts",
+    "build:electrical": "node scripts/build-electrical.ts",
+    "test:electrical": "node --env-file-if-exists=.env scripts/test-electrical.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
