@@ -231,11 +231,6 @@ async function dk(path: string, init: { method?: "GET" | "POST"; body?: unknown 
     await cache.set(key, { at: Date.now(), status: 404, data: null }).catch(() => {});
     throw new DigiKeyHttpError(404, `DigiKey 404 for ${path}`);
   }
-  if (res.status === 429) {
-    const reset = res.headers.get("x-ratelimit-resettime");
-    const keys = cfg().backup?.clientId || usingBackup ? "both DigiKey API keys (primary and backup)" : "the DigiKey API key";
-    throw new DigiKeyHttpError(429, `DigiKey API quota used up on ${keys}${reset ? `, resets ${reset}` : ""}: part not verified`);
-  }
   if (!res.ok) {
     const hint = res.status === 403 ? " (is the app subscribed to Product Information v4?)" : "";
     throw new DigiKeyHttpError(res.status, `DigiKey ${res.status}${hint}: ${(await res.text()).slice(0, 300)}`);
