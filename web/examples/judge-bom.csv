@@ -1,0 +1,8 @@
+Designator,Qty,Manufacturer,MPN,Description,Footprint,DNP
+U1,1,Espressif,ESP32-S3-WROOM-1-N8R8,WiFi/BLE module,ESP32-S3-WROOM-1,
+Y1,1,Abracon,ABM8-16.000MHZ-B2T,16MHz crystal,Crystal_SMD_3225,
+U2,1,FTDI,FT232RL-REEL,USB-UART bridge,SSOP-28,
+"R1,R2",2,,,10k 0603,R_0603,
+R3,1,Yageo,RC0603FR-07100KL,100k 1% 0603,R_0603,
+C1,1,Samsung,CL10B104KB8NNNC,100nF 50V X7R 0603,C_0603,
+J1,1,GCT,USB4105-GF-A,USB-C receptacle,USB_C_Receptacle,

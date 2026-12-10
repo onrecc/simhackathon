@@ -1,5 +1,6 @@
 // API for the web front-end. Static files in web/ are served by the assets binding.
-//   POST /api/run        {spec, build_qty?, seed_regulator?} -> {id}
+//   POST /api/run        {bom_csv, context?, build_qty?} -> {id}   BOM Review Stage (id starts "bom-")
+//                        {spec, build_qty?, seed_regulator?} -> {id}   HW Design Pipeline v2
 //   GET  /api/run?id=ID  -> RunView (see web/app.js header)
 
 interface Env {
@@ -8,6 +9,7 @@ interface Env {
   SIM_BASE_URL: string;
   SIM_WORKSPACE_ID: string;
   SIM_WORKFLOW_ID: string;
+  BOM_WORKFLOW_ID: string;
   SIM_RUN_SOURCE: string;
 }
 
@@ -27,8 +29,30 @@ async function sim(env: Env, path: string, init: RequestInit = {}) {
   return body;
 }
 
+const workflowFor = (id: string, env: Env) => (id.startsWith("bom-") ? env.BOM_WORKFLOW_ID : env.SIM_WORKFLOW_ID);
+
+async function execute(env: Env, id: string, input: Record<string, unknown>) {
+  const body =
+    env.SIM_RUN_SOURCE === "draft"
+      ? { input, run: { source: "draft" }, waitTimeoutSeconds: 1 }
+      : { input, async: true };
+  const r = await sim(env, `/api/v2/workflows/${workflowFor(id, env)}/execute`, {
+    method: "POST",
+    headers: { "X-Run-Id": id },
+    body: JSON.stringify(body),
+  });
+  return json({ id: r?.data?.runId ?? id });
+}
+
 async function startRun(req: Request, env: Env) {
   const b = (await req.json().catch(() => ({}))) as any;
+  if (b.bom_csv !== undefined) {
+    const bom = String(b.bom_csv).trim();
+    if (bom.length < 10 || bom.length > 100_000 || !bom.includes("\n")) return json({ error: "BOM must be a CSV with a header row and at least one line" }, 400);
+    const id = `bom-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 6)}`;
+    // context is not a BOM Review Stage input yet; kept off the request so Sim doesn't reject it.
+    return execute(env, id, { bom_csv: bom, build_qty: Number(b.build_qty) || 100 });
+  }
   const spec = String(b.spec ?? "").trim();
   if (spec.length < 5 || spec.length > 4000) return json({ error: "spec must be 5-4000 characters" }, 400);
 
@@ -44,17 +68,7 @@ async function startRun(req: Request, env: Env) {
     run_id: id,
   };
   if (b.seed_regulator) input.seed_regulator = String(b.seed_regulator);
-
-  const body =
-    env.SIM_RUN_SOURCE === "draft"
-      ? { input, run: { source: "draft" }, waitTimeoutSeconds: 1 }
-      : { input, async: true };
-  const r = await sim(env, `/api/v2/workflows/${env.SIM_WORKFLOW_ID}/execute`, {
-    method: "POST",
-    headers: { "X-Run-Id": id },
-    body: JSON.stringify(body),
-  });
-  return json({ id: r?.data?.runId ?? id });
+  return execute(env, id, input);
 }
 
 async function stageRows(env: Env, runId: string) {
@@ -71,15 +85,18 @@ async function stageRows(env: Env, runId: string) {
 }
 
 async function getRun(id: string, env: Env) {
-  const r = await sim(env, `/api/v2/workflows/${env.SIM_WORKFLOW_ID}/runs/${encodeURIComponent(id)}?includeOutput=true`);
+  const r = await sim(env, `/api/v2/workflows/${workflowFor(id, env)}/runs/${encodeURIComponent(id)}?includeOutput=true`);
   const run = r?.data ?? {};
   // The Response block arrives wrapped as {data, status, headers}.
   const output = run.status === "completed" ? run.output?.data ?? run.output ?? null : null;
   // Fallback until the workflow honours start.run_id: the pipeline's own id arrives with the output.
-  let stages = await stageRows(env, id);
+  const kind = id.startsWith("bom-") ? "bom" : "design";
+  // The BOM Review Stage writes no stage_log rows; app.js derives its steps from the output.
+  let stages = kind === "bom" ? [] : await stageRows(env, id);
   if (!stages.length && output?.run_id) stages = await stageRows(env, output.run_id);
   return json({
     id,
+    kind,
     status: run.status ?? "unknown",
     started_at: run.startedAt ?? null,
     ended_at: run.endedAt ?? null,

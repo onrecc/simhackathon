@@ -1,19 +1,22 @@
 // Data layer for index.html and run.html. Markup/styles are owned by the design pass (web/DESIGN.md).
 //
 // GET /api/run?id=ID and web/examples/<name>.json both return a RunView:
-//   { id, status: "queued"|"pending"|"running"|"completed"|"failed"|"cancelled"|"paused",
+//   { id, kind: "bom"|"design", status: "queued"|"pending"|"running"|"completed"|"failed"|"cancelled"|"paused",
 //     started_at, ended_at, error,
 //     stages: [{ run_id, stage, status, detail, at }],   // raw stage_log rows, oldest first
 //     output: null | { run_id, signoff_status, bom_csv, risk_summary, still_red, swaps,
-//                      regulator_attempts, new_rules, rules_used } }   // the workflow's Response block
+//                      regulator_attempts, new_rules, rules_used }      // kind "design": HW Design Pipeline v2
+//             | { status, summary, fixedCsv, changes, needsReview, report:{lines} } }  // kind "bom": BOM Review Stage
 //
 // HW.view(runView) gives the UI shape:
 //   { status, done, error,
 //     stages:   [{ key, label, status, tone: "ok"|"fixed"|"warn"|"bad"|"run"|"wait", summary, detail, at }],  // one per pipeline step, in order
 //     mistakes: [{ part_before, part_after, problem, numbers, fix, recheck }],
-//     parts:    [{ ...bom_csv columns, rating: "red"|"yellow"|"green"|"" }],
+//     parts:    [{ ...bom_csv columns, rating: "red"|"yellow"|"green"|"" }],   // bom: {line, designators, mpn, manufacturer, rating, was, was_rating, status}
 //     lessons:  [string], signoff, still_red: [{mpn, reasons:[string]}] }
 //
+// BOM runs have no stage_log: their stages are estimated from elapsed time until the output arrives.
+// Homepage: HW.start({bom_csv, context?, build_qty?}) or HW.start(specText) -> run id.
 // Hooks: if the page defines window.renderRun(view, runView) it is called on every update;
 // otherwise a plain fallback renders into #run.
 
@@ -77,7 +80,59 @@ const HW = (() => {
     return [];
   }
 
+  const BOM_STEPS = [
+    ["lookup", "Distributor lookup", 0],
+    ["score", "Risk scoring", 20],
+    ["fix_loop", "Fix and re-check", 35],
+    ["signoff", "Sign-off", Infinity],
+  ];
+
+  function bomView(run) {
+    const done = DONE.includes(run.status);
+    const out = (run.output && run.output.data) || run.output || {};
+    const sum = out.summary || {};
+    const lines = (out.report && out.report.lines) || [];
+    const elapsed = run.started_at ? (Date.now() - Date.parse(run.started_at)) / 1000 : 0;
+    const summaries = {
+      lookup: `${lines.length} lines checked against live DigiKey data`,
+      score: `${sum.redBefore ?? 0} red lines found`,
+      fix_loop: `${sum.fixed ?? 0} fixed, ${sum.normalized ?? 0} normalized, ${sum.needs_review ?? 0} need review`,
+      signoff: out.status ? `${out.status === "signed_off" ? "Signed off" : "Needs review"}: red ${sum.redBefore ?? 0} → ${sum.redAfter ?? 0}` : "",
+    };
+    const stages = BOM_STEPS.map(([key, label, startsAt], i) => {
+      const nextAt = BOM_STEPS[i + 1] ? BOM_STEPS[i + 1][2] : Infinity;
+      let t = "wait";
+      if (done && run.status === "completed") t = key === "score" && sum.redBefore ? "bad" : key === "signoff" && sum.redAfter ? "warn" : key === "fix_loop" && sum.needs_review ? "warn" : "ok";
+      else if (done) t = "bad";
+      else if (elapsed >= nextAt) t = "ok";
+      else if (elapsed >= startsAt) t = "run";
+      return { key, label, status: done ? run.status : "", tone: t, summary: done ? summaries[key] : "", detail: key === "lookup" ? (out.log || []).join("\n") : "", at: null };
+    });
+    const mistakes = lines.filter((l) => l.status === "fixed" || l.status === "normalized").map((l) => {
+      const last = (l.attempts || [])[l.attempts.length - 1] || {};
+      return {
+        part_before: l.before.mpn, part_after: l.after ? l.after.mpn : "",
+        problem: (l.before.problems || []).join("; ") || (l.status === "normalized" ? "MPN not as listed by the distributor" : ""),
+        numbers: l.after ? `stock ${l.after.stock}${l.after.unitPrice !== undefined ? `, $${l.after.unitPrice}` : ""}` : "",
+        fix: last.reason || "", recheck: l.after ? l.after.overall : "",
+      };
+    });
+    const parts = lines.map((l) => ({
+      line: l.line, designators: (l.designators || []).join(" "),
+      mpn: l.after ? l.after.mpn : l.before.mpn,
+      manufacturer: l.after ? l.after.manufacturer : l.before.manufacturer,
+      rating: String((l.after ? l.after.overall : l.before.overall) || ""),
+      was: l.after && l.after.mpn !== l.before.mpn ? l.before.mpn : "",
+      was_rating: String(l.before.overall || ""),
+      status: l.status,
+    }));
+    const still_red = asArray(out.needsReview).map((n) => ({ mpn: n.mpn, reasons: [...(n.problems || []), ...(n.why || [])].filter(Boolean) }));
+    const lessons = asArray(out.report && out.report.rules).map((r) => r.reason || r.rule_id).filter(Boolean);
+    return { kind: "bom", status: run.status, done, error: run.error || null, stages, mistakes, parts, lessons, signoff: out.status || "", still_red, summary: sum, fixed_csv: out.fixedCsv || "" };
+  }
+
   function view(run) {
+    if (run.kind === "bom" || String(run.id || "").startsWith("bom-")) return bomView(run);
     const rows = run.stages || [];
     const done = DONE.includes(run.status);
     const stages = STEPS.map(([key, label]) => {
@@ -134,12 +189,13 @@ const HW = (() => {
     })) : [];
     const lessons = asArray(out.new_rules).map((r) => typeof r === "string" ? r : r.field === "guidance" ? r.value : r.reason || r.text || r.rule_id || JSON.stringify(r));
 
-    return { status: run.status, done, error: run.error || null, stages, mistakes, parts, lessons, signoff: out.signoff_status || "", still_red: asArray(out.still_red) };
+    return { kind: "design", status: run.status, done, error: run.error || null, stages, mistakes, parts, lessons, signoff: out.signoff_status || "", still_red: asArray(out.still_red) };
   }
 
-  async function start(spec) {
+  async function start(req) {
     const res = await fetch("/api/run", {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ spec }),
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify(typeof req === "string" ? { spec: req } : req),
     });
     const body = await res.json();
     if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
@@ -199,15 +255,44 @@ document.addEventListener("DOMContentLoaded", () => {
   if (form) {
     const q = document.getElementById("q");
     const go = document.getElementById("go");
+    const file = document.getElementById("file");
+    const looksLikeCsv = (t) => t.includes("\n") && /[,;\t]/.test(t.split("\n")[0]);
+    let sampleBom = null; // text of a clicked sample BOM
+
     document.querySelectorAll("#ex .list button").forEach((b) =>
-      b.addEventListener("click", () => { q.value = b.dataset.spec || b.textContent.trim(); q.focus(); }));
+      b.addEventListener("click", async () => {
+        if (b.dataset.bom) {
+          const res = await fetch(b.dataset.bom);
+          sampleBom = res.ok ? await res.text() : null;
+          if (file) file.value = "";
+          form.dispatchEvent(new CustomEvent("hw:bom", { detail: { name: b.dataset.bom.split("/").pop(), text: sampleBom } }));
+          if (b.dataset.context && !q.value) q.value = b.dataset.context;
+        } else {
+          q.value = b.dataset.spec || b.textContent.trim();
+        }
+        q.focus();
+      }));
+    if (file) file.addEventListener("change", () => {
+      sampleBom = null;
+      if (file.files[0]) form.dispatchEvent(new CustomEvent("hw:bom", { detail: { name: file.files[0].name, text: null } }));
+    });
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const spec = q.value.trim();
-      if (!spec) return;
+      const text = q.value.trim();
+      let bom = sampleBom;
+      if (file && file.files[0]) bom = await file.files[0].text();
+      let req;
+      if (bom) req = { bom_csv: bom, context: text };
+      else if (looksLikeCsv(text)) req = { bom_csv: text };
+      else {
+        form.dispatchEvent(new CustomEvent("hw:error", { detail: "Upload or paste a BOM (CSV with a header row)." }));
+        if (!form.dataset.quietErrors) alert("Upload or paste a BOM (CSV with a header row).");
+        return;
+      }
       go.disabled = true;
       try {
-        location.href = `run.html?id=${encodeURIComponent(await HW.start(spec))}`;
+        location.href = `run.html?id=${encodeURIComponent(await HW.start(req))}`;
       } catch (err) {
         go.disabled = false;
         alert(`Could not start the run: ${err.message}`);
