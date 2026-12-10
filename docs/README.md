@@ -23,32 +23,39 @@ What one unattended run of **HW Design Pipeline v2 (CLI)** does, end to end:
 
 ```mermaid
 flowchart TD
-    A["Start: spec + build qty + min stock<br/>(+ planted MCP1700 in the demo case)"] --> R["Load company rules<br/>(stock ≥ 1,000, no LDO dropout trap…)"]
-    R --> Q["Requirements agent<br/>3.4–4.2 V in, 3.3 V rail, 2 ch"]
-    Q --> AR["Architect agent<br/>block diagram, power topology"]
-    AR --> C1{"Checkpoint 1<br/>unattended?"}
-    C1 -- yes --> AUTO1["Auto-approve using rules"]
-    C1 -- no --> H1["Pause for Maya"]
-    AUTO1 --> P["Pick power chip candidates"]
-    H1 --> P
-    P --> M{"Math + electrical checks<br/>dropout, rail budget, battery life"}
-    M -- "MCP1700 fails: needs 3.75 V, battery gives 3.4 V" --> RV["Try next candidate"]
-    RV --> M
-    M -- "TPS63802 passes" --> BOM["Parts agent builds full parts list"]
-    BOM --> DK["Live DigiKey lookup + red / yellow / green score"]
-    DK --> FX{"Any red parts?"}
-    FX -- yes --> LOOP["Fix loop, up to 3 tries per part:<br/>search substitutes → Claude picks → re-check"]
-    LOOP --> C2["Checkpoint 2: keep swaps that came back green"]
-    FX -- no --> C2
-    C2 --> S{"Sign-off"}
-    S -- "no red left" --> OK["Signed off"]
-    S -- "red left" --> NR["Needs review: cards for Maya on Monday"]
-    OK --> L["Save new lessons as company rules<br/>for the next run"]
-    NR --> L
+    R{"HW Agent router · 080196d8"} -- "bom_csv" --> BRS["BOM Review Stage · e3afa272"]
+    R -- "spec_text" --> A
+
+    subgraph V2["HW Design Pipeline v2 · 30dc880a"]
+        A["Start: spec_text + build qty + min stock<br/>+ final_review (default false)"] --> FB["Feedback Prepass → Feedback Rule Writer<br/>→ Load company rules (company_rules table)"]
+        FB --> Q["Requirements agent"]
+        Q --> AR["Architecture agent"]
+        AR --> C1{"Checkpoint 1<br/>unattended?"}
+        C1 -- yes --> AUTO1["Auto-approve using rules"]
+        C1 -- no --> H1["Pause for a human"]
+        AUTO1 --> P["Parts agent"]
+        H1 --> P
+        P --> M{"Electrical code checks<br/>dropout, rail budget…"}
+        M -- "fails, e.g. MCP1700 needs 3.75 V, battery gives 3.4 V" --> RV["Electrical auto-fix, then up to 2 Claude revisions<br/>(re-checked; rolled back if not better)"]
+        RV --> M
+        M -- "passes, e.g. TPS63802" --> BOM["Build BOM"]
+        BOM --> IT["Interface & Traceability Check<br/>(signals / communications)"]
+        IT --> TH["Power Budget Check (thermal)"]
+        TH --> DK["Review Stage: live DigiKey lookup<br/>+ red / yellow / green score"]
+        DK --> LOOP["Fix loop, up to 3 tries per red line:<br/>search substitutes → Claude picks → re-check"]
+        LOOP --> C2["Checkpoint 2: keep swaps that came back green"]
+        C2 --> S{"Sign-off decision"}
+        S --> MR{"Needs Maya review?<br/>red left and final_review = true"}
+        MR -- yes --> MY["Maya Review (human) → apply her decisions"]
+        MR -- no --> FD["Final decision"]
+        MY --> FD
+        FD --> L["Collect lessons → Rule Writer<br/>→ save new rules to company_rules for the next run"]
+    end
+    L -.-> CR[("company_rules")] -.-> FB
     M -. "every step writes a row" .-> T[("stage_log table → live tracker")]
 ```
 
-Every stage writes a row to the `stage_log` table; the live tracker reads it every 2 seconds. Rene's separate **BOM Review Stage** workflow is not wired into this one yet.
+Every stage writes a row to the `stage_log` table; the live tracker reads it every 2 seconds. Rene's **BOM Review Stage** workflow is reached through the **HW Agent** router (`080196d8`, [`sim/hw-agent`](../sim/hw-agent/README.md)): `spec_text` runs v2, `bom_csv` runs the BOM Review Stage. The website ([verycoolproject.com](https://verycoolproject.com)) calls the router. *Updated Dec 9, 8 PM PT to match the live workflows synced in 106c4bb.*
 
 ## What it looks like (concept mockups)
 
