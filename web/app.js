@@ -108,7 +108,7 @@ const HW = (() => {
       else if (elapsed >= startsAt) t = "run";
       return { key, label, status: done ? run.status : "", tone: t, summary: done ? summaries[key] : "", detail: key === "lookup" ? (out.log || []).join("\n") : "", at: null };
     });
-    const mistakes = lines.filter((l) => l.status === "fixed" || l.status === "normalized").map((l) => {
+    const mistakes = lines.filter((l) => l.before.overall === "red" && (l.status === "fixed" || l.status === "normalized")).map((l) => {
       const last = (l.attempts || [])[l.attempts.length - 1] || {};
       return {
         part_before: l.before.mpn, part_after: l.after ? l.after.mpn : "",
@@ -224,6 +224,18 @@ const HW = (() => {
   // Replays a saved finished run: stage rows appear one by one over ~totalMs.
   async function replay(name, onUpdate, totalMs = 20000) {
     const full = await (await fetch(`examples/${encodeURIComponent(name)}.json`)).json();
+    if (view(full).kind === "bom") {
+      // No stage rows: fake the clock so the estimated steps advance over totalMs (~60 s of run time).
+      const ticks = 20, runSecs = 60;
+      for (let i = 0; i < ticks; i++) {
+        const started = new Date(Date.now() - (i / ticks) * runSecs * 1000).toISOString();
+        const partial = { ...full, status: "running", ended_at: null, output: null, started_at: started };
+        onUpdate(view(partial), partial);
+        await new Promise((r) => setTimeout(r, totalMs / ticks));
+      }
+      onUpdate(view(full), full);
+      return;
+    }
     const rows = full.stages || [];
     const step = totalMs / (rows.length + 1);
     for (let i = 0; i <= rows.length; i++) {
