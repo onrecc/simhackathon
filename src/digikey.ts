@@ -1,21 +1,72 @@
 // DigiKey Product Information v4 client: OAuth (client credentials), lookups, normalized part records,
-// and an on-disk cache (the API allows ~120 calls/min and ~1,000/day).
+// and a pluggable cache (the API allows ~120 calls/min and ~1,000/day).
+// Runtime-neutral: no Node imports, so it bundles into a Sim Function block (src/sim/entry.ts).
+// Node callers get env-based config automatically; the CLI plugs in a file cache (src/cache-node.ts).
 // Docs: https://developer.digikey.com/products/product-information-v4
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { createHash } from "node:crypto";
 
 // ---------- config ----------
 
-function env(name: string): string {
-  const v = process.env[name];
-  if (!v) throw new Error(`Missing ${name} - add it to .env (see .env.example)`);
-  return v;
+export interface DigiKeyConfig {
+  clientId: string;
+  clientSecret: string;
+  sandbox?: boolean;
+  localeSite?: string;
+  localeCurrency?: string;
+  noCache?: boolean;
 }
 
-const sandbox = () => process.env.DIGIKEY_SANDBOX === "true";
+let config: DigiKeyConfig | undefined;
+
+/** Set credentials explicitly (Sim). Otherwise they come from DIGIKEY_* env vars (Node). */
+export function configure(c: DigiKeyConfig): void {
+  config = c;
+  token = undefined;
+}
+
+function cfg(): DigiKeyConfig {
+  if (config) return config;
+  const e: Record<string, string | undefined> = (globalThis as any).process?.env ?? {};
+  const need = (k: string) => {
+    if (!e[k]) throw new Error(`Missing ${k} - add it to .env (see .env.example)`);
+    return e[k]!;
+  };
+  config = {
+    clientId: need("DIGIKEY_CLIENT_ID"),
+    clientSecret: need("DIGIKEY_CLIENT_SECRET"),
+    sandbox: e.DIGIKEY_SANDBOX === "true",
+    localeSite: e.DIGIKEY_LOCALE_SITE,
+    localeCurrency: e.DIGIKEY_LOCALE_CURRENCY,
+    noCache: e.DIGIKEY_NO_CACHE === "true",
+  };
+  return config;
+}
+
+const sandbox = () => Boolean(cfg().sandbox);
 const host = () => (sandbox() ? "https://sandbox-api.digikey.com" : "https://api.digikey.com");
-const CACHE_DIR = ".cache/digikey";
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 h is plenty for a hackathon
+
+// ---------- cache ----------
+
+export interface CacheEntry {
+  at: number;
+  status: number;
+  data: any;
+}
+export interface CacheStore {
+  get(key: string): Promise<CacheEntry | undefined>;
+  set(key: string, value: CacheEntry): Promise<void>;
+}
+
+const memory = new Map<string, CacheEntry>();
+let cache: CacheStore = {
+  get: async (k) => memory.get(k),
+  set: async (k, v) => void memory.set(k, v),
+};
+
+/** Swap the cache (the CLI uses a file cache so repeated runs don't burn the daily API limit). */
+export function setCache(store: CacheStore): void {
+  cache = store;
+}
 
 // ---------- normalized output ----------
 
@@ -73,14 +124,11 @@ let token: { value: string; expiresAt: number } | undefined;
 
 async function getToken(): Promise<string> {
   if (token && Date.now() < token.expiresAt - 30_000) return token.value;
+  const c = cfg();
   const res = await fetch(`${host()}/v1/oauth2/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: env("DIGIKEY_CLIENT_ID"),
-      client_secret: env("DIGIKEY_CLIENT_SECRET"),
-      grant_type: "client_credentials",
-    }),
+    body: new URLSearchParams({ client_id: c.clientId, client_secret: c.clientSecret, grant_type: "client_credentials" }).toString(),
   });
   if (!res.ok) throw new Error(`DigiKey token ${res.status}: ${await res.text()}`);
   const body = (await res.json()) as { access_token: string; expires_in?: number };
@@ -99,31 +147,25 @@ class DigiKeyHttpError extends Error {
 }
 
 async function dk(path: string, init: { method?: "GET" | "POST"; body?: unknown } = {}): Promise<any> {
-  const key = createHash("sha1")
-    .update(`${host()} ${init.method ?? "GET"} ${path} ${JSON.stringify(init.body ?? null)}`)
-    .digest("hex");
-  const file = `${CACHE_DIR}/${key}.json`;
-  if (process.env.DIGIKEY_NO_CACHE !== "true") {
-    try {
-      const hit = JSON.parse(await readFile(file, "utf8")) as { at: number; status: number; data: any };
-      if (Date.now() - hit.at < CACHE_TTL_MS) {
-        if (hit.status === 404) throw new DigiKeyHttpError(404, "not found (cached)");
-        return hit.data;
-      }
-    } catch (e) {
-      if (e instanceof DigiKeyHttpError) throw e;
+  const key = `${host()} ${init.method ?? "GET"} ${path} ${JSON.stringify(init.body ?? null)}`;
+  if (!cfg().noCache) {
+    const hit = await cache.get(key).catch(() => undefined);
+    if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
+      if (hit.status === 404) throw new DigiKeyHttpError(404, "not found (cached)");
+      return hit.data;
     }
   }
 
+  const c = cfg();
   const doFetch = async () =>
     fetch(`${host()}${path}`, {
       method: init.method ?? "GET",
       headers: {
         Authorization: `Bearer ${await getToken()}`,
-        "X-DIGIKEY-Client-Id": env("DIGIKEY_CLIENT_ID"),
-        "X-DIGIKEY-Locale-Site": process.env.DIGIKEY_LOCALE_SITE ?? "US",
+        "X-DIGIKEY-Client-Id": c.clientId,
+        "X-DIGIKEY-Locale-Site": c.localeSite ?? "US",
         "X-DIGIKEY-Locale-Language": "en",
-        "X-DIGIKEY-Locale-Currency": process.env.DIGIKEY_LOCALE_CURRENCY ?? "USD",
+        "X-DIGIKEY-Locale-Currency": c.localeCurrency ?? "USD",
         "Content-Type": "application/json",
         Accept: "application/json",
       },
@@ -136,9 +178,8 @@ async function dk(path: string, init: { method?: "GET" | "POST"; body?: unknown 
     await new Promise((r) => setTimeout(r, wait * 1000));
     res = await doFetch();
   }
-  await mkdir(CACHE_DIR, { recursive: true });
   if (res.status === 404) {
-    await writeFile(file, JSON.stringify({ at: Date.now(), status: 404, data: null }));
+    await cache.set(key, { at: Date.now(), status: 404, data: null }).catch(() => {});
     throw new DigiKeyHttpError(404, `DigiKey 404 for ${path}`);
   }
   if (!res.ok) {
@@ -146,7 +187,7 @@ async function dk(path: string, init: { method?: "GET" | "POST"; body?: unknown 
     throw new DigiKeyHttpError(res.status, `DigiKey ${res.status}${hint}: ${(await res.text()).slice(0, 300)}`);
   }
   const data = await res.json();
-  await writeFile(file, JSON.stringify({ at: Date.now(), status: res.status, data }));
+  await cache.set(key, { at: Date.now(), status: res.status, data }).catch(() => {});
   return data;
 }
 

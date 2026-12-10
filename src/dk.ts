@@ -7,11 +7,13 @@
 //   npm run dk -- fix <name.lookup.json> [rules.json]      fix + re-check red lines -> out/<name>.fix.json, out/<name>.fixed.csv
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
-import { lookupMpn, search, substitutes } from "./digikey.ts";
+import { lookupMpn, search, setCache, substitutes } from "./digikey.ts";
+import { fileCache } from "./cache-node.ts";
 import { lookupBom, parseBom, type BomLineLookup } from "./bom.ts";
 import { scoreBom, type CompanyRule, type ScoredLine, type ScoreSummary } from "./score.ts";
 import { fixBom, fixedBomCsv } from "./fix.ts";
 
+setCache(fileCache);
 const [cmd, arg, extra, extra2] = process.argv.slice(2);
 const print = (x: unknown) => console.log(JSON.stringify(x, null, 2));
 
