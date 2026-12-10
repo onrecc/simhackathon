@@ -99,6 +99,12 @@
     return `<section class="pn ctx"><h3>Steps</h3><ol class="mini">${v.stages.map((s) => `<li class="${s.tone}">${mark(s.tone)}<div>${esc(s.label)}${s.summary ? `<small>${esc(s.summary)}</small>` : ""}</div></li>`).join("")}</ol></section>`;
   }
 
+  const RISK = { green: [1, "Low"], yellow: [2, "Medium"], red: [3, "High"] };
+  function riskIcon(rt) {
+    const r = RISK[rt];
+    if (!r) return `<span class="sig-l none">${esc(rt[0].toUpperCase() + rt.slice(1))}</span>`;
+    return `<span class="sig-l ${rt}" title="${r[1]} risk"><i class="sig">${[1, 2, 3].map((n) => `<b class="${n <= r[0] ? "on" : ""}"></b>`).join("")}</i>${r[1]}</span>`;
+  }
   function bom(v, live) {
     const rows = v.done && v.parts.length ? v.parts : bomLines.map((l) => ({ designators: l.ref, mpn: l.mpn }));
     const body = rows.map((r, i) => {
@@ -107,7 +113,7 @@
       const st = !v.done && live ? (i < live.idx ? "✓" : i === live.idx ? mark("run") : "") : "";
       const cls = !v.done && live ? (i < live.idx ? "" : i === live.idx ? "now" : "todo") : rt === "red" ? "hot" : "";
       return `<tr class="${cls}"><td class="mono">${esc(Array.isArray(ref) ? ref.join(", ") : ref)}</td><td class="m">${r.was && r.was !== r.mpn ? `<s>${esc(r.was)}</s>` : ""}${esc(r.mpn || "—")}</td>
-        <td>${v.done ? (rt ? `<span class="risk ${rt}"><i></i>${esc(rt)}</span>` : "") : `<span class="st">${st}</span>`}</td></tr>`;
+        <td>${v.done ? (rt ? riskIcon(rt) : "") : `<span class="st">${st}</span>`}</td></tr>`;
     }).join("");
     const dl = `<small>${rows.length} lines</small>`;
     return `<section class="pn bomp"><h3>Bill of materials${dl}</h3><div class="scroll"><table class="bt"><thead><tr><th>Ref</th><th>Part</th><th>${v.done ? "Risk" : ""}</th></tr></thead><tbody>${body}</tbody></table></div></section>`;

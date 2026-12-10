@@ -293,3 +293,14 @@ body:not(.dash-on) .dash { display: block; }
 .stepper li { display: inline-flex; align-items: center; gap: 7px; }
 .stepper .mark { width: 8px; height: 8px; top: 0; }
 @media (max-width: 1000px) { body.dash-on .page { height: auto; min-height: 100vh; } .dhead { flex-direction: column; align-items: flex-start; gap: 12px; } }
+
+/* risk as signal bars: 1 green = low, 2 yellow = medium, 3 red = high */
+.sig-l { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--dim); }
+.sig { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.sig b { display: block; width: 4px; border-radius: 1px; background: #e2e2df; }
+.sig b:nth-child(1) { height: 5px; } .sig b:nth-child(2) { height: 8.5px; } .sig b:nth-child(3) { height: 12px; }
+.sig-l.green .sig b.on { background: var(--green); }
+.sig-l.yellow .sig b.on { background: var(--amber); }
+.sig-l.red .sig b.on { background: var(--red); }
+.sig-l.red { color: var(--red); font-weight: 500; }
+.sig-l.none { color: var(--faint); }
