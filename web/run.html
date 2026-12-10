@@ -3,14 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Run · Hardware design agent</title>
+<title>Check · BOM Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script src="app.js" defer></script>
 </head>
 <body>
-<main>
-  <p><a href="./">← New design</a></p>
-  <div id="run">Loading…</div>
-</main>
+<div class="page">
+  <header class="top">
+    <a class="word" href="./"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.75" y="2.75" width="12.5" height="12.5" rx="2"/><path d="M6 2.75v-2M12 2.75v-2M6 17.25v-2M12 17.25v-2M2.75 6h-2M2.75 12h-2M17.25 6h-2M17.25 12h-2"/></svg>BOM Check</a>
+    <nav><a href="./">New check</a><a href="https://github.com/onrecc/simhackathon">GitHub</a></nav>
+  </header>
+  <main class="run" id="run"><p class="note">Loading…</p></main>
+  <footer class="foot"><span>Built on Sim with Claude</span><span>Parts data from DigiKey</span></footer>
+</div>
+<script>
+(() => {
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const p = new URLSearchParams(location.search);
+  const open = new Set(); // expanded step keys survive re-renders
+
+  function state(v) {
+    if (v.error || v.status === "failed") return ["bad", "Failed"];
+    if (!v.done) return ["run", "Checking…"];
+    const n = (v.still_red || []).length;
+    return n ? ["warn", `Done: ${n} part${n > 1 ? "s" : ""} need${n > 1 ? "" : "s"} a person`] : ["fixed", "Done"];
+  }
+
+  window.renderRun = (v) => {
+    const el = document.getElementById("run");
+    const [tone, label] = state(v);
+    const title = p.get("example") ? "Example: battery-powered muscle sensor" : v.kind === "bom" ? "Your BOM" : "Your board";
+    let h = `<div class="run-head"><h1>${esc(title)}</h1><span class="state"><i class="mark ${tone}"></i>${esc(label)}</span></div>`;
+    if (v.error) h += `<p class="error">${esc(typeof v.error === "string" ? v.error : JSON.stringify(v.error))}</p>`;
+    if (v.summary) h += `<p class="note">${esc(typeof v.summary === "string" ? v.summary : JSON.stringify(v.summary))}</p>`;
+
+    h += `<ol class="panel steps">${v.stages.map((s) => {
+      const isOpen = open.has(s.key);
+      const detail = s.detail && s.detail !== s.summary ? s.detail : "";
+      return `<li class="step ${s.tone}${isOpen ? " open" : ""}" data-k="${esc(s.key)}"><button type="button"${detail ? "" : " disabled"}>
+        <i class="mark ${s.tone}"></i><span class="name">${esc(s.label)}</span><span class="sum">${esc(s.summary || (s.tone === "wait" ? "Waiting" : ""))}</span><span class="chev">${detail ? "›" : ""}</span></button>
+        ${detail ? `<pre>${esc(detail)}</pre>` : ""}</li>`;
+    }).join("")}</ol>`;
+
+    if (v.mistakes.length) {
+      h += `<h2>Caught and fixed</h2>` + v.mistakes.map((m) => `<div class="panel catch">
+        <div class="swap"><s>${esc(m.part_before)}</s><span class="to">→</span><span>${esc(m.part_after)}</span></div>
+        <dl>
+          ${m.problem ? `<dt>Problem</dt><dd>${esc(m.problem)}</dd>` : ""}
+          ${m.numbers ? `<dt>Why it fails</dt><dd class="num">${esc(m.numbers)}</dd>` : ""}
+          ${m.fix ? `<dt>Fix</dt><dd>${esc(m.fix)}</dd>` : ""}
+          ${m.recheck ? `<dt>Re-check</dt><dd class="pass">${esc(m.recheck)}</dd>` : ""}
+        </dl></div>`).join("");
+    }
+
+    if (v.still_red?.length) {
+      h += `<h2>Needs a person</h2><div class="panel">` + v.still_red.map((r) => `<div class="catch"><div class="swap"><span>${esc(r.mpn)}</span></div>
+        ${r.reasons?.length ? `<dl><dt>Why</dt><dd>${r.reasons.map(esc).join("<br>")}</dd></dl>` : ""}</div>`).join("") + `</div>`;
+    }
+
+    if (v.parts.length) {
+      h += `<h2>Parts list</h2><div class="panel"><table class="parts"><thead><tr><th>Ref</th><th>Part</th><th>Qty</th><th>Risk</th></tr></thead><tbody>` +
+        v.parts.map((r) => {
+          const ref = r.refdes || r.designators || r.ref || r.Designator || r.line || "";
+          const qty = r.qty_per_board || r.qty || r.Qty || "";
+          const was = r.was && r.was !== r.mpn ? `<s>${esc(r.was)}</s>` : "";
+          const rating = (r.rating || "").toLowerCase();
+          return `<tr><td class="mono">${esc(Array.isArray(ref) ? ref.join(", ") : ref)}</td><td><span class="mpn">${was}${esc(r.mpn || r.MPN)}</span><div class="mfr">${esc(r.manufacturer || r.Manufacturer || "")}</div></td><td>${esc(qty)}</td><td>${rating ? `<span class="risk ${rating}"><i></i>${esc(rating)}</span>` : ""}</td></tr>`;
+        }).join("") + `</tbody></table></div>`;
+    }
+
+    if (v.lessons.length) h += `<h2>Lessons for the next design</h2><div class="panel"><ul class="lessons">${v.lessons.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div>`;
+    el.innerHTML = h;
+  };
+
+  document.addEventListener("click", (e) => {
+    const li = e.target.closest(".step"); if (!li || !e.target.closest("button")) return;
+    const k = li.dataset.k; open.has(k) ? open.delete(k) : open.add(k); li.classList.toggle("open");
+  });
+})();
+</script>
 </body>
 </html>
