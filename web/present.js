@@ -71,7 +71,7 @@ const Present = (() => {
     const st = status(m.recheck);
     const proof = numbers(m.numbers);
     return {
-      headline: HEAD[why[0]?.kind] || "Flagged",
+      headline: HEAD[why[0]?.kind] || "Risky part",
       before: m.part_before || "", after: m.part_after || "",
       why: why.map((w) => w.text),
       fix: m.fix && m.fix.length > 60 ? firstSentence(m.fix) : m.part_after ? `Replaced with ${m.part_after}${m.fix && m.fix !== m.part_after ? ` (${m.fix.replace(m.part_after, "").replace(/[()]/g, "").trim()})` : ""}.` : "",
