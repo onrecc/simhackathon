@@ -26,6 +26,7 @@
   const NAMES = { semg: "Battery-powered muscle sensor", "wearable-emg-band": "Wearable EMG band", "usb-env-logger": "USB data logger", "wifi-sensor-node": "WiFi sensor node", "demo-bom": "Example BOM" };
   let bomLines = [], last = null, ticker = null;
   const openRows = new Set();
+  let autoOpened = false;
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   const mark = (t) => `<i class="mark ${t}"></i>`;
 
@@ -187,6 +188,7 @@
     lineMap = new Map();
     for (const l of ((run?.output?.data || run?.output || {}).report?.lines) || []) { if (l.before?.mpn) lineMap.set("b:" + l.before.mpn, l); if (l.after?.mpn) lineMap.set("a:" + l.after.mpn, l); }
     const { fixed, open } = Present.cards(v);
+    if (!autoOpened && fixed[0]) { openRows.add(fixed[0].before + ">" + fixed[0].after); autoOpened = true; }
     const s = v.summary || {};
     const facts = [];
     if (s.redBefore != null) facts.push(`<b>${s.redBefore - s.redAfter} of ${s.redBefore}</b> errors fixed`);
