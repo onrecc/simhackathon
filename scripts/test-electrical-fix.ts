@@ -43,6 +43,12 @@ expect("MAX232 moved to 5V", a.af.picks.find((p: any) => p.refdes === "U9").rail
 expect("5V rail has a passing regulator", !!a.af.regulators.find((r: any) => r.rail === "5V"), a.af.regulators.map((r: any) => `${r.rail}=${r.mpn}`).join(" "));
 expect("electrical checks pass after the fix", a.af.electrical_pass === true && a.af.fixed === true, reds(a.af));
 
+// 1b. Same, but the Parts Agent already picked a 5 V boost as a part: reuse it, no second 5 V regulator.
+const a2 = await pipeline("MAX232 + a 5 V boost already in the picks", run.requirements, [...run.picks, P("U9", "MAX232ECWE+"), P("U10", "TPS61023DRLR")], run.regulator_candidates, run.seed_regulator, rulesA);
+expect("5V uses the picked U10 TPS61023DRLR", a2.af.regulators.find((r: any) => r.rail === "5V")?.mpn === "TPS61023DRLR", a2.af.regulators.map((r: any) => `${r.rail}=${r.mpn}`).join(" "));
+const bom2a: any = await runBlock("build-bom", { "electricalautofix.result": a2.af, "electricalfix1.result": null, "electricalfix2.result": null, "start.build_qty": 10 });
+expect("BOM: one 5V regulator, keeps refdes U10", bom2a.lines.filter((l: any) => l.rail === "5V" && l.role === "regulator").length === 1 && bom2a.lines.some((l: any) => l.refdes === "U10" && l.role === "regulator") && a2.af.electrical_pass === true, bom2a.lines.filter((l: any) => l.role === "regulator").map((l: any) => `${l.refdes} ${l.mpn} ${l.rail}`).join("; "));
+
 // 2. IC placed on the wrong rail (ESP32-S3 on 5V in a 24 V tree): move it to 3V3.
 const req24 = { power_source: "24 V DC industrial supply", vin_min_v: 18, vin_max_v: 30, rails: [{ name: "5V", v: 5, from: "VIN" }, { name: "3V3", v: 3.3, from: "5V" }], constraints: [] };
 const b = await pipeline("ESP32-S3 wired to the 5 V rail", req24, [P("U1", "ESP32-S3-WROOM-1-N8R8", "5V"), P("U2", "LSM6DSOXTR", "3V3")], [{ rail: "5V", candidates: ["AP63205WU-7"] }, { rail: "3V3", candidates: ["MCP1700T-3302E/TT"] }]);

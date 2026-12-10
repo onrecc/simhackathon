@@ -131,6 +131,20 @@ export function autoPatch(d: Design, r: CheckResult, ctx: FixContext, done: Set<
   for (const name of failed) {
     const rail = rails.find((x) => x.name === name);
     if (!rail || done.has(`reg:${name}`)) continue;
+    // A regulator the Parts Agent already picked as a part (e.g. a 5 V boost for an RS-232 rail the architecture
+    // planned) is reused first, so the fix never adds a second regulator for the same rail.
+    const src = r.inputs.find((i: any) => i.name === rail.from) ?? r.rails.find((x: any) => x.name === rail.from);
+    const load = r.rails.find((x: any) => x.name === name)?.peak_ma ?? rail.max_ma ?? 0;
+    const own = src ? p.picks.find((x) => x.role !== "regulator" && regFacts(x.mpn, ctx.distributor) && checkRegulator(x.mpn, rail, "v_min" in src ? src : { name: src.name, v_min: src.v, v_max: src.v }, load, ctx.rules, ctx.distributor).pass) : undefined;
+    if (own) {
+      done.add(`reg:${name}`);
+      own.role = "regulator";
+      own.rail = name;
+      p.candidates[name] = [own.mpn, ...passingRegulators(rail, r, ctx, bat).filter((m) => norm(m) !== norm(own.mpn)).slice(0, 3)];
+      delete p.keep[name];
+      actions.push({ by: "code", kind: "regulator", target: name, change: `use ${own.refdes} ${own.mpn} (already in the BOM)`, why: `${own.refdes} ${own.mpn} is a regulator the Parts Agent picked and it passes on ${name} (${rail.v} V from ${rail.from}); no second regulator added` });
+      continue;
+    }
     const list = passingRegulators(rail, r, ctx, bat);
     if (!list.length) continue;
     done.add(`reg:${name}`);
@@ -276,7 +290,7 @@ export function bomLines(d: Design, r: CheckResult) {
     .filter((p) => { const q: unknown = p.qty_per_board; return !(q !== undefined && q !== null && q !== "" && Number(q) === 0); })
     .filter((p) => { const k = `${String(p.refdes ?? "").trim().toUpperCase()}|${String(p.mpn ?? "").replace(/[^a-z0-9]/gi, "").toUpperCase()}`; if (seen.has(k)) return false; seen.add(k); return true; })
     .map((p) => ({ refdes: p.refdes, block_id: p.block_id, mpn: p.mpn, manufacturer: p.manufacturer ?? "", qty_per_board: Number(p.qty_per_board) || 1, role: p.role, rail: p.rail ?? r.assignment[p.refdes] ?? "", reason: (p as any).reason ?? "" }));
-  const regs = r.regulators.map((g: any) => ({ refdes: g.refdes, block_id: "power", mpn: g.mpn, manufacturer: g.manufacturer ?? "", qty_per_board: 1, role: "regulator", rail: g.rail, reason: `${g.rail} ${g.v} V from ${g.from} (${g.topology}); passed electrical checks` }));
+  const regs = r.regulators.map((g: any) => ({ refdes: d.picks.find((p) => p.role === "regulator" && p.rail === g.rail && norm(p.mpn) === norm(g.mpn))?.refdes ?? g.refdes, block_id: "power", mpn: g.mpn, manufacturer: g.manufacturer ?? "", qty_per_board: 1, role: "regulator", rail: g.rail, reason: `${g.rail} ${g.v} V from ${g.from} (${g.topology}); passed electrical checks` }));
   return [...regs, ...parts];
 }
 

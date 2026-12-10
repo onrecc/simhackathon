@@ -14,6 +14,8 @@ export interface DigiKeyConfig {
   localeCurrency?: string;
   noCache?: boolean;
   cacheTtlMs?: number; // default 6 h
+  /** Second DigiKey app, used once the first one is rate-limited (daily limit or a repeated 429). */
+  backup?: { clientId?: string; clientSecret?: string };
 }
 
 let config: DigiKeyConfig | undefined;
@@ -22,6 +24,24 @@ let config: DigiKeyConfig | undefined;
 export function configure(c: DigiKeyConfig): void {
   config = c;
   token = undefined;
+  usingBackup = false;
+}
+
+let usingBackup = false;
+/** Switch to the backup app's credentials (once). False when there is no usable backup. */
+function switchToBackup(): boolean {
+  const b = cfg().backup;
+  const id = String(b?.clientId ?? "").trim();
+  const secret = String(b?.clientSecret ?? "").trim();
+  if (usingBackup || !id || !secret || id.startsWith("{{") || id === "undefined") return false;
+  config = { ...cfg(), clientId: id, clientSecret: secret, backup: undefined };
+  token = undefined;
+  usingBackup = true;
+  return true;
+}
+/** Which credentials are in use: "primary" or "backup". */
+export function credentialsInUse(): "primary" | "backup" {
+  return usingBackup ? "backup" : "primary";
 }
 
 function cfg(): DigiKeyConfig {
@@ -38,6 +58,7 @@ function cfg(): DigiKeyConfig {
     localeSite: e.DIGIKEY_LOCALE_SITE,
     localeCurrency: e.DIGIKEY_LOCALE_CURRENCY,
     noCache: e.DIGIKEY_NO_CACHE === "true",
+    backup: { clientId: e.DIGIKEY_CLIENT_ID_BACKUP, clientSecret: e.DIGIKEY_CLIENT_SECRET_BACKUP },
   };
   return config;
 }
@@ -142,6 +163,7 @@ async function getToken(): Promise<string> {
     // Built by hand: Sim's Function isolate has no URLSearchParams.
     body: formBody({ client_id: c.clientId, client_secret: c.clientSecret, grant_type: "client_credentials" }),
   });
+  if (res.status === 429 && switchToBackup()) return getToken();
   if (!res.ok) throw new Error(`DigiKey token ${res.status}: ${await res.text()}`);
   const body = (await res.json()) as { access_token: string; expires_in?: number };
   token = { value: body.access_token, expiresAt: Date.now() + (body.expires_in ?? 600) * 1000 };
@@ -168,12 +190,13 @@ async function dk(path: string, init: { method?: "GET" | "POST"; body?: unknown 
     }
   }
 
-  const c = cfg();
-  const doFetch = async () =>
-    fetch(`${host()}${path}`, {
+  const doFetch = async () => {
+    const tok = await getToken(); // may switch to the backup app, so read cfg() after it
+    const c = cfg();
+    return fetch(`${host()}${path}`, {
       method: init.method ?? "GET",
       headers: {
-        Authorization: `Bearer ${await getToken()}`,
+        Authorization: `Bearer ${tok}`,
         "X-DIGIKEY-Client-Id": c.clientId,
         "X-DIGIKEY-Locale-Site": c.localeSite ?? "US",
         "X-DIGIKEY-Locale-Language": "en",
@@ -183,12 +206,19 @@ async function dk(path: string, init: { method?: "GET" | "POST"; body?: unknown 
       },
       body: init.body ? JSON.stringify(init.body) : undefined,
     });
+  };
 
   let res = await doFetch();
   if (res.status === 429) {
+    // Daily limit (long Retry-After): switch to the backup app right away instead of waiting hours.
     const wait = Number(res.headers.get("Retry-After") ?? "5");
-    await sleep(wait * 1000);
-    res = await doFetch();
+    if (!(wait >= 0) || wait > 60) {
+      if (switchToBackup()) res = await doFetch();
+    } else {
+      await sleep(wait * 1000);
+      res = await doFetch();
+      if (res.status === 429 && switchToBackup()) res = await doFetch();
+    }
   }
   if (res.status === 404) {
     await cache.set(key, { at: Date.now(), status: 404, data: null }).catch(() => {});
