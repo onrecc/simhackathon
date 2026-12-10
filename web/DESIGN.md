@@ -17,7 +17,7 @@ How the web front-end looks and why. Keep every page in line with this file.
 | `--dim` | `#6b6b70` | secondary text |
 | `--faint` | `#a1a1a6` | placeholder, timestamps |
 | `--line` | `#e3e3e0` | borders, dividers |
-| `--red` `--amber` `--green` | `#c2410c` `#b45309` `#15803d` | **risk flags and check results only** |
+| `--red` `--amber` `--green` | `#c2410c` `#ca8a04` `#15803d` | **risk flags and check results only** |
 
 - Type: Inter 400/500/600; part numbers and measured values in JetBrains Mono. Body 15px, headline 40px/500, tight tracking (-0.025em).
 - Radius 14px for the bar, 10px for cards, pills fully round.

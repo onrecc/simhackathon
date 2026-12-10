@@ -1,7 +1,7 @@
 /* Tokens and rules: see web/DESIGN.md */
 :root {
   --bg: #fbfbfa; --field: #fff; --ink: #18181b; --dim: #6b6b70; --faint: #a1a1a6; --line: #e3e3e0; --soft: #f4f4f2;
-  --red: #c2410c; --amber: #b45309; --green: #15803d;
+  --red: #c2410c; --amber: #ca8a04; --green: #15803d;
   --font: "Inter", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
   --w: 760px;
 }
