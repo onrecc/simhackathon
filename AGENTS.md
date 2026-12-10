@@ -35,6 +35,7 @@ Rules:
 - `src/bom.ts` — BOM CSV parsing (`parseBom`) + per-line lookup (`lookupBom`) with data-quality issues
 - `src/score.ts` — review-stage red/yellow/green scoring (`scoreBom`, `scoreLine`) per IDEA.md table + `company_rules` predicates; pure, no I/O
 - `src/fix.ts` — fix-and-recheck loop (`fixBom`, `fixLine`, `fixedBomCsv`): substitutes + search → same-package filter → rules-aware scoring → Claude picks (structured output, falls back to auto-pick without a key) → re-lookup + re-score, up to 3 attempts; failures fed back
+- `src/sim/entry.ts` + `scripts/build-sim.ts` → `sim/blocks/{prepare,recheck,finalize}.js`: paste-ready Sim Function block code (`npm run build:sim`; regenerate after any `src/` change). Wiring: `docs/SIM_WIRING.md`. Test in an isolated VM: `npm run test:sim`
 - `samples/company-rules.json` — example learned rules (same shape as the `company_rules` table)
 - `src/sim.ts` — run a deployed Sim workflow over HTTP
 - `src/claude.ts` — direct Claude calls (`claude-opus-5-5`)
