@@ -148,8 +148,8 @@
     const { fixed, open } = Present.cards(v);
     const s = v.summary || {};
     const facts = [];
-    if (s.redBefore != null) facts.push(`<b>${s.redBefore} → ${s.redAfter}</b> red parts`);
-    else if (v.mistakes.length) facts.push(`<b>${v.mistakes.length}</b> fixed`);
+    if (s.redBefore != null) facts.push(`<b>${s.redBefore - s.redAfter} of ${s.redBefore}</b> errors fixed`);
+    else if (v.mistakes.length) facts.push(`<b>${v.mistakes.length}</b> errors fixed`);
     if (s.costPerBoard != null) facts.push(`<b>$${Number(s.costPerBoard).toFixed(2)}</b> per board${s.buildQty ? ` at ${s.buildQty}` : ""}`);
     const csv = v.fixed_csv || (run?.output?.bom_csv) || "";
     const exp = csv ? `<a class="btn" download="${esc((ex || "bom") + "-fixed.csv")}" href="data:text/csv;charset=utf-8,${encodeURIComponent(csv)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Export fixed BOM</a>` : "";
