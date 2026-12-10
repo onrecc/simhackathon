@@ -17,6 +17,14 @@ Spec → Requirements → Architecture → [⏸ approve architecture] → Part s
         (every stage writes to stage_log for live monitoring)
 ```
 
+## What it looks like (concept mockup)
+
+A delivery-tracker view of one run: stages across the top, live updates below, and part swaps shown as a Docs-style suggestion to accept or reject. Example data, not a live run yet.
+
+![Pipeline tracker concept](mockups/pipeline-tracker-desktop.png)
+
+Interactive HTML: [`mockups/pipeline-tracker.html`](mockups/pipeline-tracker.html) · phone layout: [`mockups/pipeline-tracker-phone.png`](mockups/pipeline-tracker-phone.png)
+
 ## How it meets the judging criteria
 
 | Criterion | How we show it |

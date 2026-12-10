@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HW Design Pipeline · concept</title>
+<style>
+  :root{
+    --ink:#1f1f1f; --muted:#5f6368; --line:#e3e5e8;
+    --green:#0a8f3c; --green-bg:#e6f4ea;
+    --amber:#e8a100; --amber-bg:#fff6dc;
+    --red:#c5221f; --red-bg:#fce8e6;
+    --docs-blue:#1a73e8; --brand:#4a154b;
+  }
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0;height:100%}
+  body{font-family:Inter,"Google Sans",Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f6f7f8;
+       -webkit-font-smoothing:antialiased;overflow:hidden}
+  .app{display:grid;grid-template-rows:auto 1fr;height:100vh}
+
+  /* caption bar */
+  .caption{display:flex;align-items:center;gap:16px;padding:0 28px;height:58px;background:#fff;border-bottom:1px solid var(--line);position:relative}
+  .logo{width:32px;height:32px;border-radius:8px;background:var(--brand);display:flex;align-items:center;justify-content:center;flex:none}
+  .logo svg{width:18px;height:18px}
+  .caption p{margin:0;font-size:21px;font-weight:600;letter-spacing:-.01em}
+  .concept{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+           color:#b3a8b4;border:1px solid #e6dfe7;border-radius:4px;padding:2px 6px}
+
+  /* tracker header */
+  .tracker{background:#fff;border-bottom:1px solid var(--line);padding:22px 40px 20px}
+  .trow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .trow h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+  .trow h1 span{font-weight:600;color:#333}
+  .chip{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#3c4043;
+        background:#f1f3f4;border:1px solid #dadce0;border-radius:999px;padding:6px 14px}
+
+  .steps{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);position:relative}
+  .steps li{position:relative;text-align:center;font-size:16px;font-weight:600;color:#80868b;padding-top:44px}
+  .steps li::before{ /* connector line */
+    content:"";position:absolute;top:15px;left:-50%;width:100%;height:6px;background:#e3e5e8;z-index:0}
+  .steps li:first-child::before{display:none}
+  .steps li.done::before,.steps li.now::before{background:var(--green)}
+  .node{position:absolute;top:0;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;
+        background:#fff;border:4px solid #e3e5e8;z-index:1;display:flex;align-items:center;justify-content:center;
+        font-size:17px;font-weight:800;color:#fff}
+  .steps li.done .node{background:var(--green);border-color:var(--green)}
+  .steps li.done{color:var(--ink)}
+  .steps li.now .node{background:#fff;border-color:var(--amber)}
+  .steps li.now .node::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--amber)}
+  .steps li.now .node::before{content:"";position:absolute;inset:-10px;border-radius:50%;border:4px solid rgba(232,161,0,.45);
+        animation:pulse 1.6s ease-out infinite}
+  .steps li.now{color:#8a6100;font-weight:800}
+  @keyframes pulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+
+  .status{margin:22px 0 0;display:flex;align-items:center;gap:12px;background:var(--amber-bg);border:1px solid #f3dd9a;
+          border-radius:12px;padding:12px 18px;font-size:19px;font-weight:600;color:#5f4700}
+  .status .ic{font-size:22px}
+
+  /* body: timeline + docs margin */
+  .body{display:grid;grid-template-columns:1fr 420px;gap:28px;padding:22px 40px 18px;min-height:0;flex:1}
+  .feed{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 26px 10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .feed h2{margin:0 0 14px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:10px}
+  .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--green);background:var(--green-bg);border-radius:999px;padding:2px 9px}
+  .live i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+
+  .tl{list-style:none;margin:0;padding:0;position:relative}
+  .tl li{display:grid;grid-template-columns:76px 34px 1fr;gap:12px;position:relative;padding-bottom:16px}
+  .tl li::before{content:"";position:absolute;left:calc(76px + 12px + 16px);top:34px;bottom:0;width:2px;background:#e3e5e8}
+  .tl li:last-child::before{display:none}
+  .tl .t{font-size:14px;color:var(--muted);padding-top:7px;text-align:right;white-space:nowrap}
+  .ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;background:#f1f3f4;position:relative;z-index:1}
+  .ic.ok{background:var(--green-bg)} .ic.bad{background:var(--red-bg)} .ic.warn{background:var(--amber-bg)}
+  .who{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.02em;margin-bottom:2px}
+  .tx{font-size:16.5px;line-height:1.4}
+  .tx.bad{color:var(--red);font-weight:600}
+  .tx.good{color:var(--green);font-weight:600}
+
+  .diagram{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .blk{border:1.5px solid #cfc6f5;background:#f5f2ff;color:#4c1d95;border-radius:8px;padding:6px 12px;font-weight:700;font-size:14.5px;white-space:nowrap}
+  .arr{color:#8b7fd1;font-weight:700;font-size:16px}
+
+  .pills{display:flex;gap:8px;margin-top:8px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;border-radius:999px;padding:4px 12px;border:1.5px solid}
+  .pill i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .pill.r{color:var(--red);background:var(--red-bg);border-color:#f2b8b5} .pill.r i{background:#d93025}
+  .pill.y{color:#8a6100;background:var(--amber-bg);border-color:#f1d58a} .pill.y i{background:#f0b429}
+  .pill.g{color:var(--green);background:var(--green-bg);border-color:#a9dfb8} .pill.g i{background:#1e8e3e}
+
+  /* Google Docs-style suggestion card */
+  .margin{display:flex;flex-direction:column;gap:14px}
+  .doc{background:#fff;border:1px solid #dadce0;border-radius:10px;box-shadow:0 2px 6px rgba(60,64,67,.18);padding:18px 20px 16px}
+  .dhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .dav{width:40px;height:40px;border-radius:50%;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+  .dname{font-size:16px;font-weight:700}
+  .dsub{font-size:13px;color:var(--muted)}
+  .dact{margin-left:auto;display:flex;gap:6px}
+  .circ{width:38px;height:38px;border-radius:50%;border:0;font-size:20px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+  .circ.ok{background:var(--green-bg);color:var(--green)}
+  .circ.no{background:#f1f3f4;color:#5f6368}
+  .dtitle{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+  .change{font-size:30px;font-weight:800;display:flex;align-items:center;gap:14px;flex-wrap:wrap;letter-spacing:-.01em}
+  .change del{color:var(--red);text-decoration-color:var(--red);text-decoration-thickness:3px}
+  .change .to{color:#9aa0a6;font-weight:600}
+  .change ins{color:var(--green);text-decoration:none}
+  .dwhy{margin:12px 0 0;font-size:16px;line-height:1.45;color:#3c4043}
+  .dbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .btn{border-radius:8px;padding:12px;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;border:1.5px solid transparent}
+  .btn.ok{background:var(--docs-blue);color:#fff}
+  .btn.no{background:#fff;color:#3c4043;border-color:#dadce0}
+  .remember{margin:12px 0 0;font-size:13.5px;color:var(--muted);text-align:center}
+
+  .rules{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+  .rules h3{margin:0 0 8px;font-size:15px;font-weight:800}
+  .rules p{margin:0;font-size:14px;color:#3c4043;line-height:1.4}
+  .foot{margin-top:auto;font-size:11px;color:#a1a1aa;text-align:right}
+  .handle{display:none}
+
+  @media (max-width: 600px){
+    .caption{padding:10px 14px;height:auto;gap:10px}
+    .caption p{font-size:15px;line-height:1.3}
+    .logo{width:28px;height:28px}
+    .concept{position:static;transform:none;flex:none;align-self:flex-start;margin-top:2px}
+
+    .tracker{padding:12px 12px 12px}
+    .trow{gap:6px}
+    .trow h1{font-size:18px;line-height:1.25}
+    .chip{margin-left:0;font-size:12px;padding:3px 10px}
+    .steps{margin-top:16px}
+    .steps li{font-size:10.5px;padding-top:32px;line-height:1.2}
+    .steps li::before{top:11px;height:4px}
+    .node{width:26px;height:26px;border-width:3px;font-size:13px}
+    .steps li.now .node::after{width:10px;height:10px}
+    .steps li.now .node::before{inset:-7px;border-width:3px}
+    .status{margin-top:12px;font-size:13.5px;padding:8px 12px;gap:8px;line-height:1.3}
+    .status .ic{font-size:17px}
+
+    .body{grid-template-columns:1fr;padding:10px 10px 0;gap:0;position:relative}
+    .feed{padding:12px 12px 4px;border-radius:12px}
+    .feed h2{font-size:15px;margin-bottom:10px}
+    .tl li{grid-template-columns:26px 1fr;gap:10px;padding-bottom:9px}
+    .tl li::before{left:12px;top:28px}
+    .tl .t{display:none}
+    .ic{width:26px;height:26px;font-size:13px}
+    .who{font-size:11px}
+    .tx{font-size:13.5px}
+    .t-m{display:inline;color:var(--muted);font-weight:500;margin-left:6px}
+    .diagram{gap:3px;margin-top:5px}
+    .blk{padding:3px 6px;font-size:11px;border-width:1px}
+    .arr{font-size:12px}
+    .pills{gap:5px;margin-top:5px}
+    .pill{font-size:12px;padding:2px 8px}
+
+    /* bottom sheet */
+    .margin{position:absolute;left:0;right:0;bottom:0;gap:0;padding:0}
+    .doc{border-radius:18px 18px 0 0;border-bottom:0;box-shadow:0 -6px 24px rgba(60,64,67,.22);padding:8px 16px 8px}
+    .handle{display:block;width:40px;height:4px;border-radius:2px;background:#dadce0;margin:0 auto 8px}
+    .dhead{margin-bottom:8px;gap:10px}
+    .dav{width:32px;height:32px;font-size:15px}
+    .dname{font-size:14px}
+    .dsub{font-size:11.5px}
+    .circ{width:34px;height:34px;font-size:18px}
+    .dtitle{display:none}
+    .change{font-size:24px;gap:10px}
+    .dwhy{font-size:13.5px;margin-top:6px}
+    .dbtns{margin-top:10px}
+    .btn{padding:10px;font-size:15px}
+    .remember{font-size:12px;margin-top:8px}
+    .rules{display:none}
+    .foot{font-size:10px;margin-top:6px;padding:0 4px 4px;background:#fff}
+  }
+  @media (min-width: 601px){ .t-m{display:none} }
+
+  @media (max-width: 600px){
+    .caption{padding:8px 12px}
+    .caption p{font-size:13.5px;line-height:1.25}
+    .tracker{padding:10px 10px 10px}
+    .trow h1{font-size:17px}
+    .steps{margin-top:12px}
+    .steps li{font-size:9.5px;letter-spacing:-.01em}
+    .status{margin-top:10px;padding:7px 10px;font-size:13px}
+    .body{padding:8px 8px 0}
+    .feed{padding:8px 10px 4px}
+    .feed h2{margin-bottom:6px;font-size:14px}
+    .tl li{padding-bottom:6px}
+    .tl li::before{top:26px}
+    .diagram{margin-top:4px}
+    .margin{z-index:20;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(60,64,67,.22)}
+    .doc{box-shadow:none;border:0;border-radius:18px 18px 0 0;padding:6px 16px 4px}
+    .dact{display:none}
+    .dwhy{font-size:13px;line-height:1.35}
+    .change{font-size:23px}
+    .dbtns{margin-top:8px}
+    .btn{padding:9px;font-size:15px}
+    .remember{margin-top:6px}
+    .foot{background:#fff;margin-top:2px;padding:0 14px 6px}
+  }
+
+  /* compact desktop so the whole timeline fits */
+  @media (min-width: 601px){
+    .tracker{padding:16px 40px 16px}
+    .steps{margin-top:20px}
+    .status{margin-top:16px;padding:10px 18px}
+    .body{padding:18px 40px 16px}
+    .feed{padding:14px 24px 6px}
+    .feed h2{margin-bottom:10px}
+    .tl li{padding-bottom:11px}
+  }
+
+  .steps li .node::marker{content:""}
+  @media (max-width: 600px){
+    .steps li{font-family:"Roboto Condensed","Inter",sans-serif;font-size:11px;letter-spacing:0}
+  }
+
+  @media (max-width: 600px){
+    .caption{padding:6px 12px}
+    .caption p{font-size:12.5px}
+    .tracker{padding:8px 10px 8px}
+    .trow{flex-wrap:nowrap;align-items:flex-start}
+    .trow h1{font-size:16px}
+    .chip{flex:none;margin-top:2px;font-size:11px;padding:3px 8px}
+    .steps{margin-top:10px}
+    .status{margin-top:8px;padding:6px 10px}
+    .blk{padding:2px 4px;font-size:10px}
+    .diagram{flex-wrap:nowrap;gap:2px}
+    .arr{font-size:11px}
+    .tl li{padding-bottom:5px}
+    .margin{background:transparent;box-shadow:none}
+    .doc{border:1px solid #dadce0;border-bottom:0;box-shadow:0 -6px 24px rgba(60,64,67,.22);background:#fff}
+    .foot{background:transparent;text-align:right;padding:2px 12px 3px}
+  }
+
+  @media (max-width: 600px){
+    .trow{flex-wrap:wrap}
+    .chip{margin-left:auto}
+  }
+
+  @media (max-width: 600px){
+    .dwhy br{display:none}
+    .dhead{margin-bottom:4px}
+    .dav{width:28px;height:28px;font-size:14px}
+    .change{font-size:22px}
+    .dwhy{margin-top:4px}
+    .dbtns{margin-top:8px}
+    .btn{padding:8px}
+    .remember{margin-top:5px}
+    .handle{margin-bottom:5px}
+  }
+
+  @media (max-width: 600px){
+    .trow{position:relative;display:block}
+    .yb{display:block;font-size:12px;font-weight:700;color:#5f6368;text-transform:uppercase;letter-spacing:.06em;margin-bottom:1px}
+    .trow h1{font-size:17px;line-height:1.25}
+    .chip{position:absolute;right:0;top:0;margin:0}
+    .tl li{padding-bottom:4px}
+    .diagram{margin-top:3px}
+  }
+
+  @media (max-width: 600px){
+    .trow h1{font-size:15.5px}
+  }
+
+  .chip-m{display:none}
+  @media (max-width: 600px){
+    .feed{position:relative}
+    .trow .chip{display:none}
+    .chip-m{display:inline-flex;position:absolute;right:10px;top:7px;font-size:11px;padding:2px 8px}
+  }
+
+  .dw-m{display:none}
+  @media (max-width: 600px){
+    .dw-d{display:none} .dw-m{display:inline}
+    .dwhy{font-size:13px}
+    .doc{padding-top:4px}
+    .handle{margin-bottom:3px}
+  }
+
+  @media (max-width: 600px){
+    .tl li:nth-child(6){padding-bottom:18px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="caption">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+    </div>
+    <p>AI agents design a circuit board step by step. They check their own work, ask you before big changes, and learn your rules.</p>
+    <div class="concept">Concept</div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;min-height:0;overflow:hidden">
+    <header class="tracker">
+      <div class="trow">
+        <h1><span class="yb">Your board:</span> <span>Battery-powered 2-channel sEMG sensor board</span></h1>
+        <div class="chip">📌 Your company rules (3)</div>
+      </div>
+      <ol class="steps">
+        <li class="done"><span class="node">✓</span>Requirements</li>
+        <li class="done"><span class="node">✓</span>Architecture</li>
+        <li class="done"><span class="node">✓</span>Parts</li>
+        <li class="now"><span class="node"></span>Checking</li>
+        <li><span class="node"></span>Risk review</li>
+        <li><span class="node"></span>Sign-off</li>
+      </ol>
+      <div class="status"><span class="ic">🔎</span><span>Checking parts against your battery… found 1 problem, fixing it</span></div>
+    </header>
+
+    <div class="body">
+      <section class="feed">
+        <h2>Live updates <span class="live"><i></i>Live</span></h2>
+        <div class="chip chip-m">📌 Your company rules (3)</div>
+        <ul class="tl">
+          <li>
+            <div class="t">5:02 PM</div>
+            <div class="ic">📋</div>
+            <div>
+              <div class="who">Requirements Agent<span class="t-m">5:02 PM</span></div>
+              <div class="tx">Runs on one Li-ion cell (3.4–4.2 V), needs a 3.3 V supply, 2 muscle-signal channels.</div>
+            </div>
+          </li>
+          <li>
+            <div class="t">5:04 PM</div>
+            <div class="ic">📐</div>
+            <div>
+              <div class="who">Architect Agent<span class="t-m">5:04 PM</span></div>
+              <div class="tx">Here's the plan for the board:</div>
+              <div class="diagram">
+                <span class="blk">Battery</span><span class="arr">→</span><span class="blk">Power</span><span class="arr">→</span><span class="blk">Amplifier</span><span class="arr">→</span><span class="blk">MCU</span><span class="arr">→</span><span class="blk">Bluetooth</span>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div class="t">5:05 PM</div>
+            <div class="ic ok">✅</div>
+            <div>
+              <div class="who">You<span class="t-m">5:05 PM</span></div>
+              <div class="tx">You approved the architecture.</div>
+            </div>
+          </li>
+          <li>
+            <div class="t">5:08 PM</div>
+            <div class="ic">🔩</div>
+            <div>
+              <div class="who">Parts Agent<span class="t-m">5:08 PM</span></div>
+              <div class="tx">Picked MCP1700 for the 3.3 V supply.</div>
+            </div>
+          </li>
+          <li>
+            <div class="t">5:10 PM</div>
+            <div class="ic bad">⚠️</div>
+            <div>
+              <div class="who">Checker Agent<span class="t-m">5:10 PM</span></div>
+              <div class="tx bad">❌ This part needs at least 3.75 V in, but the battery drops to 3.4 V. The board would brown out near the end of the battery.</div>
+            </div>
+          </li>
+          <li>
+            <div class="t">5:11 PM</div>
+            <div class="ic warn">🔁</div>
+            <div>
+              <div class="who">Checker Agent<span class="t-m">5:11 PM</span></div>
+              <div class="tx">Tried TPS7A20: still needs about 3.44 V. Changing approach.</div>
+            </div>
+          </li>
+          <li>
+            <div class="t">5:12 PM</div>
+            <div class="ic ok">✅</div>
+            <div>
+              <div class="who">Checker Agent<span class="t-m">5:12 PM</span></div>
+              <div class="tx good">✅ TPS63020 works from 1.8–5.5 V. Passes.</div>
+            </div>
+          </li>
+          <li>
+            <div class="t">5:13 PM</div>
+            <div class="ic">🛡️</div>
+            <div>
+              <div class="who">Reviewer Agent<span class="t-m">5:13 PM</span></div>
+              <div class="tx">BOM risk: 0 red, 2 yellow, 8 green</div>
+              <div class="pills">
+                <span class="pill r"><i></i>0 red</span>
+                <span class="pill y"><i></i>2 yellow</span>
+                <span class="pill g"><i></i>8 green</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <aside class="margin">
+        <div class="doc">
+          <div class="handle"></div>
+          <div class="dhead">
+            <div class="dav">🤖</div>
+            <div>
+              <div class="dname">Checker Agent</div>
+              <div class="dsub">Suggested change · 5:12 PM</div>
+            </div>
+            <div class="dact">
+              <button class="circ ok" title="Accept">✓</button>
+              <button class="circ no" title="Reject">✕</button>
+            </div>
+          </div>
+          <div class="dtitle">Replace part</div>
+          <div class="change"><del>MCP1700</del><span class="to">→</span><ins>TPS63020</ins></div>
+          <p class="dwhy"><span class="dw-d">The old part stops working when the battery gets low. The new one keeps the board running until the battery is empty.</span><span class="dw-m">Old part stops working when the battery gets low; new one runs until the battery is empty.</span></p>
+          <div class="dbtns">
+            <button class="btn ok">✓ Accept</button>
+            <button class="btn no">✗ Reject</button>
+          </div>
+          <p class="remember">If you reject, I'll remember why for next time</p>
+        </div>
+
+        <div class="foot">Part data is example data.</div>
+      </aside>
+    </div>
+  </div>
+</div>
+</body>
+</html>
