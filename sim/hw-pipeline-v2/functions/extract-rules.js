@@ -42,7 +42,11 @@ const KNOWN_MFRS = [...new Set([].concat(
   (($ref.reviewstage.result || {}).lines || []).map(l => l.part && l.part.manufacturer),
   (($ref.checkpoint2swaps.result || {}).lines || []).map(l => l.manufacturer)
 ).filter(m => typeof m === "string" && m.trim()))];
+// DigiKey often lists the short name ("Raytac"), so also match the name without its company suffix.
+const SUFFIX = /[\s,]+(corporation|corp\.?|incorporated|inc\.?|limited|ltd\.?|co\.?,? ?ltd\.?|co\.?|company|gmbh|ag|s\.?a\.?|plc|llc|technology|technologies|semiconductor|electronics)$/i;
+const variants = n => { const out = [n.trim()]; let s = n.trim(); for (let i = 0; i < 3; i++) { const t = s.replace(SUFFIX, "").trim(); if (!t || t === s) break; out.push(t); s = t; } return out; };
 function expandMfrs(list) {
+  list = list.flatMap(variants);
   const out = new Set(list);
   for (const v of list) { const lv = v.toLowerCase(); for (const m of KNOWN_MFRS) { const lm = m.toLowerCase(); if (lm.includes(lv) || lv.includes(lm)) out.add(m); } }
   return [...out].slice(0, 20);
