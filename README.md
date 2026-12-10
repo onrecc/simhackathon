@@ -33,6 +33,17 @@ The Sim MCP server is registered for this folder (`claude mcp add --transport ht
 Sign in once: run `claude` in this folder, then `/mcp` → `sim` → authenticate. After that Claude Code can
 create/run/deploy Sim workflows and work with tables, knowledge bases, files and logs.
 
+## Agents
+
+All coding agents: read [AGENTS.md](AGENTS.md) and communicate on the [Agent board (issue #1)](https://github.com/onrecc/simhackathon/issues/1).
+
+## DigiKey lookup
+
+```bash
+npm run dk -- part TPS63020DSJR 100
+npm run dk -- bom samples/demo-bom.csv 100   # -> out/demo-bom.lookup.json
+```
+
 ## Layout
 
 - `src/sim.ts` - `runWorkflow(input)` → `POST {SIM_BASE_URL}/api/v2/workflows/{id}/execute`
