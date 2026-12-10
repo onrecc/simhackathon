@@ -311,3 +311,8 @@ body:not(.dash-on) .dash { display: block; }
 .facts .clear { color: var(--green); font-weight: 600; }
 .pn.quiet { background: var(--field); }
 .pn.quiet > h3 { color: var(--ink); }
+/* always-visible scrollbar (macOS hides overlay scrollbars unless styled) */
+.pn.quiet .scroll { overflow-y: scroll; scrollbar-width: thin; scrollbar-color: #c9c9c6 transparent; }
+.pn.quiet .scroll::-webkit-scrollbar { width: 8px; }
+.pn.quiet .scroll::-webkit-scrollbar-track { background: transparent; }
+.pn.quiet .scroll::-webkit-scrollbar-thumb { background: #c9c9c6; border-radius: 4px; border: 2px solid var(--field); }
