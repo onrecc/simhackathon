@@ -9,11 +9,11 @@ const DIGIKEY = `{ clientId: {{DIGIKEY_CLIENT_ID}}, clientSecret: {{DIGIKEY_CLIE
 export const CALLS: Record<string, { replaces: string; call: string }> = {
   "electrical-code-checks": {
     replaces: "Code Checks",
-    call: `return await ELECTRICAL.check({ req: <requirementsagent>, picks: <partsagent.picks>, candidates: <partsagent.regulator_candidates>, seed: <start.seed_regulator>, maxTries: <start.max_retries>, rules: <rulessummary.result.rules>, digikey: ${DIGIKEY} });`,
+    call: `return await ELECTRICAL.check({ req: <requirementsagent>, picks: <partsagent.picks>, candidates: <partsagent.rail_regulators>, seed: <start.seed_regulator>, maxTries: <start.max_retries>, rules: <rulessummary.result.rules>, digikey: ${DIGIKEY} });`,
   },
   "electrical-code-checks-retry": {
     replaces: "Code Checks Retry",
-    call: `return ELECTRICAL.retry({ prior: <codechecks.result>, req: <requirementsagent>, picks: <partsagent.picks>, candidates: <reviseagent.regulator_candidates>, maxTries: <start.max_retries>, rules: <rulessummary.result.rules> });`,
+    call: `return await ELECTRICAL.retry({ prior: <codechecks.result>, req: <requirementsagent>, picks: <partsagent.picks>, candidates: <reviseagent.rail_regulators>, maxTries: <start.max_retries>, rules: <rulessummary.result.rules>, digikey: ${DIGIKEY} });`,
   },
   "rules-summary-min-stock": {
     replaces: "Rules Summary",

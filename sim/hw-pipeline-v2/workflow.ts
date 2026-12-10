@@ -285,58 +285,187 @@ Active company rules: ${rulesSummary.result.detail}`,
       },
     })
     codeChecks.to(logChecks)
-    const checksPass = condition('Checks Pass', {
-      pass: js`${codeChecks.result.pass} === true`,
+    // Electrical fix loop: code fixes first (rail moves, new rails, catalog regulators), then up to two
+    // Claude patches (Revise Agent 1/2). Every change is re-checked by the same plain-code checks and
+    // rolled back if it doesn't reduce the problem count. Source: src/electrical-fix.ts (npm run build:electrical-fix).
+    const electricalAutoFix = fn('Electrical Auto Fix', { code: codeFile('./functions/electrical-autofix.js') })
+    logChecks.to(electricalAutoFix)
+    const logAutoFix = table.insertRow('Log Auto Fix', {
+      tableId: table('stage_log'),
+      data: {
+        run_id: t`${initRun.result.run_id}`,
+        stage: 'electrical_fix',
+        status: t`${electricalAutoFix.result.log_status}`,
+        detail: t`${electricalAutoFix.result.detail}`,
+      },
+    })
+    electricalAutoFix.to(logAutoFix)
+    const electricalPass0 = condition('Electrical Pass', {
+      pass: js`${electricalAutoFix.result.pass} === true`,
       else: true,
     })
-    logChecks.to(checksPass)
-    const reviseAgent = agent('Revise Agent', {
+    logAutoFix.to(electricalPass0)
+    const reviseAgent1 = agent('Revise Agent 1', {
       messages: [
         {
           role: 'system',
           content:
-            'You are a component engineer revising a power design after a code checker rejected your regulator candidates. Read the failures (with datasheet numbers) and return a new ranked list of up to 4 catalog MPNs that fix the root cause (change topology if needed). Regulator catalog (cached datasheet facts; choose ONLY from these MPNs for the 3.3 V rail): MCP1700T-3302E/TT (Microchip LDO, 250 mA, Iq 1.6 uA); TPS7A2033PDBVR (TI LDO, 300 mA, Iq 6.5 uA); AP2112K-3.3TRG1 (Diodes LDO, 600 mA, Iq 55 uA); TPS63802DLAR (TI buck-boost, 2 A, Iq 11 uA); TPS63020DSJR (TI buck-boost, 3 A, Iq 25 uA); TPS63001DRCR (TI buck-boost, 1.2 A, Iq 50 uA).',
+            'You are a senior hardware engineer fixing a power design after a plain-code electrical checker rejected it. The checker already applied the obvious code fixes (moving parts to a rail inside their supply range, adding a standard rail, picking catalog regulators) and re-checked; what is left needs your judgement. Return a minimal patch: rail_regulators (ranked MPNs per rail), part_swaps (refdes -> exact orderable DigiKey MPN that keeps the function, e.g. a higher-voltage capacitor in the same package, a 3.3 V-capable variant of a 5 V-only IC, a lower-current part), rail_moves (refdes -> an existing rail or input name), add_rails (name, v, from = input or rail feeding it, max_ma). Use empty arrays for what you do not change. Every change is re-checked by the same code; a swap to a part with no DigiKey record is refused, and a patch that does not reduce the problem count is rolled back. Never change the requirements. Regulator catalog (datasheet facts; you may also propose any real DigiKey MPN): MCP1700T-3302E/TT (LDO, in ?-6 V, out 3.3 V, 250 mA, Iq 1.6 uA); MCP1700T-1802E/TT (LDO, in 2.3-6 V, out 1.8 V, 200 mA, Iq 4 uA); TPS7A2033PDBVR (LDO, in ?-6 V, out 3.3 V, 300 mA, Iq 6.5 uA); TPS7A2018PDBVR (LDO, in ?-6 V, out 1.8 V, 300 mA, Iq 15 uA); AP2112K-3.3TRG1 (LDO, in ?-6 V, out 3.3 V, 600 mA, Iq 55 uA); AP2112K-1.8TRG1 (LDO, in ?-6 V, out 1.8 V, 600 mA, Iq 80 uA); LM1117IMPX-5.0/NOPB (LDO, in ?-15 V, out 5 V, 800 mA, Iq 5000 uA); TPS7A1601DGNR (LDO, in 3-60 V, out 1.2-18.5 V, 100 mA, Iq 15 uA); TPS62840DLCR (buck, in 1.8-6.5 V, out 1.8-3.3 V, 750 mA, Iq 0.06 uA); TPS62933DRLR (buck, in 3.8-30 V, out 0.8-22 V, 3000 mA); AP63203WU-7 (buck, in 3.8-32 V, out 3.3 V, 2000 mA); AP63205WU-7 (buck, in 3.8-32 V, out 5 V, 2000 mA); LM5164DDAR (buck, in 6-100 V, out 1.2-100 V, 1000 mA); TPS61023DRLR (boost, in 0.5-5.5 V, out 2.2-5.5 V, 3000 mA); TPS61088RHLR (boost, in 2.7-12 V, out 4.5-12.6 V, 10000 mA); TPS63802DLAR (buck-boost, in 1.3-5.5 V, out 1.8-5.2 V, 2000 mA, Iq 11 uA); TPS63020DSJR (buck-boost, in 1.8-5.5 V, out 1.2-5.5 V, 3000 mA, Iq 25 uA); TPS63001DRCR (buck-boost, in 1.8-5.5 V, out 3.3 V, 1200 mA, Iq 50 uA); TPS63070RNMR (buck-boost, in 2-16 V, out 2.5-9 V, 2000 mA)',
         },
         {
           role: 'user',
           content: t`Requirements: ${reqPack.result.json}
-Checker failures:
-${codeChecks.result.failure_text}`,
+${electricalAutoFix.result.revise_brief}`,
         },
       ],
       model: 'claude-opus-5-5',
       responseFormat: {
-        name: 'revise',
-        strict: true,
-        schema: {
-          type: 'object',
-          properties: {
-            regulator_candidates: { type: 'array', items: { type: 'string' } },
-            reason: { type: 'string' },
+          name: 'electrical_patch',
+          strict: true,
+          schema: {
+            type: 'object',
+            properties: {
+              rail_regulators: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { rail: { type: 'string' }, candidates: { type: 'array', items: { type: 'string' } } },
+                  required: ['rail', 'candidates'],
+                  additionalProperties: false,
+                },
+              },
+              part_swaps: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { refdes: { type: 'string' }, mpn: { type: 'string' }, manufacturer: { type: 'string' }, reason: { type: 'string' } },
+                  required: ['refdes', 'mpn', 'manufacturer', 'reason'],
+                  additionalProperties: false,
+                },
+              },
+              rail_moves: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { refdes: { type: 'string' }, rail: { type: 'string' }, reason: { type: 'string' } },
+                  required: ['refdes', 'rail', 'reason'],
+                  additionalProperties: false,
+                },
+              },
+              add_rails: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { name: { type: 'string' }, v: { type: 'number' }, from: { type: 'string' }, max_ma: { type: 'number' }, reason: { type: 'string' } },
+                  required: ['name', 'v', 'from', 'max_ma', 'reason'],
+                  additionalProperties: false,
+                },
+              },
+              reason: { type: 'string' },
+            },
+            required: ['rail_regulators', 'part_swaps', 'rail_moves', 'add_rails', 'reason'],
+            additionalProperties: false,
           },
-          required: ['regulator_candidates', 'reason'],
-          additionalProperties: false,
         },
-      },
-    })
-    checksPass.else.to(reviseAgent)
-    const codeChecksRetry = fn('Code Checks Retry', {
-      code: codeFile('./functions/code-checks-retry.js'),
-    })
-    reviseAgent.to(codeChecksRetry)
-    const logChecksRetry = table.insertRow('Log Checks Retry', {
+    }, { retry: { enabled: true, maxTries: 2, waitBetweenTriesMs: 2000 } })
+    electricalPass0.else.to(reviseAgent1)
+    const electricalFix1 = fn('Electrical Fix 1', { code: codeFile('./functions/electrical-apply-1.js') })
+    reviseAgent1.to(electricalFix1)
+    const logFix1 = table.insertRow('Log Electrical Fix 1', {
       tableId: table('stage_log'),
       data: {
         run_id: t`${initRun.result.run_id}`,
-        stage: 'code_checks',
-        status: t`${codeChecksRetry.result.log_status}`,
-        detail: t`revise: ${codeChecksRetry.result.detail}`,
+        stage: 'electrical_fix',
+        status: t`${electricalFix1.result.log_status}`,
+        detail: t`${electricalFix1.result.detail}`,
       },
     })
-    codeChecksRetry.to(logChecksRetry)
+    electricalFix1.to(logFix1)
+    const electricalPass1 = condition('Electrical Pass 1', {
+      pass: js`${electricalFix1.result.pass} === true`,
+      else: true,
+    })
+    logFix1.to(electricalPass1)
+    const reviseAgent2 = agent('Revise Agent 2', {
+      messages: [
+        {
+          role: 'system',
+          content:
+            'You are a senior hardware engineer fixing a power design after a plain-code electrical checker rejected it. The checker already applied the obvious code fixes (moving parts to a rail inside their supply range, adding a standard rail, picking catalog regulators) and re-checked; what is left needs your judgement. Return a minimal patch: rail_regulators (ranked MPNs per rail), part_swaps (refdes -> exact orderable DigiKey MPN that keeps the function, e.g. a higher-voltage capacitor in the same package, a 3.3 V-capable variant of a 5 V-only IC, a lower-current part), rail_moves (refdes -> an existing rail or input name), add_rails (name, v, from = input or rail feeding it, max_ma). Use empty arrays for what you do not change. Every change is re-checked by the same code; a swap to a part with no DigiKey record is refused, and a patch that does not reduce the problem count is rolled back. Never change the requirements. Regulator catalog (datasheet facts; you may also propose any real DigiKey MPN): MCP1700T-3302E/TT (LDO, in ?-6 V, out 3.3 V, 250 mA, Iq 1.6 uA); MCP1700T-1802E/TT (LDO, in 2.3-6 V, out 1.8 V, 200 mA, Iq 4 uA); TPS7A2033PDBVR (LDO, in ?-6 V, out 3.3 V, 300 mA, Iq 6.5 uA); TPS7A2018PDBVR (LDO, in ?-6 V, out 1.8 V, 300 mA, Iq 15 uA); AP2112K-3.3TRG1 (LDO, in ?-6 V, out 3.3 V, 600 mA, Iq 55 uA); AP2112K-1.8TRG1 (LDO, in ?-6 V, out 1.8 V, 600 mA, Iq 80 uA); LM1117IMPX-5.0/NOPB (LDO, in ?-15 V, out 5 V, 800 mA, Iq 5000 uA); TPS7A1601DGNR (LDO, in 3-60 V, out 1.2-18.5 V, 100 mA, Iq 15 uA); TPS62840DLCR (buck, in 1.8-6.5 V, out 1.8-3.3 V, 750 mA, Iq 0.06 uA); TPS62933DRLR (buck, in 3.8-30 V, out 0.8-22 V, 3000 mA); AP63203WU-7 (buck, in 3.8-32 V, out 3.3 V, 2000 mA); AP63205WU-7 (buck, in 3.8-32 V, out 5 V, 2000 mA); LM5164DDAR (buck, in 6-100 V, out 1.2-100 V, 1000 mA); TPS61023DRLR (boost, in 0.5-5.5 V, out 2.2-5.5 V, 3000 mA); TPS61088RHLR (boost, in 2.7-12 V, out 4.5-12.6 V, 10000 mA); TPS63802DLAR (buck-boost, in 1.3-5.5 V, out 1.8-5.2 V, 2000 mA, Iq 11 uA); TPS63020DSJR (buck-boost, in 1.8-5.5 V, out 1.2-5.5 V, 3000 mA, Iq 25 uA); TPS63001DRCR (buck-boost, in 1.8-5.5 V, out 3.3 V, 1200 mA, Iq 50 uA); TPS63070RNMR (buck-boost, in 2-16 V, out 2.5-9 V, 2000 mA)',
+        },
+        {
+          role: 'user',
+          content: t`Requirements: ${reqPack.result.json}
+${electricalFix1.result.revise_brief}`,
+        },
+      ],
+      model: 'claude-opus-5-5',
+      responseFormat: {
+          name: 'electrical_patch',
+          strict: true,
+          schema: {
+            type: 'object',
+            properties: {
+              rail_regulators: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { rail: { type: 'string' }, candidates: { type: 'array', items: { type: 'string' } } },
+                  required: ['rail', 'candidates'],
+                  additionalProperties: false,
+                },
+              },
+              part_swaps: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { refdes: { type: 'string' }, mpn: { type: 'string' }, manufacturer: { type: 'string' }, reason: { type: 'string' } },
+                  required: ['refdes', 'mpn', 'manufacturer', 'reason'],
+                  additionalProperties: false,
+                },
+              },
+              rail_moves: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { refdes: { type: 'string' }, rail: { type: 'string' }, reason: { type: 'string' } },
+                  required: ['refdes', 'rail', 'reason'],
+                  additionalProperties: false,
+                },
+              },
+              add_rails: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: { name: { type: 'string' }, v: { type: 'number' }, from: { type: 'string' }, max_ma: { type: 'number' }, reason: { type: 'string' } },
+                  required: ['name', 'v', 'from', 'max_ma', 'reason'],
+                  additionalProperties: false,
+                },
+              },
+              reason: { type: 'string' },
+            },
+            required: ['rail_regulators', 'part_swaps', 'rail_moves', 'add_rails', 'reason'],
+            additionalProperties: false,
+          },
+        },
+    }, { retry: { enabled: true, maxTries: 2, waitBetweenTriesMs: 2000 } })
+    electricalPass1.else.to(reviseAgent2)
+    const electricalFix2 = fn('Electrical Fix 2', { code: codeFile('./functions/electrical-apply-2.js') })
+    reviseAgent2.to(electricalFix2)
+    const logFix2 = table.insertRow('Log Electrical Fix 2', {
+      tableId: table('stage_log'),
+      data: {
+        run_id: t`${initRun.result.run_id}`,
+        stage: 'electrical_fix',
+        status: t`${electricalFix2.result.log_status}`,
+        detail: t`${electricalFix2.result.detail}`,
+      },
+    })
+    electricalFix2.to(logFix2)
     const buildBom = fn('Build BOM', { code: codeFile('./functions/build-bom.js') })
-    checksPass.pass.to(buildBom)
-    logChecksRetry.to(buildBom)
+    electricalPass0.pass.to(buildBom)
+    electricalPass1.pass.to(buildBom)
+    logFix2.to(buildBom)
     const logDecision = table.insertRow('Log Decision', {
       tableId: table('decisions'),
       data: {

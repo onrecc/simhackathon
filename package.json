@@ -15,6 +15,8 @@
     "build:sim": "node scripts/build-sim.ts",
     "test:sim": "node --env-file-if-exists=.env scripts/test-sim.ts",
     "build:electrical": "node scripts/build-electrical.ts",
+    "build:electrical-fix": "node scripts/build-electrical-fix.ts",
+    "test:electrical-fix": "node --env-file-if-exists=.env scripts/test-electrical-fix.ts",
     "test:electrical": "node --env-file-if-exists=.env scripts/test-electrical.ts",
     "web:dev": "wrangler dev",
     "web:deploy": "wrangler deploy"
