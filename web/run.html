@@ -132,6 +132,20 @@
     return h + `</div>`;
   }
 
+  // Update only what changed, so spinners and fades don't restart on every tick.
+  function morph(a, b) {
+    if (a.isEqualNode(b)) return;
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName || a.childNodes.length !== b.childNodes.length || a.nodeType !== 1) { a.replaceWith(b.cloneNode(true)); return; }
+    for (const at of b.attributes) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+    for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+    [...a.childNodes].forEach((c, i) => morph(c, b.childNodes[i]));
+  }
+  function morphInto(el, html) {
+    const t = document.createElement("div"); t.innerHTML = html;
+    if (el.childNodes.length !== t.childNodes.length) { el.innerHTML = html; return; }
+    [...el.childNodes].forEach((c, i) => morph(c, t.childNodes[i]));
+  }
+
   window.renderRun = (v, run) => {
     last = [v, run];
     clearInterval(ticker);
@@ -143,7 +157,7 @@
     const failed = !!(v.error || v.status === "failed");
     const state = failed ? ["bad", "Failed"] : !v.done ? ["run", "Checking…"] : need ? ["warn", `Done: ${need} part${need > 1 ? "s" : ""} need${need > 1 ? "" : "s"} you`] : ["fixed", "Done, nothing needs you"];
     document.body.classList.toggle("dash-on", v.done && !failed);
-    if (!v.done || failed) { el.innerHTML = workingView(v, run, title, state, failed); return; }
+    if (!v.done || failed) { morphInto(el, workingView(v, run, title, state, failed)); return; }
 
     const { fixed, open } = Present.cards(v);
     const s = v.summary || {};

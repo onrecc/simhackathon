@@ -319,3 +319,4 @@ body:not(.dash-on) .dash { display: block; }
 .frow .tog { position: static; flex: none; }
 .frow .ok { margin-right: 8px; }
 .frow .more { padding-bottom: 2px; }
+.work .step { animation: none; }
