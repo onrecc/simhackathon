@@ -15,7 +15,9 @@
     "build:sim": "node scripts/build-sim.ts",
     "test:sim": "node --env-file-if-exists=.env scripts/test-sim.ts",
     "build:electrical": "node scripts/build-electrical.ts",
-    "test:electrical": "node --env-file-if-exists=.env scripts/test-electrical.ts"
+    "test:electrical": "node --env-file-if-exists=.env scripts/test-electrical.ts",
+    "web:dev": "wrangler dev",
+    "web:deploy": "wrangler deploy"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",
@@ -24,6 +26,7 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "esbuild": "^0.28.2",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "wrangler": "^4.172.1"
   }
 }

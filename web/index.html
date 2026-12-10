@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware design agent</title>
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>Describe the board. The agent designs, checks and fixes it.</h1>
+  <form id="bar">
+    <textarea id="q" rows="3" placeholder="Battery-powered 2-channel sEMG sensor board, BLE, 10 units"></textarea>
+    <button id="go" type="submit">Run</button>
+  </form>
+  <section id="ex">
+    <div class="list">
+      <button type="button" data-spec="Battery-powered 2-channel sEMG sensor board">sEMG sensor board</button>
+    </div>
+    <p><a href="run.html?example=semg">See a finished run</a></p>
+  </section>
+</main>
+</body>
+</html>

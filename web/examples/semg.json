@@ -1,0 +1,40 @@
+{
+  "_note": "PLACEHOLDER rebuilt from docs/SIM-CLI.md (runs v2-20261210020424 + v2-20261210021232). Replace with a real GET /api/run response.",
+  "id": "example-semg",
+  "status": "completed",
+  "started_at": "2026-12-10T02:12:32Z",
+  "ended_at": "2026-12-10T02:15:04Z",
+  "error": null,
+  "stages": [
+    {"run_id":"example-semg","stage":"rules","status":"passed","detail":"3 active company rules incl. learned L-LDO-DROPOUT.","at":"2026-12-10T02:12:33Z"},
+    {"run_id":"example-semg","stage":"requirements","status":"passed","detail":"LiPo: 3.4-4.2 V in, 3.3 V rail, 2 ch.","at":"2026-12-10T02:12:45Z"},
+    {"run_id":"example-semg","stage":"architecture","status":"passed","detail":"power: buck-boost; LiPo sags below 3.3 V + dropout, so an LDO cannot hold the rail.","at":"2026-12-10T02:12:58Z"},
+    {"run_id":"example-semg","stage":"checkpoint_1","status":"auto_approved","detail":"Architecture matches company rules; auto-approved (unattended).","at":"2026-12-10T02:12:59Z"},
+    {"run_id":"example-semg","stage":"part_selection","status":"passed","detail":"regulator candidates (ranked): MCP1700T-3302E/TT (seeded), TPS63802DLAR, TPS63020DSJR","at":"2026-12-10T02:13:10Z"},
+    {"run_id":"example-semg","stage":"code_checks","status":"failed","detail":"MCP1700T-3302E/TT FAIL: LDO needs Vin >= 3.75 V (3.3 V * 1.03 + 0.35 V dropout) but battery min is 3.4 V; violates L-LDO-DROPOUT.","at":"2026-12-10T02:13:11Z"},
+    {"run_id":"example-semg","stage":"code_checks","status":"passed","detail":"TPS63802DLAR PASS: buck-boost input 1.3-5.5 V covers 3.4-4.2 V; 2 A >= 80% derating of rail current.","at":"2026-12-10T02:13:12Z"},
+    {"run_id":"example-semg","stage":"part_selection","status":"passed","detail":"BOM built: 12 lines, regulator TPS63802DLAR.","at":"2026-12-10T02:13:13Z"},
+    {"run_id":"example-semg","stage":"review","status":"needs_review","detail":"3 red / 8 green / 1 yellow, 12/12 live DigiKey lookups.","at":"2026-12-10T02:13:40Z"},
+    {"run_id":"example-semg","stage":"fix_loop","status":"running","detail":"3 red lines to fix.","at":"2026-12-10T02:13:41Z"},
+    {"run_id":"example-semg","stage":"fix_loop","status":"fixed","detail":"ADS1292RIPBSR -> ADS1292RIPBS: same silicon, tray packaging, stock 1062, re-scored green.","at":"2026-12-10T02:14:10Z"},
+    {"run_id":"example-semg","stage":"fix_loop","status":"needs_review","detail":"MDBT50Q-1MV2: only candidate (ESP32-H2 module) is not a drop-in.","at":"2026-12-10T02:14:30Z"},
+    {"run_id":"example-semg","stage":"fix_loop","status":"needs_review","detail":"LSM6DSOTR: no same-package non-red candidate in 3 broadened searches.","at":"2026-12-10T02:14:50Z"},
+    {"run_id":"example-semg","stage":"checkpoint_2","status":"auto_approved","detail":"1 swap auto-accepted (re-scored with no red).","at":"2026-12-10T02:14:55Z"},
+    {"run_id":"example-semg","stage":"signoff","status":"needs_review","detail":"Red 3 -> 2; 2 lines need a person.","at":"2026-12-10T02:15:00Z"},
+    {"run_id":"example-semg","stage":"rules","status":"passed","detail":"1 new rule saved.","at":"2026-12-10T02:15:03Z"}
+  ],
+  "output": {
+    "run_id": "example-semg",
+    "signoff_status": "needs_review",
+    "bom_csv": "ref,mpn,qty,rating\nU_REG,TPS63802DLAR,1,green\nU_AFE,ADS1292RIPBS,1,green\nU_BLE,MDBT50Q-1MV2,1,red\nU_IMU,LSM6DSOTR,1,red\n",
+    "risk_summary": {"red": 2, "yellow": 1, "green": 9},
+    "still_red": 2,
+    "swaps": [{"from":"ADS1292RIPBSR","to":"ADS1292RIPBS","problem":"reel out of stock","numbers":"stock 0 -> 1062","fix":"same silicon, tray packaging","recheck":"green"}],
+    "regulator_attempts": [
+      {"mpn":"MCP1700T-3302E/TT","pass":false,"replaced_by":"TPS63802DLAR","problem":"LDO dropout","numbers":"needs 3.75 V, battery min 3.4 V","fix":"buck-boost TPS63802DLAR","recheck":"PASS"},
+      {"mpn":"TPS63802DLAR","pass":true}
+    ],
+    "new_rules": ["Prefer tray/cut-tape packaging when the reel is out of stock and the silicon is identical."],
+    "rules_used": ["L-LDO-DROPOUT"]
+  }
+}
