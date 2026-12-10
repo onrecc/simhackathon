@@ -34,10 +34,18 @@
   window.renderRun = (v) => {
     const el = document.getElementById("run");
     const [tone, label] = state(v);
-    const title = p.get("example") ? "Example: battery-powered muscle sensor" : v.kind === "bom" ? "Your BOM" : "Your board";
+    const ex = p.get("example");
+    const title = ex === "semg" ? "Example: battery-powered muscle sensor" : ex ? "Example BOM" : v.kind === "bom" ? "Your BOM" : "Your board";
     let h = `<div class="run-head"><h1>${esc(title)}</h1><span class="state"><i class="mark ${tone}"></i>${esc(label)}</span></div>`;
     if (v.error) h += `<p class="error">${esc(typeof v.error === "string" ? v.error : JSON.stringify(v.error))}</p>`;
-    if (v.summary) h += `<p class="note">${esc(typeof v.summary === "string" ? v.summary : JSON.stringify(v.summary))}</p>`;
+    const sm = v.summary;
+    if (sm && typeof sm === "object") {
+      const bits = [];
+      if (sm.redBefore != null && sm.redAfter != null) bits.push(`Red parts ${sm.redBefore} → ${sm.redAfter}`);
+      if (sm.fixed) bits.push(`${sm.fixed} fixed`);
+      if (sm.costPerBoard != null) bits.push(`$${Number(sm.costPerBoard).toFixed(2)} per board`);
+      if (bits.length) h += `<p class="note sumline">${bits.map(esc).join(" · ")}</p>`;
+    } else if (sm) h += `<p class="note sumline">${esc(sm)}</p>`;
 
     h += `<ol class="panel steps">${v.stages.map((s) => {
       const isOpen = open.has(s.key);
@@ -49,12 +57,12 @@
 
     if (v.mistakes.length) {
       h += `<h2>Caught and fixed</h2>` + v.mistakes.map((m) => `<div class="panel catch">
-        <div class="swap"><s>${esc(m.part_before)}</s><span class="to">→</span><span>${esc(m.part_after)}</span></div>
+        <div class="swap">${m.part_before ? `<s>${esc(m.part_before)}</s>` : `<span class="nompn">No part number</span>`}<span class="to">→</span><span>${esc(m.part_after)}</span></div>
         <dl>
-          ${m.problem ? `<dt>Problem</dt><dd>${esc(m.problem)}</dd>` : ""}
-          ${m.numbers ? `<dt>Why it fails</dt><dd class="num">${esc(m.numbers)}</dd>` : ""}
-          ${m.fix ? `<dt>Fix</dt><dd>${esc(m.fix)}</dd>` : ""}
-          ${m.recheck ? `<dt>Re-check</dt><dd class="pass">${esc(m.recheck)}</dd>` : ""}
+          ${m.problem ? `<dt>Problem</dt><dd>${String(m.problem).split(/;\s*/).filter(Boolean).map(esc).join("<br>")}</dd>` : ""}
+          ${m.numbers ? `<dt>Numbers</dt><dd class="num">${esc(m.numbers)}</dd>` : ""}
+          ${m.fix ? `<dt>Fix</dt><dd class="clamp" title="Click to expand">${esc(m.fix)}</dd>` : ""}
+          ${m.recheck ? `<dt>Re-check</dt><dd>${/^(red|yellow|green)$/i.test(m.recheck) ? `<span class="risk ${m.recheck.toLowerCase()}"><i></i>${esc(m.recheck)}</span>` : `<span class="pass">${esc(m.recheck)}</span>`}</dd>` : ""}
         </dl></div>`).join("");
     }
 
@@ -64,7 +72,8 @@
     }
 
     if (v.parts.length) {
-      h += `<h2>Parts list</h2><div class="panel"><table class="parts"><thead><tr><th>Ref</th><th>Part</th><th>Qty</th><th>Risk</th></tr></thead><tbody>` +
+      const dl = v.fixed_csv ? `<a class="dl" download="bom-fixed.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(v.fixed_csv)}">Download fixed BOM</a>` : "";
+      h += `<div class="h2row"><h2>Parts list</h2>${dl}</div><div class="panel"><table class="parts"><thead><tr><th>Ref</th><th>Part</th><th>Qty</th><th>Risk</th></tr></thead><tbody>` +
         v.parts.map((r) => {
           const ref = r.refdes || r.designators || r.ref || r.Designator || r.line || "";
           const qty = r.qty_per_board || r.qty || r.Qty || "";
@@ -74,11 +83,12 @@
         }).join("") + `</tbody></table></div>`;
     }
 
-    if (v.lessons.length) h += `<h2>Lessons for the next design</h2><div class="panel"><ul class="lessons">${v.lessons.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div>`;
+    if (v.lessons.length) h += `<h2>${v.kind === "bom" ? "Rules applied" : "Lessons for the next design"}</h2><div class="panel"><ul class="lessons">${v.lessons.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div>`;
     el.innerHTML = h;
   };
 
   document.addEventListener("click", (e) => {
+    const c = e.target.closest(".clamp"); if (c) { c.classList.toggle("open"); return; }
     const li = e.target.closest(".step"); if (!li || !e.target.closest("button")) return;
     const k = li.dataset.k; open.has(k) ? open.delete(k) : open.add(k); li.classList.toggle("open");
   });

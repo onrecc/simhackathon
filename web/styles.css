@@ -127,3 +127,11 @@ table.parts { width: 100%; border-collapse: collapse; font-size: 14px; }
   .parts .mfr { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .step, .mark.run { animation: none; } }
+.sumline { margin: -16px 0 20px; }
+.h2row { display: flex; align-items: baseline; justify-content: space-between; }
+.dl { font-size: 13.5px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.dl:hover { text-decoration-color: var(--ink); }
+.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.clamp.open { display: block; }
+.nompn { color: var(--faint); font-family: var(--font); font-weight: 400; }
+.catch dd { overflow-wrap: anywhere; }
