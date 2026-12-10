@@ -181,8 +181,14 @@ export function scoreLine(l: BomLineLookup, rules: CompanyRule[] = []): ScoredLi
   if (p) {
     signals.push(lifecycleSignal(p), ...stockSignals(p, l.requiredQty), complianceSignal(p));
     for (const sig of [reachSignal(p), exportSignal(p), handlingSignal(p)]) if (sig) signals.push(sig);
+    // waive_stock_for_mpn rules (e.g. Maya's on-shelf stock) lift stock rules for the listed MPNs; guidance rules are
+    // advice for the agents, not part predicates. Neither is checked against the part itself.
+    const nm = (x: unknown) => String(x ?? "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+    const waived = rules.some((r) => r.active !== false && r.field === "waive_stock_for_mpn" && Array.isArray(r.value) && r.value.map(nm).some((v) => v === nm(p.mpn) || v === nm(l.mpn)));
     for (const r of rules) {
       if (r.active === false) continue;
+      if (r.field === "waive_stock_for_mpn" || r.field === "guidance") continue;
+      if (waived && r.field === "stock") continue;
       if (!ruleHolds(r, p)) signals.push({ signal: `rule:${r.rule_id}`, level: r.level ?? "red", reason: `company rule: ${r.field} ${r.op} ${JSON.stringify(r.value)} (${r.reason})` });
     }
   }

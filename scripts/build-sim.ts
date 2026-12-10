@@ -14,7 +14,7 @@ export const NAMES = {
   finalize: "finalize",
 };
 
-const DIGIKEY = `{ clientId: {{DIGIKEY_CLIENT_ID}}, clientSecret: {{DIGIKEY_CLIENT_SECRET}} }`;
+const DIGIKEY = `{ clientId: {{DIGIKEY_CLIENT_ID}}, clientSecret: {{DIGIKEY_CLIENT_SECRET}}, backup: { clientId: {{DIGIKEY_CLIENT_ID_BACKUP}}, clientSecret: {{DIGIKEY_CLIENT_SECRET_BACKUP}} } }`;
 // Rene's Workspace + the digikey_cache table (ids are not secrets; the key is a Sim secret).
 const SIM_CACHE = `{ apiKey: {{SIM_CACHE_KEY}}, workspaceId: "7b81b770-63cb-4230-81c5-0382ae73c9c1", tableId: "tbl_325050b709e04dfc828112ae093c84df" }`;
 
