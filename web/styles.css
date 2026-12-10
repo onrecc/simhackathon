@@ -353,3 +353,4 @@ body.dash-on footer.foot { padding-top: 0; padding-bottom: 12px; }
 .frow .raw pre { margin-top: 6px; }
 footer.foot { justify-content: center; text-align: center; }
 footer.foot a { text-decoration: none; color: var(--dim); } footer.foot a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.frow.big .fx { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: #fef6e0; color: #6b4600; font-size: 14px; font-weight: 500; }
