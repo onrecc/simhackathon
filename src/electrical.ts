@@ -322,6 +322,7 @@ export interface RailLoad {
   peak_ma: number;
   avg_ma: number;
   parts: string[];
+  unknown?: string[]; // ICs on this node with no supply-current data: counted as 0 mA in peak/avg
 }
 
 export interface BoardResult {
@@ -353,6 +354,8 @@ export function checkBoard(req: Requirements, picks: Pick[], distributor: Record
     const f: (LoadFacts & { kind: Kind }) | undefined = curated ? { ...curated, kind: "ic" } : dist ? loadFromDistributor(dist) : undefined;
     if (!f) {
       unverified.push(`${label(p)}: no datasheet facts and no DigiKey record`);
+      const n = loads[p.rail ?? ""] ? p.rail! : defaultRail.name;
+      (loads[n].unknown ??= []).push(label(p));
       continue;
     }
 
@@ -391,7 +394,10 @@ export function checkBoard(req: Requirements, picks: Pick[], distributor: Record
     } else if (f.kind === "ic") unverified.push(`${label(p)}: supply range unknown`);
 
     if (f.i_peak_ma === undefined) {
-      if (f.kind === "ic" && f.rail !== "charge") unverified.push(`${label(p)}: supply current unknown (not in budget)`);
+      if (f.kind === "ic" && f.rail !== "charge") {
+        unverified.push(`${label(p)}: supply current unknown (not in budget)`);
+        (loads[node.name].unknown ??= []).push(label(p));
+      }
     } else {
       const L = loads[node.name];
       L.peak_ma = r2(L.peak_ma + f.i_peak_ma * qty);
@@ -550,6 +556,16 @@ export function runChecks(input: ElectricalInput) {
     batteryHours = ibat > 0 ? r2((t.mah * 0.8) / ibat) : null;
     batteryNote = batteryHours === null ? "no measurable load on the battery" : `${t.mah} mAh x 0.8 / ${r2(ibat)} mA = ${batteryHours} h (target ${t.hours} h; switchers at ${SWITCHER_EFF * 100}% efficiency assumed)`;
     if (batteryHours !== null && batteryHours < t.hours) findings.push({ rule: "battery_life", rail: bat.name, expected: `>= ${t.hours} h`, actual: `${batteryHours} h (${r2(ibat)} mA avg from ${bat.name})`, source: `requirements: "${t.text}"`, level: "red" });
+    // Parts powered from the battery (directly or through a regulator) with no current data count as 0 mA,
+    // so a pass would be untested: report battery life as unverified (yellow) and name them.
+    const fed = new Set([bat.name]);
+    for (let grew = true; grew; ) { grew = false; for (const r of rails) if (r.from && fed.has(r.from) && !fed.has(r.name)) { fed.add(r.name); grew = true; } }
+    const unknown = [...fed].flatMap((n) => board.loads[n]?.unknown ?? []);
+    if (unknown.length) {
+      batteryNote += `; UNVERIFIED: no supply current for ${unknown.join(", ")} (counted as 0 mA)`;
+      if (!(batteryHours !== null && batteryHours < t.hours))
+        findings.push({ rule: "battery_life", rail: bat.name, expected: `supply current known for every part powered from ${bat.name}`, actual: `unknown for ${unknown.join(", ")}; ${batteryHours === null ? "no measurable load" : `${batteryHours} h`} counts them as 0 mA`, source: "datasheet facts / DigiKey", level: "yellow" });
+    }
   }
 
   // input current capability (e.g. USB 500 mA / 900 mA / 3 A, PoE class) when the requirements state it
