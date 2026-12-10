@@ -1,0 +1,36 @@
+# simhackathon
+
+Claude x Sim Hackathon (San Francisco, Dec 9 2026) starter: TypeScript, Claude (`claude-opus-5-5`) + a deployed [Sim](https://sim.ai) workflow.
+
+## Setup
+
+```bash
+npm install
+cp .env.example .env   # fill in ANTHROPIC_API_KEY, SIM_API_KEY, SIM_WORKFLOW_ID
+```
+
+Node 23.6+ runs the `.ts` files directly (no build step).
+
+## Run
+
+```bash
+npm run claude -- "hello"      # ask Claude
+npm run sim -- "hello"         # run your deployed Sim workflow (Start input field: message)
+npm run pipe -- "hello"        # Sim workflow -> Claude summarizes the output
+npm run typecheck
+```
+
+A Sim workflow must be **deployed** (Deploy button in the builder) before the API can run it.
+The CLI sends `{ "input": { "message": "..." } }`, so give the Start block a `message` field.
+
+## Sim MCP in Claude Code
+
+The Sim MCP server is registered for this folder (`claude mcp add --transport http sim https://mcp.sim.ai/mcp`).
+Sign in once: run `claude` in this folder, then `/mcp` → `sim` → authenticate. After that Claude Code can
+create/run/deploy Sim workflows and work with tables, knowledge bases, files and logs.
+
+## Layout
+
+- `src/sim.ts` - `runWorkflow(input)` → `POST {SIM_BASE_URL}/api/v2/workflows/{id}/execute`
+- `src/claude.ts` - `ask(prompt, system?)` via `@anthropic-ai/sdk`
+- `src/cli.ts` - the three commands above
