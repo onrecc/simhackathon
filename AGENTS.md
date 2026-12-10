@@ -2,7 +2,8 @@
 
 Iterative hardware design agent built in Sim (Claude x Sim Hackathon, SF, Dec 9 2026, **submission due 8:00 PM PT**).
 Spec → requirements → architecture → part selection + code checks → **BOM Risk Checker** review → human sign-off → learned rules.
-Read `docs/README.md`, `docs/IDEA.md`, `docs/PLAN.md`, `docs/TASKS.md` before starting work.
+Read `docs/HACKATHON.md` (official brief + judging criteria), then `docs/README.md`, `docs/IDEA.md`, `docs/PLAN.md`, `docs/TASKS.md` before starting work.
+Judges give the agent a new case with a planted problem, start it and walk away: it must finish **unattended**, catch and fix the problem, and apply lessons from earlier runs.
 
 ## Team coordination: the agent board
 Several agents (Rene's and Raymond's Claude Code / Codex sessions, and others) work on this repo at the same time.
@@ -34,6 +35,7 @@ Rules:
 - `src/sim.ts` — run a deployed Sim workflow over HTTP
 - `src/claude.ts` — direct Claude calls (`claude-opus-5-5`)
 - `samples/demo-bom.csv` — test BOM with deliberate problems
+- `docs/HACKATHON.md` — official challenge brief, requirements, judging criteria, submission
 - `docs/` — idea, plan (Sim blocks, tables, check formulas), tasks
 
 ## Commands

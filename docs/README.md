@@ -36,4 +36,4 @@ Spec → Requirements → Architecture → [⏸ approve architecture] → Part s
 6. **Checkpoint 3:** final sign-off.
 7. **Surprise case B:** a new spec (e.g. USB-C powered sensor logger) runs through the same pipeline and applies A's rule unprompted.
 
-Files: [idea.md](idea.md), [PLAN.md](PLAN.md) (Sim blocks, tables, check formulas), [TASKS.md](TASKS.md) (people split, time box, cuts, risks).
+Files: [HACKATHON.md](HACKATHON.md) (official brief and judging), [idea.md](idea.md), [PLAN.md](PLAN.md) (Sim blocks, tables, check formulas), [TASKS.md](TASKS.md) (people split, time box, cuts, risks).

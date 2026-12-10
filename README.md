@@ -50,4 +50,5 @@ npm run dk -- bom samples/demo-bom.csv 100   # -> out/demo-bom.lookup.json
 - `src/claude.ts` - `ask(prompt, system?)` via `@anthropic-ai/sdk`
 - `src/cli.ts` - the three commands above
 - `samples/demo-bom.csv` - test BOM with deliberate problems (missing manufacturers, typo'd MPN, duplicate line, vague passives, DNP, old DIP part)
+- `docs/HACKATHON.md` - official challenge brief, requirements, judging criteria, submission steps
 - `docs/IDEA.md` - idea, risk categories, scoring, demo flow, TODO
