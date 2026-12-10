@@ -311,7 +311,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (ms && ms.value !== "") req.min_stock = Number(ms.value);
       go.disabled = true;
       try {
-        location.href = `run.html?id=${encodeURIComponent(await HW.start(req))}`;
+        const id = await HW.start(req);
+        if (window.hwLeave) await window.hwLeave();
+        location.href = `run.html?id=${encodeURIComponent(id)}`;
       } catch (err) {
         go.disabled = false;
         const msg = `Could not start the check: ${err.message}`;
