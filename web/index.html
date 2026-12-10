@@ -23,12 +23,18 @@
         <div class="chip" id="chip"><b></b><span></span><button type="button" id="clear" aria-label="Remove file">×</button></div>
         <div class="row">
           <button type="button" class="icon" id="pick" aria-label="Upload a BOM (.csv or .txt)"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 8.5 9 15a4 4 0 0 1-5.7-5.7l6.8-6.8a2.7 2.7 0 0 1 3.8 3.8l-6.8 6.8a1.3 1.3 0 0 1-1.9-1.9L11.5 5"/></svg></button>
+          <div class="set-wrap">
+            <button type="button" class="icon" id="set-btn" aria-label="Check settings" aria-expanded="false" aria-controls="set-pop"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 5h7M14 5h1M3 13h1M8 13h7"/><circle cx="12" cy="5" r="2"/><circle cx="6" cy="13" r="2"/></svg></button>
+            <div class="set-pop" id="set-pop" hidden>
+              <label for="min-stock"><span>Minimum stock per part</span><input type="number" id="min-stock" name="min_stock" value="100" min="0" step="10" inputmode="numeric"></label>
+              <p>Parts with less stock at DigiKey are flagged and replaced.</p>
+            </div>
+          </div>
           <textarea id="q" rows="1" placeholder="Attach or paste a BOM"></textarea>
           <button id="go" type="submit" disabled aria-label="Check BOM"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
         </div>
         <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain" hidden>
       </form>
-      <label class="rule" for="min-stock">Company rule: every part needs at least <input type="number" id="min-stock" form="bar" name="min_stock" value="100" min="0" step="10" inputmode="numeric"> in stock at DigiKey</label>
       <p class="err" id="err"></p>
       <section id="ex">
         <div class="list">
@@ -66,6 +72,12 @@
     try { sessionStorage.setItem("hw:bom", file.files[0] ? await file.files[0].text() : q.value); } catch (e) {}
   });
   document.getElementById("pick").addEventListener("click", () => file.click());
+  const setBtn = document.getElementById("set-btn"), setPop = document.getElementById("set-pop"), minIn = document.getElementById("min-stock");
+  const showSet = (on) => { setPop.hidden = !on; setBtn.setAttribute("aria-expanded", on); setBtn.classList.toggle("on", on || minIn.value !== "100"); if (on) minIn.focus(); };
+  setBtn.addEventListener("click", () => showSet(setPop.hidden));
+  minIn.addEventListener("input", () => setBtn.classList.toggle("on", minIn.value !== "100"));
+  minIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); showSet(false); } if (e.key === "Escape") showSet(false); });
+  document.addEventListener("click", (e) => { if (!setPop.hidden && !e.target.closest(".set-wrap")) showSet(false); });
   document.getElementById("clear").addEventListener("click", () => {
     file.value = ""; file.dispatchEvent(new Event("change")); // also resets a clicked sample in app.js
     hasBom = false; chip.classList.remove("on"); ready();
