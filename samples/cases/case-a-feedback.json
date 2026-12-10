@@ -1,0 +1,10 @@
+{
+  "_table": "feedback (tbl_aaf2ea289d0f4bceadeced0bd5307e5e). Insert after the case A run; set run_id to that run.",
+  "feedback_id": "FB-A-1",
+  "run_id": "<case A run_id>",
+  "checkpoint": "signoff",
+  "verdict": "pushed_back",
+  "mpn": "MDBT50Q-1MV2",
+  "comment": "Raytac MDBT50Q-1MV2 was still red at sign-off: DigiKey had 24 in stock and we need at least 1,000 on the shelf for a pilot build. Stop designing in Raytac modules. For BLE, pick a module from a manufacturer that distributors stock in volume.",
+  "processed": false
+}

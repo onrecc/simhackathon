@@ -1,0 +1,10 @@
+{
+  "spec_text": "Battery-powered 2-channel sEMG sensor board",
+  "build_qty": 10,
+  "max_retries": 3,
+  "unattended": true,
+  "final_review": false,
+  "case_label": "A",
+  "seed_regulator": "MCP1700T-3302E/TT",
+  "min_stock": 100
+}

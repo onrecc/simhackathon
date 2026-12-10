@@ -1,0 +1,10 @@
+{
+  "spec_text": "Battery-powered BLE environmental logger: temperature and humidity every 10 minutes, single-cell 500 mAh LiPo, 3.3 V rail, 6-month runtime, readout from a phone app over BLE",
+  "build_qty": 10,
+  "max_retries": 3,
+  "unattended": true,
+  "final_review": false,
+  "case_label": "B",
+  "seed_regulator": "AP2112K-3.3TRG1",
+  "min_stock": 100
+}

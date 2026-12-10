@@ -1,0 +1,10 @@
+{
+  "spec_text": "Battery-powered 4-channel thermocouple data logger: single-cell LiPo, 3.3 V rail, SD card, USB-C charging",
+  "build_qty": 50,
+  "max_retries": 3,
+  "unattended": true,
+  "final_review": false,
+  "case_label": "J1",
+  "seed_regulator": "TPS63020DSJR",
+  "min_stock": 100
+}
