@@ -72,7 +72,7 @@
   function findRow(c, big) {
     const k = c.before + ">" + c.after, open = openRows.has(k), n = big ? 3 : 2;
     return `<div class="frow ${big ? "big" : ""} ${open ? "open" : ""}" data-k="${esc(k)}">
-      <div class="t"><b>${esc(c.headline)}</b>${big ? "" : `<span class="ok">✓</span>`}</div>
+      <div class="t"><b>${big ? "" : `<span class="ok">✓</span>`}${esc(c.headline)}</b><button type="button" class="tog">${open ? "Hide details" : "Details"}</button></div>
       <div class="sw">${c.before ? `<s>${esc(c.before)}</s>` : `<span class="nompn">No part number</span>`}${c.after ? `<span class="to">→</span>${esc(c.after)}` : ""}</div>
       <div class="w">${esc(c.why.slice(0, n).join(" · "))}</div>
       ${big && c.fix ? `<div class="fx">${esc(c.fix)}</div>` : ""}
@@ -82,7 +82,6 @@
         ${c.details.reasoning && c.details.reasoning !== c.fix ? `<h4>Agent's reasoning</h4><p>${esc(c.details.reasoning)}</p>` : ""}
         ${c.details.checks?.length ? `<h4>Raw checks</h4><pre>${c.details.checks.map(esc).join("\n")}</pre>` : ""}
       </div>
-      <button type="button" class="tog">${open ? "Less" : "Details"}</button>
     </div>`;
   }
 
@@ -165,7 +164,7 @@
     const t = e.target.closest(".frow .tog"); if (!t) return;
     const row = t.closest(".frow"), k = row.dataset.k;
     openRows.has(k) ? openRows.delete(k) : openRows.add(k);
-    row.classList.toggle("open"); t.textContent = row.classList.contains("open") ? "Less" : "Details";
+    row.classList.toggle("open"); t.textContent = row.classList.contains("open") ? "Hide details" : "Details";
   });
 })();
 </script>

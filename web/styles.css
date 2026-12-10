@@ -316,3 +316,6 @@ body:not(.dash-on) .dash { display: block; }
 .pn.quiet .scroll::-webkit-scrollbar { width: 8px; }
 .pn.quiet .scroll::-webkit-scrollbar-track { background: transparent; }
 .pn.quiet .scroll::-webkit-scrollbar-thumb { background: #c9c9c6; border-radius: 4px; border: 2px solid var(--field); }
+.frow .tog { position: static; flex: none; }
+.frow .ok { margin-right: 8px; }
+.frow .more { padding-bottom: 2px; }
