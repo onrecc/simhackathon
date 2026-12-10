@@ -135,3 +135,27 @@ table.parts { width: 100%; border-collapse: collapse; font-size: 14px; }
 .clamp.open { display: block; }
 .nompn { color: var(--faint); font-family: var(--font); font-weight: 400; }
 .catch dd { overflow-wrap: anywhere; }
+
+/* Finding cards */
+.card { padding: 18px 20px; }
+.card + .card { margin-top: 10px; }
+.c-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.c-title { font-weight: 600; font-size: 16px; }
+.c-status { flex: none; display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--dim); }
+.c-status.fixed { color: var(--green); } .c-status.warn { color: var(--amber); } .c-status.bad { color: var(--red); }
+.c-swap { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 6px; font: 13px var(--mono); }
+.c-swap s { color: var(--faint); text-decoration-color: var(--faint); }
+.c-swap b { font-weight: 500; }
+.c-swap .to { color: var(--faint); font-family: var(--font); }
+.c-why { margin: 12px 0 0; padding-left: 18px; font-size: 14px; }
+.c-why li + li { margin-top: 3px; }
+.c-fix { margin: 10px 0 0; font-size: 14px; color: var(--dim); }
+.c-proof, .c-note { margin: 4px 0 0; font-size: 13px; color: var(--faint); }
+.c-more { margin-top: 12px; padding: 0; border: 0; background: none; font-size: 13px; color: var(--dim); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.c-more:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.c-details { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--dim); }
+.c-details h4 { margin: 10px 0 4px; font-size: 12.5px; font-weight: 500; color: var(--faint); }
+.c-details h4:first-child { margin-top: 0; }
+.c-details p { margin: 0; }
+.c-details pre { margin: 0; font: 12px/1.7 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.c-details .c-why { margin: 0 0 8px; }

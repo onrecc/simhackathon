@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script src="present.js"></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -22,7 +23,7 @@
 (() => {
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const p = new URLSearchParams(location.search);
-  const open = new Set(); // expanded step keys survive re-renders
+  const open = new Set(), openCards = new Set(); // expanded steps/cards survive re-renders
 
   function state(v) {
     if (v.error || v.status === "failed") return ["bad", "Failed"];
@@ -35,7 +36,8 @@
     const el = document.getElementById("run");
     const [tone, label] = state(v);
     const ex = p.get("example");
-    const title = ex === "semg" ? "Example: battery-powered muscle sensor" : ex ? "Example BOM" : v.kind === "bom" ? "Your BOM" : "Your board";
+    const NAMES = { semg: "Battery-powered muscle sensor", "wearable-emg-band": "Wearable EMG band", "usb-env-logger": "USB data logger", "wifi-sensor-node": "WiFi sensor node" };
+    const title = ex ? (NAMES[ex] || "Example BOM") : v.kind === "bom" ? "Your BOM" : "Your board";
     let h = `<div class="run-head"><h1>${esc(title)}</h1><span class="state"><i class="mark ${tone}"></i>${esc(label)}</span></div>`;
     if (v.error) h += `<p class="error">${esc(typeof v.error === "string" ? v.error : JSON.stringify(v.error))}</p>`;
     const sm = v.summary;
@@ -55,21 +57,26 @@
         ${detail ? `<pre>${esc(detail)}</pre>` : ""}</li>`;
     }).join("")}</ol>`;
 
-    if (v.mistakes.length) {
-      h += `<h2>Caught and fixed</h2>` + v.mistakes.map((m) => `<div class="panel catch">
-        <div class="swap">${m.part_before ? `<s>${esc(m.part_before)}</s>` : `<span class="nompn">No part number</span>`}<span class="to">→</span><span>${esc(m.part_after)}</span></div>
-        <dl>
-          ${m.problem ? `<dt>Problem</dt><dd>${String(m.problem).split(/;\s*/).filter(Boolean).map(esc).join("<br>")}</dd>` : ""}
-          ${m.numbers ? `<dt>Numbers</dt><dd class="num">${esc(m.numbers)}</dd>` : ""}
-          ${m.fix ? `<dt>Fix</dt><dd class="clamp" title="Click to expand">${esc(m.fix)}</dd>` : ""}
-          ${m.recheck ? `<dt>Re-check</dt><dd>${/^(red|yellow|green)$/i.test(m.recheck) ? `<span class="risk ${m.recheck.toLowerCase()}"><i></i>${esc(m.recheck)}</span>` : `<span class="pass">${esc(m.recheck)}</span>`}</dd>` : ""}
-        </dl></div>`).join("");
-    }
-
-    if (v.still_red?.length) {
-      h += `<h2>Needs a person</h2><div class="panel">` + v.still_red.map((r) => `<div class="catch"><div class="swap"><span>${esc(r.mpn)}</span></div>
-        ${r.reasons?.length ? `<dl><dt>Why</dt><dd>${r.reasons.map(esc).join("<br>")}</dd></dl>` : ""}</div>`).join("") + `</div>`;
-    }
+    const { fixed, open: needs } = Present.cards(v);
+    const card = (c) => {
+      const k = c.before + ">" + c.after, isOpen = openCards.has(k);
+      const why = c.why.slice(0, 3);
+      return `<div class="panel card" data-card="${esc(k)}">
+        <div class="c-head"><span class="c-title">${esc(c.headline)}</span><span class="c-status ${c.status.tone}"><i class="mark ${c.status.tone}"></i>${esc(c.status.text)}</span></div>
+        <div class="c-swap">${c.before ? `<s>${esc(c.before)}</s>` : `<span class="nompn">No part number</span>`}${c.after ? `<span class="to">→</span><b>${esc(c.after)}</b>` : ""}</div>
+        ${why.length ? `<ul class="c-why">${why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
+        ${c.fix ? `<p class="c-fix">${esc(c.fix)}</p>` : ""}
+        ${c.proof ? `<p class="c-proof">${esc(c.proof)}</p>` : ""}
+        ${c.status.note ? `<p class="c-note">${esc(c.status.note)}</p>` : ""}
+        <button type="button" class="c-more">${isOpen ? "Hide details" : "Show details"}</button>
+        <div class="c-details"${isOpen ? "" : " hidden"}>
+          ${c.why.length > 3 ? `<ul class="c-why">${c.why.slice(3).map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
+          ${c.details.reasoning ? `<h4>Agent's reasoning</h4><p>${esc(c.details.reasoning)}</p>` : ""}
+          ${c.details.checks?.length ? `<h4>Raw checks</h4><pre>${c.details.checks.map(esc).join("\n")}${c.details.numbers ? "\n" + esc(c.details.numbers) : ""}${c.details.recheck ? "\nre-check: " + esc(c.details.recheck) : ""}</pre>` : ""}
+        </div></div>`;
+    };
+    if (needs.length) h += `<h2>Needs your decision</h2>` + needs.map(card).join("");
+    if (fixed.length) h += `<h2>Caught and fixed</h2>` + fixed.map(card).join("");
 
     if (v.parts.length) {
       const dl = v.fixed_csv ? `<a class="dl" download="bom-fixed.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(v.fixed_csv)}">Download fixed BOM</a>` : "";
@@ -88,7 +95,9 @@
   };
 
   document.addEventListener("click", (e) => {
-    const c = e.target.closest(".clamp"); if (c) { c.classList.toggle("open"); return; }
+    const more = e.target.closest(".c-more");
+    if (more) { const cd = more.closest(".card"), k = cd.dataset.card, d = cd.querySelector(".c-details");
+      d.hidden = !d.hidden; d.hidden ? openCards.delete(k) : openCards.add(k); more.textContent = d.hidden ? "Show details" : "Hide details"; return; }
     const li = e.target.closest(".step"); if (!li || !e.target.closest("button")) return;
     const k = li.dataset.k; open.has(k) ? open.delete(k) : open.add(k); li.classList.toggle("open");
   });
