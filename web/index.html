@@ -85,7 +85,21 @@
   });
   window.hwLeave = boost;
   form.addEventListener("submit", () => { if (hasBom || /\n/.test(q.value) && /[,;\t]/.test(q.value.split("\n")[0])) boost(); });
-  document.querySelectorAll("#ex .list a, header nav a[href^='run']").forEach((a) => a.addEventListener("click", async (e) => { e.preventDefault(); await boost(); location.href = a.href; }));
+  document.querySelectorAll("header nav a[href^='run']").forEach((a) => a.addEventListener("click", async (e) => { e.preventDefault(); await boost(); location.href = a.href; }));
+  // sample pills run a real check on the sample BOM; if starting fails, fall back to the saved replay
+  document.querySelectorAll("#ex .list a").forEach((a) => a.addEventListener("click", async (e) => {
+    e.preventDefault();
+    const name = new URL(a.href).searchParams.get("example");
+    const anim = boost();
+    try {
+      const csv = await fetch(`examples/${name}.csv`).then((r) => { if (!r.ok) throw 0; return r.text(); });
+      const req = { bom_csv: csv };
+      const ms = document.getElementById("min-stock"); if (ms.value !== "") req.min_stock = Number(ms.value);
+      const id = await HW.start(req);
+      try { sessionStorage.setItem("hw:bom", csv); } catch (_) {}
+      await anim; location.href = `run.html?id=${encodeURIComponent(id)}&name=${encodeURIComponent(name)}`;
+    } catch (_) { await anim; location.href = a.href; }
+  }));
   addEventListener("pageshow", (e) => { if (e.persisted) { boosting = null; document.body.classList.remove("boost", "leave"); } });
   const setBtn = document.getElementById("set-btn"), setPop = document.getElementById("set-pop"), minIn = document.getElementById("min-stock");
   const showSet = (on) => { setPop.hidden = !on; setBtn.setAttribute("aria-expanded", on); setBtn.classList.toggle("on", on || minIn.value !== "100"); if (on) minIn.focus(); };

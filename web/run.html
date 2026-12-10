@@ -40,7 +40,7 @@
     if (last) window.renderRun(...last);
   }
   document.addEventListener("DOMContentLoaded", async () => {
-    const ex = p.get("example");
+    const ex = p.get("example") || p.get("name");
     if (!ex && !p.get("id")) document.getElementById("run").innerHTML = `<p class="note">No check to show. <a href="./">Start a new check</a></p>`;
     try { loadLines(ex ? await fetch(`examples/${encodeURIComponent(ex)}.csv`).then((r) => (r.ok ? r.text() : "")) : sessionStorage.getItem("hw:bom")); } catch (e) {}
   });
@@ -184,7 +184,7 @@
     if (!v.done) ticker = setInterval(() => window.renderRun(...last), 1000);
     const el = document.getElementById("run");
     const need = (v.still_red || []).length;
-    const ex = p.get("example");
+    const ex = p.get("example") || p.get("name");
     const title = ex ? NAMES[ex] || "Example BOM" : v.kind === "bom" ? "Your BOM" : "Your board";
     if (v.done && v.status === "completed" && v.kind === "bom" && !v.parts.length && !v.error) v = { ...v, error: "The check finished without results. Please try again." };
     const failed = !!(v.error || v.status === "failed" || v.status === "cancelled");
