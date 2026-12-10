@@ -172,6 +172,15 @@ export const LOADS: Record<string, LoadFacts> = {
   "BQ29700DSER": { rail: "battery", i_avg_ma: 0.004, i_peak_ma: 0.006, source: "BQ2970 datasheet: ~4 uA (on the battery)" },
   "MCP73831T-2ACI/OT": { rail: "charge", vmin: 3.75, vmax: 6.0, source: `${DKP("MCP73831T-2ACI/OT")}: VDD max 6 V; datasheet 3.75-6 V` },
   "BQ24074RGTR": { rail: "charge", vmin: 4.35, vmax: 6.4, source: "BQ24074 datasheet: VIN operating 4.35-6.4 V" },
+  // 5 V-only interface parts (so a 5 V part planted on a 3.3 V board is caught without a DigiKey lookup)
+  "MAX232ECWE+": { vmin: 4.5, vmax: 5.5, i_avg_ma: 8, i_peak_ma: 10, source: "MAX232E datasheet: VCC 4.5-5.5 V, ICC 8 mA typ / 10 mA max (no load)" },
+  "MAX232CPE+": { vmin: 4.5, vmax: 5.5, i_avg_ma: 8, i_peak_ma: 10, source: "MAX232 datasheet: VCC 4.5-5.5 V, ICC 8 mA typ / 10 mA max (no load)" },
+  "MAX232CSE+": { vmin: 4.5, vmax: 5.5, i_avg_ma: 8, i_peak_ma: 10, source: "MAX232 datasheet: VCC 4.5-5.5 V, ICC 8 mA typ / 10 mA max (no load)" },
+  "MAX232IDR": { vmin: 4.5, vmax: 5.5, i_avg_ma: 8, i_peak_ma: 10, source: "TI MAX232 datasheet: VCC 4.5-5.5 V, ICC 8 mA typ / 10 mA max" },
+  "MAX232DR": { vmin: 4.5, vmax: 5.5, i_avg_ma: 8, i_peak_ma: 10, source: "TI MAX232 datasheet: VCC 4.5-5.5 V, ICC 8 mA typ / 10 mA max" },
+  "MAX485ESA+": { vmin: 4.75, vmax: 5.25, i_avg_ma: 0.5, i_peak_ma: 0.9, source: "MAX485 datasheet: VCC 4.75-5.25 V, ICC 0.3-0.9 mA (no load)" },
+  "MAX3232ECAE+": { vmin: 3.0, vmax: 5.5, i_avg_ma: 0.3, i_peak_ma: 1, source: "MAX3232E datasheet: VCC 3.0-5.5 V, ICC 0.3 mA typ / 1 mA max" },
+  "MAX3232IDR": { vmin: 3.0, vmax: 5.5, i_avg_ma: 0.3, i_peak_ma: 1, source: "TI MAX3232 datasheet: VCC 3-5.5 V, ICC 0.3 mA typ / 1 mA max" },
 };
 
 // ---------- helpers ----------
