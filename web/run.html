@@ -23,6 +23,43 @@
 (() => {
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const p = new URLSearchParams(location.search);
+  let bomLines = [], last = null, ticker = null;
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  function loadLines(text) {
+    if (!text || typeof HW === "undefined") return;
+    const rows = HW.parseCsv(text).filter((r) => r && Object.values(r).some((c) => String(c).trim()));
+    if (!rows.length) return;
+    const keys = Object.keys(rows[0]), pick = (re) => keys.find((k) => re.test(k.toLowerCase()));
+    const km = pick(/mpn|part ?(number|no)|mfr ?p/), kd = pick(/designator|ref/), kx = pick(/desc|value|comment/);
+    bomLines = rows.map((r) => ({ ref: kd ? r[kd] : "", mpn: km ? r[km] : "", desc: kx ? r[kx] : "" }));
+    if (last) window.renderRun(...last);
+  }
+  document.addEventListener("DOMContentLoaded", async () => {
+    const ex = p.get("example");
+    try { loadLines(ex ? await fetch(`examples/${encodeURIComponent(ex)}.csv`).then((r) => (r.ok ? r.text() : "")) : sessionStorage.getItem("hw:bom")); } catch (e) {}
+  });
+
+  function activity(v, run) {
+    if (v.done) return "";
+    const elapsed = run?.started_at ? Math.max(0, (Date.now() - Date.parse(run.started_at)) / 1000) : 0;
+    const step = v.stages.find((s) => s.tone === "run") || v.stages.find((s) => s.tone === "wait");
+    const key = step?.key || "";
+    const N = bomLines.length;
+    let now = "Starting the check…", idx = -1;
+    if (key === "lookup" || key === "rules" || key === "requirements") {
+      idx = N ? Math.min(N - 1, Math.floor((elapsed / 20) * N)) : -1;
+      const l = bomLines[idx];
+      now = l ? `Looking up ${l.mpn || l.desc || l.ref} on DigiKey` : "Looking up each part on DigiKey";
+    } else if (key === "score" || key === "review" || key === "code_checks") { idx = N; now = "Scoring each part for stock, lead time, lifecycle and company rules"; }
+    else if (key === "fix_loop" || key === "part_selection") { idx = N; now = "Searching for drop-in replacements and re-checking them"; }
+    else if (key) { idx = N; now = `${step.label}…`; }
+    let h = `<div class="panel live"><div class="live-head"><i class="mark run"></i><span>${esc(now)}</span><span class="live-time">${fmt(elapsed)}</span></div>`;
+    if (N) h += `<ol class="live-lines">${bomLines.map((l, i) => {
+      const st = i < idx ? "done" : i === idx ? "now" : "todo";
+      return `<li class="${st}"><span class="lr mono">${esc(l.ref)}</span><span class="lm mono">${esc(l.mpn || "—")}</span><span class="ld">${esc(l.desc)}</span><span class="ls">${st === "done" ? "✓" : st === "now" ? '<i class="mark run"></i>' : ""}</span></li>`;
+    }).join("")}</ol>`;
+    return h + `</div>`;
+  }
   const open = new Set(), openCards = new Set(); // expanded steps/cards survive re-renders
 
   function state(v) {
@@ -32,7 +69,10 @@
     return n ? ["warn", `Done: ${n} part${n > 1 ? "s" : ""} need${n > 1 ? "" : "s"} a person`] : ["fixed", "Done"];
   }
 
-  window.renderRun = (v) => {
+  window.renderRun = (v, run) => {
+    last = [v, run];
+    clearInterval(ticker);
+    if (!v.done) ticker = setInterval(() => window.renderRun(...last), 1000);
     const el = document.getElementById("run");
     const [tone, label] = state(v);
     const ex = p.get("example");
@@ -56,6 +96,7 @@
         <i class="mark ${s.tone}"></i><span class="name">${esc(s.label)}</span><span class="sum">${esc(s.summary || (s.tone === "wait" ? "Waiting" : ""))}</span><span class="chev">${detail ? "›" : ""}</span></button>
         ${detail ? `<pre>${esc(detail)}</pre>` : ""}</li>`;
     }).join("")}</ol>`;
+    h += activity(v, run);
 
     const { fixed, open: needs } = Present.cards(v);
     const card = (c) => {

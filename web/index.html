@@ -60,6 +60,10 @@
     ready();
   });
   form.addEventListener("hw:error", (e) => (err.textContent = e.detail));
+  // the run page lists these lines while the check runs
+  form.addEventListener("submit", async () => {
+    try { sessionStorage.setItem("hw:bom", file.files[0] ? await file.files[0].text() : q.value); } catch (e) {}
+  });
   document.getElementById("pick").addEventListener("click", () => file.click());
   document.getElementById("clear").addEventListener("click", () => {
     file.value = ""; file.dispatchEvent(new Event("change")); // also resets a clicked sample in app.js
