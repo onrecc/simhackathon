@@ -374,10 +374,150 @@ ${codeChecks.result.failure_text}`,
       },
     })
     reviewStage.to(logReview)
+    const fixPrepare = fn('Fix Prepare', { code: codeFile('./functions/fix-prepare.js') })
+    logReview.to(fixPrepare)
+    const logFixStart = table.insertRow('Log Fix Start', {
+      tableId: table('stage_log'),
+      data: {
+        run_id: t`${initRun.result.run_id}`,
+        stage: 'fix_loop',
+        status: 'running',
+        detail: t`${fixPrepare.result.detail}`,
+      },
+    })
+    fixPrepare.to(logFixStart)
+    const eachRedLine = loop.forEach(
+      'Each Red Line',
+      { collection: fixPrepare.result.items },
+      (p) => {
+        const prep1 = fn('Prep 1', { code: codeFile('./functions/prep-1.js') })
+        p.to(prep1)
+        const pickPart1 = agent('Pick Part 1', {
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are a senior hardware component engineer reviewing a production BOM. You only choose parts from the candidate list you are given. If none is a safe form-fit-function replacement, answer choice_mpn NONE with the reason.',
+            },
+            { role: 'user', content: prep1.result.prompt },
+          ],
+          model: 'claude-opus-5-5',
+          responseFormat: {
+            name: 'pick',
+            strict: true,
+            schema: {
+              type: 'object',
+              properties: {
+                choice_mpn: { type: 'string' },
+                reason: { type: 'string' },
+                fit_risks: { type: 'array', items: { type: 'string' } },
+              },
+              required: ['choice_mpn', 'reason', 'fit_risks'],
+              additionalProperties: false,
+            },
+          },
+        })
+        prep1.to(pickPart1)
+        const try1 = fn('Try 1', { code: codeFile('./functions/try-1.js') })
+        pickPart1.to(try1)
+        const prep2 = fn('Prep 2', { code: codeFile('./functions/prep-2.js') })
+        try1.to(prep2)
+        const pickPart2 = agent('Pick Part 2', {
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are a senior hardware component engineer reviewing a production BOM. You only choose parts from the candidate list you are given. If none is a safe form-fit-function replacement, answer choice_mpn NONE with the reason.',
+            },
+            { role: 'user', content: prep2.result.prompt },
+          ],
+          model: 'claude-opus-5-5',
+          responseFormat: {
+            name: 'pick',
+            strict: true,
+            schema: {
+              type: 'object',
+              properties: {
+                choice_mpn: { type: 'string' },
+                reason: { type: 'string' },
+                fit_risks: { type: 'array', items: { type: 'string' } },
+              },
+              required: ['choice_mpn', 'reason', 'fit_risks'],
+              additionalProperties: false,
+            },
+          },
+        })
+        prep2.to(pickPart2)
+        const try2 = fn('Try 2', { code: codeFile('./functions/try-2.js') })
+        pickPart2.to(try2)
+        const prep3 = fn('Prep 3', { code: codeFile('./functions/prep-3.js') })
+        try2.to(prep3)
+        const pickPart3 = agent('Pick Part 3', {
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are a senior hardware component engineer reviewing a production BOM. You only choose parts from the candidate list you are given. If none is a safe form-fit-function replacement, answer choice_mpn NONE with the reason.',
+            },
+            { role: 'user', content: prep3.result.prompt },
+          ],
+          model: 'claude-opus-5-5',
+          responseFormat: {
+            name: 'pick',
+            strict: true,
+            schema: {
+              type: 'object',
+              properties: {
+                choice_mpn: { type: 'string' },
+                reason: { type: 'string' },
+                fit_risks: { type: 'array', items: { type: 'string' } },
+              },
+              required: ['choice_mpn', 'reason', 'fit_risks'],
+              additionalProperties: false,
+            },
+          },
+        })
+        prep3.to(pickPart3)
+        const try3 = fn('Try 3', { code: codeFile('./functions/try-3.js') })
+        pickPart3.to(try3)
+        const lineResult = fn('Line Result', { code: codeFile('./functions/line-result.js') })
+        try3.to(lineResult)
+        const logFix = table.insertRow('Log Fix', {
+          tableId: table('stage_log'),
+          data: {
+            run_id: t`${initRun.result.run_id}`,
+            stage: 'fix_loop',
+            status: t`${lineResult.result.log_status}`,
+            detail: t`${lineResult.result.detail}`,
+          },
+        })
+        lineResult.to(logFix)
+        const logFixDecision = table.insertRow('Log Fix Decision', {
+          tableId: table('decisions'),
+          data: {
+            decision_id: t`${initRun.result.run_id}-fix-${lineResult.result.line}`,
+            run_id: t`${initRun.result.run_id}`,
+            stage: 'fix_loop',
+            refdes: t`${lineResult.result.designators}`,
+            chosen_mpn: t`${lineResult.result.new_mpn}`,
+            attempt: lineResult.result.attempts_used,
+            check_results_json: lineResult.result.attempts,
+            reason: t`${lineResult.result.detail}`,
+            source: 'digikey-live',
+            reviewer_verdict: t`${lineResult.result.log_status}`,
+            timestamp: t`${buildBom.result.timestamp}`,
+          },
+        })
+        logFix.to(logFixDecision)
+      }
+    )
+    logFixStart.to(eachRedLine)
+    const fixFinalize = fn('Fix Finalize', { code: codeFile('./functions/fix-finalize.js') })
+    eachRedLine.to(fixFinalize)
     const checkpoint2Swaps = fn('Checkpoint 2 Swaps', {
       code: codeFile('./functions/checkpoint2-swaps.js'),
     })
-    logReview.to(checkpoint2Swaps)
+    fixFinalize.to(checkpoint2Swaps)
     const logCp2 = table.insertRow('Log CP2', {
       tableId: table('stage_log'),
       data: {
