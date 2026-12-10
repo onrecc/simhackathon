@@ -48,6 +48,12 @@ async function execute(env: Env, id: string, input: Record<string, unknown>) {
   return json({ id: r?.data?.runId ?? id });
 }
 
+// Overrides the company stock rule (R1 "stock gte N") for this run.
+const minStock = (v: unknown) => {
+  const n = Number(v);
+  return v !== undefined && v !== "" && Number.isFinite(n) && n >= 0 && n <= 1_000_000 ? { min_stock: Math.round(n) } : {};
+};
+
 async function startRun(req: Request, env: Env) {
   const b = (await req.json().catch(() => ({}))) as any;
   if (b.bom_csv !== undefined) {
@@ -55,7 +61,7 @@ async function startRun(req: Request, env: Env) {
     if (bom.length < 10 || bom.length > 100_000 || !bom.includes("\n")) return json({ error: "BOM must be a CSV with a header row and at least one line" }, 400);
     const id = `bom-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 6)}`;
     // context is not a BOM Review Stage input yet; kept off the request so Sim doesn't reject it.
-    return execute(env, id, { bom_csv: bom, build_qty: Number(b.build_qty) || 100 });
+    return execute(env, id, { bom_csv: bom, build_qty: Number(b.build_qty) || 100, ...minStock(b.min_stock) });
   }
   const spec = String(b.spec ?? "").trim();
   if (spec.length < 5 || spec.length > 4000) return json({ error: "spec must be 5-4000 characters" }, 400);
@@ -70,6 +76,7 @@ async function startRun(req: Request, env: Env) {
     final_review: false, // true would pause needs_review runs for a human
     case_label: "web",
     run_id: id,
+    ...minStock(b.min_stock),
   };
   if (b.seed_regulator) input.seed_regulator = String(b.seed_regulator);
   return execute(env, id, input);

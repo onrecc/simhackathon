@@ -16,7 +16,7 @@
 //     lessons:  [string], signoff, still_red: [{mpn, reasons:[string]}] }
 //
 // BOM runs have no stage_log: their stages are estimated from elapsed time until the output arrives.
-// Homepage: HW.start({bom_csv, context?, build_qty?}) or HW.start(specText) -> run id.
+// Homepage: HW.start({bom_csv, context?, build_qty?, min_stock?}) or HW.start(specText) -> run id.
 // Hooks: if the page defines window.renderRun(view, runView) it is called on every update;
 // otherwise a plain fallback renders into #run.
 
@@ -307,6 +307,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!form.dataset.quietErrors) alert("Upload or paste a BOM (CSV with a header row).");
         return;
       }
+      const ms = document.getElementById("min-stock");
+      if (ms && ms.value !== "") req.min_stock = Number(ms.value);
       go.disabled = true;
       try {
         location.href = `run.html?id=${encodeURIComponent(await HW.start(req))}`;
