@@ -24,6 +24,7 @@ const Present = (() => {
     if ((m = r.match(/^vague (\w+): BOM gives no (.+)$/))) return { kind: "vague", text: `Description doesn't give the ${m[1]}'s ${m[2].replace(/, (?=[^,]*$)/, " or ")}` };
     if (/^ldo_dropout/.test(r)) return { kind: "dropout", text: "The regulator can't hold its output voltage when the battery runs low" };
     if (/^rule:[\w-]*WAIVE/i.test(r)) return null; // exemptions for other parts
+    if ((m = r.match(/^rule:([\w-]+): company rule: stock gte (\d+)/))) return { kind: "rule", text: `Below your minimum stock of ${n(m[2])} (rule ${m[1]})` };
     if ((m = r.match(/^rule:([\w-]+): company rule: .*?\((.+?)(?: \(|\)$)/))) return { kind: "rule", text: `Breaks company rule ${m[1]}: ${m[2]}` };
     if ((m = r.match(/^rule:([\w-]+)/))) return { kind: "rule", text: `Breaks company rule ${m[1]}` };
     if (/^\d+ candidates|^confirm |^on-shelf|^[A-Z]\d*: red in/.test(r)) return null;
