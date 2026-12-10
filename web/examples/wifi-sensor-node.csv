@@ -1,0 +1,14 @@
+Designator,Qty,Manufacturer,MPN,Description,Footprint,DNP
+U1,1,Espressif,ESP32-S3-WROOM-1-N8R8,WiFi/BLE module,ESP32-S3-WROOM-1,
+U2,1,Texas Instruments,TPS63802DLAR,Buck-boost 3.3 V 2 A,VSON-10,
+U3,1,Texas Instruments,TPS22917DBVR,Load switch sensor rail,SOT-23-6,
+U4,1,STMicroelectronics,LSM6DSOTR,Vibration sensor IMU,LGA-14,
+U5,1,Analog Devices,MAX17048G+T10,Fuel gauge,TDFN-8,
+U6,1,Microchip,MCP73831T-2ACI/OT,LiPo charger,SOT-23-5,
+J1,1,GCT,USB4105-GF-A,USB-C receptacle,USB-C 16P,
+J2,1,Samtec,FTSH-105-01-L-DV-K,SWD debug header,FTSH-105,DNP
+"C1,C2,C3,C4,C5,C6",6,Samsung,CL10B104KB8NNNC,100nF 50V X7R 0603,0603,
+"C7,C8",2,Murata,GRM188R61A106KE69D,10uF 10V X5R,0603,
+"R1,R2",2,Yageo,RC0603FR-07100KL,100k 1% 0603,0603,
+"R3,R4",2,Panasonic,ERJ-2RKF5101X,5.1k 1%,0402,
+LED1,1,Lite-On,LTST-C190KGKT,Green LED,0603,

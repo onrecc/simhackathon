@@ -1,0 +1,13 @@
+Designator,Qty,Manufacturer,MPN,Description,Footprint,DNP
+U1,1,Raytac,MDBT50Q-1MV2,nRF52840 BLE module,MDBT50Q,
+U2,1,Texas Instruments,ADS1292RIPBSR,2-ch biopotential AFE,TQFP-32,
+U3,1,STMicroelectronics,LSM6DSOTR,6-axis IMU,LGA-14,
+U4,1,Texas Instruments,TPS63020DSJR,Buck-boost 3.3 V,VSON-14,
+U5,1,Microchip,MCP73831T-2ACI/OT,LiPo charger,SOT-23-5,
+U6,1,Texas Instruments,BQ29700DSER,Battery protection,WSON-6,
+"Q1,Q2",2,Texas Instruments,CSD16406Q3,Protection MOSFET,SON-8 3x3,
+U7,1,Analog Devices,MAX17048G+T10,Fuel gauge,TDFN-8,
+D1,1,Texas Instruments,TPD1E10B06DPYR,ESD diode electrode input,X1SON-2,
+"C1,C2,C3,C4",4,Murata,GRM188R61A106KE69D,10uF 10V X5R,0603,
+"R1,R2,R3,R4,R5",5,Panasonic,ERJ-2RKF4702X,47k 1%,0402,
+"LED1,LED2",2,Lite-On,LTST-C190KGKT,Green LED,0603,
