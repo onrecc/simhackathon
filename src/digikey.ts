@@ -164,6 +164,7 @@ async function getToken(): Promise<string> {
     body: formBody({ client_id: c.clientId, client_secret: c.clientSecret, grant_type: "client_credentials" }),
   });
   if (res.status === 429 && switchToBackup()) return getToken();
+  if (res.status === 429) throw new Error(`DigiKey API quota used up on ${usingBackup ? "both DigiKey API keys (primary and backup)" : "the DigiKey API key"}: part not verified`);
   if (!res.ok) throw new Error(`DigiKey token ${res.status}: ${await res.text()}`);
   const body = (await res.json()) as { access_token: string; expires_in?: number };
   token = { value: body.access_token, expiresAt: Date.now() + (body.expires_in ?? 600) * 1000 };
@@ -220,9 +221,20 @@ async function dk(path: string, init: { method?: "GET" | "POST"; body?: unknown 
       if (res.status === 429 && switchToBackup()) res = await doFetch();
     }
   }
+  if (res.status === 429) {
+    // Still limited after the backup (or there is none): say it plainly instead of the raw 429 body.
+    const reset = res.headers.get("X-RateLimit-ResetTime") ?? res.headers.get("x-ratelimit-resettime");
+    const keys = usingBackup ? 2 : cfg().backup?.clientId ? 2 : 1;
+    throw new DigiKeyHttpError(429, `DigiKey API quota used up on all ${keys} key(s)${reset ? ` (resets ${reset})` : ""}`);
+  }
   if (res.status === 404) {
     await cache.set(key, { at: Date.now(), status: 404, data: null }).catch(() => {});
     throw new DigiKeyHttpError(404, `DigiKey 404 for ${path}`);
+  }
+  if (res.status === 429) {
+    const reset = res.headers.get("x-ratelimit-resettime");
+    const keys = cfg().backup?.clientId || usingBackup ? "both DigiKey API keys (primary and backup)" : "the DigiKey API key";
+    throw new DigiKeyHttpError(429, `DigiKey API quota used up on ${keys}${reset ? `, resets ${reset}` : ""}: part not verified`);
   }
   if (!res.ok) {
     const hint = res.status === 403 ? " (is the app subscribed to Product Information v4?)" : "";
