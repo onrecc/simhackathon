@@ -10,35 +10,8 @@ import type { BomLineLookup } from "./bom.ts";
 import { normMpn, type PartRecord } from "./digikey.ts";
 import { scoreLine, type CompanyRule, type Level } from "./score.ts";
 import { afterOf, asExact, brief, prepareCandidates, problems, recheckPick } from "./fix-core.ts";
-
-export interface FixAttempt {
-  attempt: number;
-  candidatesConsidered: number;
-  candidatesAfterFilter: number;
-  picker: "claude" | "auto";
-  chosen?: string;
-  reason: string;
-  fitRisks?: string[];
-  recheck?: { overall: Level | "skipped"; failing: string[] };
-}
-
-export interface LineFix {
-  line: number;
-  designators: string[];
-  requiredQty: number;
-  status: "fixed" | "normalized" | "unchanged" | "needs_review" | "skipped";
-  before: { mpn: string; manufacturer: string; overall: Level | "skipped"; problems: string[] };
-  after?: { mpn: string; manufacturer: string; digikeyPn?: string; overall: Level | "skipped"; stock: number; unitPrice?: number; productUrl?: string };
-  attempts: FixAttempt[];
-}
-
-export interface FixReport {
-  buildQty: number;
-  rules: CompanyRule[];
-  claudeUsed: boolean;
-  summary: Record<LineFix["status"], number> & { redBefore: number; redAfter: number };
-  lines: LineFix[];
-}
+import type { FixAttempt, FixReport, LineFix } from "./fix-report.ts";
+export { fixedBomCsv, type FixAttempt, type FixReport, type LineFix } from "./fix-report.ts";
 
 // ---------- picker ----------
 
@@ -161,36 +134,3 @@ export async function fixBom(lines: BomLineLookup[], buildQty: number, rules: Co
   return { buildQty, rules, claudeUsed: claudeAvailable(), summary, lines: out };
 }
 
-/** Fixed BOM as CSV (same columns as the demo BOM + DigiKey PN, review status and note). */
-export function fixedBomCsv(lines: BomLineLookup[], report: FixReport): string {
-  const q = (v: unknown) => {
-    const s = String(v ?? "");
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  const rows = [["Designator", "Qty", "Manufacturer", "MPN", "Description", "Footprint", "DNP", "DigiKey PN", "Review", "Note"]];
-  lines.forEach((l, i) => {
-    const f = report.lines[i];
-    const a = f.after;
-    const note =
-      f.status === "fixed"
-        ? `replaced ${l.mpn || "(no MPN)"}: ${f.attempts.at(-1)?.reason ?? ""}`
-        : f.status === "normalized"
-          ? `normalized from ${l.mpn} / ${l.manufacturer || "(no manufacturer)"}`
-          : f.status === "needs_review"
-            ? `NEEDS REVIEW: ${f.before.problems.join("; ")}`
-            : "";
-    rows.push([
-      l.designators.join(","),
-      String(l.qtyPerBoard),
-      a?.manufacturer ?? l.manufacturer,
-      a?.mpn ?? l.mpn,
-      l.description,
-      l.footprint,
-      l.dnp ? "DNP" : "",
-      a?.digikeyPn ?? l.lookup.part?.digikeyPn ?? "",
-      a?.overall ?? f.before.overall,
-      note,
-    ]);
-  });
-  return rows.map((r) => r.map(q).join(",")).join("\n") + "\n";
-}
