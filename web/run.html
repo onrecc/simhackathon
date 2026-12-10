@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Check · BOM Check</title>
+<title>Check · Redline</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -13,7 +13,7 @@
 <body class="dash-body">
 <div class="page">
   <header class="top">
-    <a class="word" href="./"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.75" y="2.75" width="12.5" height="12.5" rx="2"/><path d="M6 2.75v-2M12 2.75v-2M6 17.25v-2M12 17.25v-2M2.75 6h-2M2.75 12h-2M17.25 6h-2M17.25 12h-2"/></svg>BOM Check</a>
+    <a class="word" href="./"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.75" y="2.75" width="12.5" height="12.5" rx="2"/><path d="M6 2.75v-2M12 2.75v-2M6 17.25v-2M12 17.25v-2M2.75 6h-2M2.75 12h-2M17.25 6h-2M17.25 12h-2"/></svg>Redline</a>
     <nav><a href="./">New check</a><a href="https://github.com/onrecc/simhackathon">GitHub</a></nav>
   </header>
   <main class="dash" id="run"><p class="note">Loading…</p></main>
@@ -61,7 +61,7 @@
     const s = v.summary || {}, d = v.done, need = (v.still_red || []).length;
     const tile = (cls, big, label) => `<div class="kpi ${cls}"><b>${big}</b><span>${label}</span></div>`;
     return `<div class="kpis">
-      ${tile(d && need ? "attn" : "", d ? need : "–", "Need your decision")}
+      ${tile(d && need ? "attn" : "", d ? need : "–", "Need your attention")}
       ${tile("", d && s.redBefore != null ? `${s.redBefore}<em>→</em>${s.redAfter}` : "–", "Red parts, before → after")}
       ${tile("", d ? s.fixed ?? v.mistakes.length : "–", "Fixed automatically")}
       ${tile("", d ? v.parts.length || bomLines.length : bomLines.length || "–", "Lines checked")}
@@ -154,9 +154,9 @@
     const csv = v.fixed_csv || (run?.output?.bom_csv) || "";
     const exp = csv ? `<a class="btn" download="${esc((ex || "bom") + "-fixed.csv")}" href="data:text/csv;charset=utf-8,${encodeURIComponent(csv)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Export fixed BOM</a>` : "";
     const stepsMini = `<ol class="stepper">${v.stages.map((st) => `<li class="${st.tone}" title="${esc(st.summary || "")}">${mark(st.tone)}<span>${esc(st.label)}</span></li>`).join("")}</ol>`;
-    const left = (open.length ? `<section class="pn attn"><h3>Needs your decision<small>${open.length}</small></h3><div class="scroll">${open.map((c) => findRow(c, true)).join("")}</div></section>` : `<section class="pn allok"><h3>${mark("fixed")}Nothing needs your decision</h3></section>`)
+    const left = (open.length ? `<section class="pn attn"><h3>Needs your attention<small>${open.length}</small></h3><div class="scroll">${open.map((c) => findRow(c, true)).join("")}</div></section>` : `<section class="pn allok"><h3>${mark("fixed")}Nothing needs your attention</h3></section>`)
       + (fixed.length ? `<section class="pn quiet"><h3>Caught and fixed<small>${fixed.length}</small></h3><div class="scroll">${fixed.map((c) => findRow(c, false)).join("")}</div></section>` : "");
-    el.innerHTML = `<div class="dhead"><div><h1>${esc(title)}</h1><p class="facts">${need ? `<span class="need">${need} part${need > 1 ? "s" : ""} need${need > 1 ? "" : "s"} your decision</span>` : `<span class="clear">Nothing needs your decision</span>`}${facts.map((f) => `<span>${f}</span>`).join("")}</p></div>${exp}</div>
+    el.innerHTML = `<div class="dhead"><div><h1>${esc(title)}</h1><p class="facts">${need ? `<span class="need">${need} part${need > 1 ? "s" : ""} need${need > 1 ? "" : "s"} your attention</span>` : `<span class="clear">Nothing needs your attention</span>`}${facts.map((f) => `<span>${f}</span>`).join("")}</p></div>${exp}</div>
       <div class="cols"><div class="col c1">${left}</div><div class="col c2">${bom(v, null)}</div></div>`;
   };
 

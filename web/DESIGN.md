@@ -25,7 +25,7 @@ How the web front-end looks and why. Keep every page in line with this file.
 - Motion: 150 ms colour/border transitions; new timeline rows fade in (200 ms). Nothing loops except the running spinner.
 
 ## Product
-BOM Check: an assistant for hardware designers. Upload or paste a BOM (.csv or .txt) plus a line about the board; it shows the mistakes, why they fail, and re-checked fixes.
+Redline: an assistant for hardware designers. Upload or paste a BOM (.csv or .txt) plus a line about the board; it shows the mistakes, why they fail, and re-checked fixes.
 
 ## Homepage
 Header (wordmark left, a few plain links right), then centered: headline, one line under it, a wide prompt bar (760px: attach button, text, arrow button; an attached file shows as a chip; files can be dropped anywhere), and pills for sample BOMs and a finished check. Footer: one faint credit line. Nothing else.

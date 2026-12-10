@@ -89,7 +89,7 @@ const Present = (() => {
       headline: HEAD[why[0]?.kind] || "Needs a decision",
       before: r.mpn, after: "",
       why: why.map((w) => w.text),
-      fix: prose ? firstSentence(prose) : "No safe drop-in replacement was found. Pick an alternative or accept the risk.",
+      fix: "No safe drop-in replacement found. Choose an alternative before ordering.",
       status: { tone: "warn", text: "Needs you" },
       details: { reasoning: prose, checks: raw.filter((x) => x !== prose) },
     };
