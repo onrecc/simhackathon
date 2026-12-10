@@ -14,7 +14,9 @@ Stack: TypeScript, Claude (`claude-opus-5-5`), Sim workflows, Cloudflare Worker.
 
 *A finished run on the live site ([open it](https://verycoolproject.com/run?id=bom-mxgznspy-19432d)): a WiFi sensor node BOM, 13 lines, **3 of 4 errors fixed**, $15.30 per board at qty 100.*
 
-**Demo video:** _coming soon_
+**Pitch video (3:54):** [docs/assets/redline-pitch.mp4](docs/assets/redline-pitch.mp4). A recording of our pitch, walking through the deck.
+
+<a href="docs/assets/redline-pitch.mp4"><img src="docs/assets/redline-pitch-thumb.jpg" alt="Pitch video: Raymond presenting the Redline opening slide" width="640"></a>
 
 ## The problem
 
@@ -169,7 +171,7 @@ The starter CLI sends `{ "input": { "message": "..." } }`, so give the Start blo
 
 - **Pitch deck (PDF):** [docs/assets/Redline-pitch.pdf](docs/assets/Redline-pitch.pdf)
 - **Live demo:** [verycoolproject.com](https://verycoolproject.com) · [example run](https://verycoolproject.com/run?id=bom-mxgznspy-19432d)
-- **Demo video:** _coming soon_
+- **Pitch video (3:54):** [docs/assets/redline-pitch.mp4](docs/assets/redline-pitch.mp4) (a recording of our pitch, walking through the deck)
 
 ## Team
 
