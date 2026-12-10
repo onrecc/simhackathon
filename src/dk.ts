@@ -4,11 +4,13 @@
 //   npm run dk -- subs <MPN>                                DigiKey substitutes
 //   npm run dk -- bom <file.csv> [buildQty] [rules.json]   lookup + score every line -> out/<name>.lookup.json, out/<name>.score.json
 //   npm run dk -- score <name.lookup.json> [rules.json]    re-score a saved lookup offline (no API calls)
+//   npm run dk -- fix <name.lookup.json> [rules.json]      fix + re-check red lines -> out/<name>.fix.json, out/<name>.fixed.csv
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { lookupMpn, search, substitutes } from "./digikey.ts";
 import { lookupBom, parseBom, type BomLineLookup } from "./bom.ts";
 import { scoreBom, type CompanyRule, type ScoredLine, type ScoreSummary } from "./score.ts";
+import { fixBom, fixedBomCsv } from "./fix.ts";
 
 const [cmd, arg, extra, extra2] = process.argv.slice(2);
 const print = (x: unknown) => console.log(JSON.stringify(x, null, 2));
@@ -55,9 +57,26 @@ try {
     const saved = JSON.parse(await readFile(arg, "utf8")) as { bom: string; buildQty: number; lines: BomLineLookup[] };
     await mkdir("out", { recursive: true });
     await writeScore(basename(arg).replace(/\.lookup\.json$/i, ""), arg, saved.buildQty, saved.lines, await loadRules(extra));
+  } else if (cmd === "fix" && arg) {
+    const saved = JSON.parse(await readFile(arg, "utf8")) as { bom: string; buildQty: number; lines: BomLineLookup[] };
+    const rules = await loadRules(extra);
+    const stem = basename(arg).replace(/\.lookup\.json$/i, "");
+    const t0 = Date.now();
+    const report = await fixBom(saved.lines, saved.buildQty, rules);
+    await mkdir("out", { recursive: true });
+    await writeFile(`out/${stem}.fix.json`, JSON.stringify({ source: arg, generatedAt: new Date().toISOString(), ...report }, null, 2));
+    await writeFile(`out/${stem}.fixed.csv`, fixedBomCsv(saved.lines, report));
+    for (const f of report.lines) {
+      const to = f.after ? ` -> ${f.after.mpn} (${f.after.manufacturer}) ${ICON[f.after.overall]}` : "";
+      const why = f.status === "needs_review" ? `  ${f.attempts.map((a) => a.reason).join(" / ")}` : f.status === "fixed" ? `  ${f.attempts.at(-1)?.reason}` : "";
+      console.log(`${ICON[f.before.overall]} ${String(f.line).padStart(3)} ${f.status.padEnd(12)} ${(f.before.mpn || "(no MPN)").padEnd(22)}${to}${why}`);
+    }
+    const s = report.summary;
+    console.log(`\nred ${s.redBefore} -> ${s.redAfter} | fixed ${s.fixed}, normalized ${s.normalized}, needs review ${s.needs_review}, unchanged ${s.unchanged} | picker: ${report.claudeUsed ? "Claude" : "auto"} | ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    console.log(`wrote out/${stem}.fix.json, out/${stem}.fixed.csv`);
   } else {
     console.error(
-      'usage: npm run dk -- part <MPN> [qty] | search "<keywords>" [limit] | subs <MPN> | bom <file.csv> [buildQty] [rules.json] | score <x.lookup.json> [rules.json]',
+      'usage: npm run dk -- part <MPN> [qty] | search "<keywords>" [limit] | subs <MPN> | bom <file.csv> [buildQty] [rules.json] | score <x.lookup.json> [rules.json] | fix <x.lookup.json> [rules.json]',
     );
     process.exit(1);
   }

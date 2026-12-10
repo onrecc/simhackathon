@@ -1,0 +1,566 @@
+{
+  "source": "out/demo-bom.lookup.json",
+  "generatedAt": "2026-12-10T01:38:40.611Z",
+  "buildQty": 100,
+  "rules": [
+    {
+      "rule_id": "R1",
+      "field": "stock",
+      "op": "gte",
+      "value": 1000,
+      "reason": "no parts under 1k stock for a pilot build (manager, checkpoint 2)",
+      "level": "red",
+      "active": true
+    },
+    {
+      "rule_id": "R2",
+      "field": "manufacturer",
+      "op": "not_in",
+      "value": [
+        "FTDI, Future Technology Devices International Ltd"
+      ],
+      "reason": "avoid FTDI after EOL churn (example rule)",
+      "level": "yellow",
+      "active": true
+    }
+  ],
+  "claudeUsed": true,
+  "summary": {
+    "fixed": 6,
+    "normalized": 4,
+    "unchanged": 2,
+    "needs_review": 2,
+    "skipped": 1,
+    "redBefore": 8,
+    "redAfter": 2
+  },
+  "lines": [
+    {
+      "line": 2,
+      "designators": [
+        "U1"
+      ],
+      "requiredQty": 100,
+      "before": {
+        "mpn": "ESP32-S3-WROOM-1-N8R8",
+        "manufacturer": "Espressif",
+        "overall": "yellow",
+        "problems": [
+          "compliance: Unknown"
+        ]
+      },
+      "attempts": [],
+      "status": "normalized",
+      "after": {
+        "mpn": "ESP32-S3-WROOM-1-N8R8",
+        "manufacturer": "Espressif Systems",
+        "digikeyPn": "5407-ESP32-S3-WROOM-1-N8R8CT-ND",
+        "overall": "yellow",
+        "stock": 6468,
+        "unitPrice": 4.7741,
+        "productUrl": "https://www.digikey.com/en/products/detail/espressif-systems/ESP32-S3-WROOM-1-N8R8/15295891"
+      }
+    },
+    {
+      "line": 3,
+      "designators": [
+        "U2"
+      ],
+      "requiredQty": 100,
+      "before": {
+        "mpn": "TPS63020DSJR",
+        "manufacturer": "Texas Instruments",
+        "overall": "red",
+        "problems": [
+          "stock: stock 0 < required 100",
+          "lead_time: lead 26 w > 16 w",
+          "rule:R1: company rule: stock gte 1000 (no parts under 1k stock for a pilot build (manager, checkpoint 2))"
+        ]
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidatesConsidered": 5,
+          "candidatesAfterFilter": 0,
+          "picker": "auto",
+          "reason": "no candidate in package 14-VFDFN Exposed Pad passes review"
+        },
+        {
+          "attempt": 2,
+          "candidatesConsidered": 15,
+          "candidatesAfterFilter": 0,
+          "picker": "auto",
+          "reason": "no candidate in package 14-VFDFN Exposed Pad passes review"
+        },
+        {
+          "attempt": 3,
+          "candidatesConsidered": 15,
+          "candidatesAfterFilter": 0,
+          "picker": "auto",
+          "reason": "no candidate in package 14-VFDFN Exposed Pad passes review"
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "line": 4,
+      "designators": [
+        "U3"
+      ],
+      "requiredQty": 100,
+      "before": {
+        "mpn": "LM1117-3.3",
+        "manufacturer": "",
+        "overall": "yellow",
+        "problems": [
+          "data_quality: ambiguous match; closest: LM1117MPX-3.3/NOPB, LM1117IMPX-3.3/NOPB, LM1117IDTX-3.3/NOPB"
+        ]
+      },
+      "attempts": [],
+      "status": "unchanged"
+    },
+    {
+      "line": 5,
+      "designators": [
+        "U4"
+      ],
+      "requiredQty": 100,
+      "before": {
+        "mpn": "ATMEGA328P-PU",
+        "manufacturer": "Microchip",
+        "overall": "green",
+        "problems": []
+      },
+      "attempts": [],
+      "status": "normalized",
+      "after": {
+        "mpn": "ATMEGA328P-PU",
+        "manufacturer": "Microchip Technology",
+        "digikeyPn": "ATMEGA328P-PU-ND",
+        "overall": "green",
+        "stock": 31539,
+        "unitPrice": 2.39,
+        "productUrl": "https://www.digikey.com/en/products/detail/microchip-technology/ATMEGA328P-PU/1914589"
+      }
+    },
+    {
+      "line": 6,
+      "designators": [
+        "U5"
+      ],
+      "requiredQty": 100,
+      "before": {
+        "mpn": "FT232RL-REEL",
+        "manufacturer": "FTDI",
+        "overall": "red",
+        "problems": [
+          "lifecycle: Obsolete, last buy 2024-06-01T05:00:00+00:00",
+          "stock: stock 0 < required 100",
+          "lead_time: lead 50 w > 16 w",
+          "stocking: DigiKey does not normally stock this part",
+          "rule:R1: company rule: stock gte 1000 (no parts under 1k stock for a pilot build (manager, checkpoint 2))",
+          "rule:R2: company rule: manufacturer not_in [\"FTDI, Future Technology Devices International Ltd\"] (avoid FTDI after EOL churn (example rule))"
+        ]
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidatesConsidered": 3,
+          "candidatesAfterFilter": 0,
+          "picker": "auto",
+          "reason": "no candidate in package 28-SSOP passes review"
+        },
+        {
+          "attempt": 2,
+          "candidatesConsidered": 15,
+          "candidatesAfterFilter": 1,
+          "picker": "claude",
+          "reason": "The only candidate, CY7C64215-28PVXC, is a programmable USB microcontroller (M8C core, I2C/USB), not a fixed-function USB-to-UART bridge. It does not share the FT232RL pinout, would need custom firmware, and is rated only 0–70°C against the required -40–85°C.",
+          "fitRisks": [
+            "Function mismatch: the candidate is a USB microcontroller and offers no UART bridge out of the box, so firmware development and USB driver/VID-PID work would be needed.",
+            "Pinout is not compatible with the FT232RL 28-SSOP even though the package matches, so the PCB would need rework.",
+            "Temperature range is commercial (0–70°C), narrower than the original's industrial -40–85°C.",
+            "Stock of 1199 is only marginally above the 1k company rule.",
+            "Consider widening the package filter to find alternatives such as Silicon Labs CP2102N/CP2104 or WCH CH340/CH343, then plan a layout change."
+          ]
+        },
+        {
+          "attempt": 3,
+          "candidatesConsidered": 15,
+          "candidatesAfterFilter": 1,
+          "picker": "claude",
+          "reason": "The only candidate, CY7C64215-28PVXC, is a programmable M8C USB microcontroller rather than a fixed-function USB-to-UART bridge. It does not match the FT232RL pinout, would need custom firmware, and its 0–70°C rating falls short of the required -40–85°C, so it is not a form-fit-function replacement.",
+          "fitRisks": [
+            "No same-package (28-SSOP) non-FTDI USB-UART bridge was found. Consider a footprint change to an alternative bridge (e.g. CP2102N, CH340, MCP2221A), which would need a PCB respin.",
+            "The R2 rule excludes FTDI parts, which also blocks the FT232RNL drop-in successor. Request a rule exception if a no-respin path is required.",
+            "Any alternative bridge will need new host drivers and a review of the EEPROM/configuration differences."
+          ]
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "line": 7,
+      "designators": [
+        "R1",
+        "R2",
+        "R5"
+      ],
+      "requiredQty": 300,
+      "before": {
+        "mpn": "",
+        "manufacturer": "",
+        "overall": "red",
+        "problems": [
+          "data_quality: no MPN; 5 candidates from description"
+        ]
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidatesConsidered": 15,
+          "candidatesAfterFilter": 8,
+          "picker": "claude",
+          "reason": "10k 1% 1/10W thick-film 0603 (imperial, matches R_0603 footprint), active, AEC-Q200, ±100ppm/°C, -55~155°C, 5.5M in stock with a short 7-week lead time. It meets every hard rule, and 1% tolerance is safe given the original tolerance is unspecified.",
+          "fitRisks": [
+            "Original BOM gives no tolerance or power rating; confirm 1% and 1/10W meet the design intent.",
+            "Confirm the R_0603 footprint is imperial 0603 (1608 metric), not metric 0603, which is 0201 imperial. The 0201 candidates were excluded for that reason.",
+            "Cheaper 1% 0603 options exist (Bourns CR0603-FX-1002ELF at $0.00736, Stackpole RMCF0603FT10K0 at $0.0078) if price matters more than lead time and AEC-Q200."
+          ],
+          "chosen": "RK73H1JTTD1002F",
+          "recheck": {
+            "overall": "green",
+            "failing": []
+          }
+        }
+      ],
+      "status": "fixed",
+      "after": {
+        "mpn": "RK73H1JTTD1002F",
+        "manufacturer": "KOA Speer Electronics, Inc.",
+        "digikeyPn": "2019-RK73H1JTTD1002FCT-ND",
+        "overall": "green",
+        "stock": 5511738,
+        "unitPrice": 0.01016,
+        "productUrl": "https://www.digikey.com/en/products/detail/koa-speer-electronics-inc/RK73H1JTTD1002F/9844954"
+      }
+    },
+    {
+      "line": 8,
+      "designators": [
+        "R3"
+      ],
+      "requiredQty": 100,
+      "before": {
+        "mpn": "RC0603FR-07100KL",
+        "manufacturer": "Yageo",
+        "overall": "red",
+        "problems": [
+          "data_quality: duplicate MPN on another line",
+          "stock: stock 0 < required 100",
+          "lead_time: lead 24 w > 16 w",
+          "rule:R1: company rule: stock gte 1000 (no parts under 1k stock for a pilot build (manager, checkpoint 2))"
+        ]
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidatesConsidered": 16,
+          "candidatesAfterFilter": 8,
+          "picker": "claude",
+          "reason": "KOA RK73H is an exact electrical and mechanical match (100k, 1%, 1/10W, ±100ppm/°C, -55~155°C, 1.60x0.80x0.55mm 0603) with AEC-Q200 qualification. It has 1.85M in stock, a 7-week lead time (meets the ≤16 w requirement) and a lower price than the original.",
+          "fitRisks": [
+            "Different manufacturer from the YAGEO original, so update the AVL/approved vendor list.",
+            "The duplicate-MPN data quality flag on another BOM line should be resolved consistently, ideally by applying the same substitute there.",
+            "The same-family YAGEO AC0603 has a 24-week lead time, which exceeds the 16-week limit, so it was not chosen."
+          ],
+          "chosen": "RK73H1JTTD1003F",
+          "recheck": {
+            "overall": "green",
+            "failing": []
+          }
+        }
+      ],
+      "status": "fixed",
+      "after": {
+        "mpn": "RK73H1JTTD1003F",
+        "manufacturer": "KOA Speer Electronics, Inc.",
+        "digikeyPn": "2019-RK73H1JTTD1003FCT-ND",
+        "overall": "green",
+        "stock": 1854516,
+        "unitPrice": 0.0131,
+        "productUrl": "https://www.digikey.com/en/products/detail/koa-speer-electronics-inc/RK73H1JTTD1003F/9844845"
+      }
+    },
+    {
+      "line": 9,
+      "designators": [
+        "R4"
+      ],
+      "requiredQty": 100,
+      "before": {
+        "mpn": "RC0603FR-07100KL",
+        "manufacturer": "Yageo",
+        "overall": "red",
+        "problems": [
+          "data_quality: duplicate MPN on another line",
+          "stock: stock 0 < required 100",
+          "lead_time: lead 24 w > 16 w",
+          "rule:R1: company rule: stock gte 1000 (no parts under 1k stock for a pilot build (manager, checkpoint 2))"
+        ]
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidatesConsidered": 16,
+          "candidatesAfterFilter": 8,
+          "picker": "claude",
+          "reason": "KOA RK73H1JTTD1003F matches the original on every key parameter: 100k, ±1%, 0.1W, ±100ppm/°C thick film, -55~155°C, and identical 1.60x0.80x0.55mm 0603 dimensions. It is active with ~1.85M stock, which satisfies the 1k pilot-build rule, and has a 7-week lead time, the only candidate well under the 16-week limit. It is also cheaper than the original.",
+          "fitRisks": [
+            "Different manufacturer than YAGEO; the YAGEO family alternates (AC/AF) carry the same 24-week lead time, so they do not fix the lead-time failure",
+            "Resolve the duplicate-MPN data-quality flag so the other BOM line using RC0603FR-07100KL is updated consistently",
+            "Confirm the AVL/approved vendor list includes KOA Speer"
+          ],
+          "chosen": "RK73H1JTTD1003F",
+          "recheck": {
+            "overall": "green",
+            "failing": []
+          }
+        }
+      ],
+      "status": "fixed",
+      "after": {
+        "mpn": "RK73H1JTTD1003F",
+        "manufacturer": "KOA Speer Electronics, Inc.",
+        "digikeyPn": "2019-RK73H1JTTD1003FCT-ND",
+        "overall": "green",
+        "stock": 1854516,
+        "unitPrice": 0.0131,
+        "productUrl": "https://www.digikey.com/en/products/detail/koa-speer-electronics-inc/RK73H1JTTD1003F/9844845"
+      }
+    },
+    {
+      "line": 10,
+      "designators": [
+        "C1"
+      ],
+      "requiredQty": 400,
+      "before": {
+        "mpn": "GRM188R61A106KE69D",
+        "manufacturer": "Murata",
+        "overall": "red",
+        "problems": [
+          "data_quality: qty 4 != 1 designators",
+          "stock: stock 0 < required 400",
+          "lead_time: lead 19 w > 16 w",
+          "orderable: no DigiKey price: not orderable now",
+          "stocking: DigiKey does not normally stock this part",
+          "rule:R1: company rule: stock gte 1000 (no parts under 1k stock for a pilot build (manager, checkpoint 2))"
+        ]
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidatesConsidered": 16,
+          "candidatesAfterFilter": 8,
+          "picker": "claude",
+          "reason": "Only candidate that matches every rating including ±10% tolerance (10µF, 10V, X5R, -55~85°C, 0603) with ample stock (86,988 ≥ 1,000) and thickness within the original's 0.95mm max. LMK107BBJ106KALT also holds ±10% but is up to 1.00mm thick, and all other candidates are ±20%, a looser tolerance.",
+          "fitRisks": [
+            "Lead time is 64 weeks; it is fine only while stock lasts, so buy the pilot quantity now.",
+            "Unit price ($0.189) is much higher than the ±20% options. If design review accepts ±20%, LMK107BBJ106MALT ($0.0537, 693k stock, 16 wk lead, 0.90mm) is the cheaper choice.",
+            "Check DC-bias capacitance derating versus the Murata original at the circuit's operating voltage.",
+            "Resolve the data-quality flag: BOM quantity is 4 but only 1 designator is listed, so confirm the actual per-board count."
+          ],
+          "chosen": "CC0603KRX5R6BB106",
+          "recheck": {
+            "overall": "green",
+            "failing": []
+          }
+        }
+      ],
+      "status": "fixed",
+      "after": {
+        "mpn": "CC0603KRX5R6BB106",
+        "manufacturer": "YAGEO",
+        "digikeyPn": "311-1782-1-ND",
+        "overall": "green",
+        "stock": 86988,
+        "unitPrice": 0.189,
+        "productUrl": "https://www.digikey.com/en/products/detail/yageo/CC0603KRX5R6BB106/5195191"
+      }
+    },
+    {
+      "line": 11,
+      "designators": [
+        "C2"
+      ],
+      "requiredQty": 200,
+      "before": {
+        "mpn": "CL10B104KB8NNNC",
+        "manufacturer": "Samsung",
+        "overall": "red",
+        "problems": [
+          "data_quality: qty 2 != 1 designators",
+          "stock: stock 0 < required 200",
+          "lead_time: lead 61 w > 16 w",
+          "rule:R1: company rule: stock gte 1000 (no parts under 1k stock for a pilot build (manager, checkpoint 2))"
+        ]
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidatesConsidered": 18,
+          "candidatesAfterFilter": 8,
+          "picker": "claude",
+          "reason": "KEMET C0603C104K5RACTU is an exact electrical match (0.1µF ±10% 50V X7R, -55~125°C, 0603) with 1.49M stock (meets ≥1000 rule) and the only lead time under the 16-week limit (12 wk); its 0.87mm max thickness is within the original 0.90mm.",
+          "fitRisks": [
+            "BOM data quality issue: quantity 2 vs 1 designator must be resolved separately (required qty 200 may be wrong).",
+            "Lead time 12 wk is quoted; stock is ample, so buy from current inventory.",
+            "The cheapest exact match (Walsin 0603B104K500CT) was rejected because its 30-week lead time exceeds the 16-week limit and its 0.95mm thickness exceeds the original 0.90mm."
+          ],
+          "chosen": "C0603C104K5RACTU",
+          "recheck": {
+            "overall": "green",
+            "failing": []
+          }
+        }
+      ],
+      "status": "fixed",
+      "after": {
+        "mpn": "C0603C104K5RACTU",
+        "manufacturer": "KEMET",
+        "digikeyPn": "399-C0603C104K5RACTUCT-ND",
+        "overall": "green",
+        "stock": 1490063,
+        "unitPrice": 0.046,
+        "productUrl": "https://www.digikey.com/en/products/detail/kemet/C0603C104K5RACTU/1465594"
+      }
+    },
+    {
+      "line": 12,
+      "designators": [
+        "C3"
+      ],
+      "requiredQty": 100,
+      "before": {
+        "mpn": "",
+        "manufacturer": "",
+        "overall": "red",
+        "problems": [
+          "data_quality: no MPN; 5 candidates from description"
+        ]
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "candidatesConsidered": 15,
+          "candidatesAfterFilter": 8,
+          "picker": "claude",
+          "reason": "CP_Radial_D6.3mm is a through-hole radial footprint (6.3 mm body, 2.5 mm pitch), and this Rubycon part is the only through-hole radial candidate with a 6.3 mm diameter and 2.5 mm lead spacing; all the others are SMD and will not fit. It is 47 µF ±20%, 50 V, active, has 40.5k in stock and is the lowest-priced candidate.",
+          "fitRisks": [
+            "The original voltage rating is not specified; confirm 50 V covers the circuit (likely, but verify).",
+            "The body is 12.5 mm tall; check enclosure height clearance.",
+            "The operating temperature floor is -40°C rather than -55°C; confirm the original requirement.",
+            "Confirm the footprint is the 2.5 mm pitch variant (CP_Radial_D6.3mm_P2.50mm).",
+            "The original ESR/ripple requirements are unknown; verify 300 mΩ impedance is acceptable if C3 is in a regulator loop."
+          ],
+          "chosen": "50YXJ47M6.3X11",
+          "recheck": {
+            "overall": "green",
+            "failing": []
+          }
+        }
+      ],
+      "status": "fixed",
+      "after": {
+        "mpn": "50YXJ47M6.3X11",
+        "manufacturer": "Rubycon",
+        "digikeyPn": "1189-2325-ND",
+        "overall": "green",
+        "stock": 40530,
+        "unitPrice": 0.1202,
+        "productUrl": "https://www.digikey.com/en/products/detail/rubycon/50YXJ47M6-3X11/3563118"
+      }
+    },
+    {
+      "line": 13,
+      "designators": [
+        "D1"
+      ],
+      "requiredQty": 100,
+      "before": {
+        "mpn": "150060RS75000",
+        "manufacturer": "Wurth",
+        "overall": "green",
+        "problems": []
+      },
+      "attempts": [],
+      "status": "normalized",
+      "after": {
+        "mpn": "150060RS75000",
+        "manufacturer": "Würth Elektronik",
+        "digikeyPn": "732-4978-1-ND",
+        "overall": "green",
+        "stock": 225944,
+        "unitPrice": 0.1239,
+        "productUrl": "https://www.digikey.com/en/products/detail/würth-elektronik/150060RS75000/4489901"
+      }
+    },
+    {
+      "line": 14,
+      "designators": [
+        "J1"
+      ],
+      "requiredQty": 100,
+      "before": {
+        "mpn": "USB4105-GF-A",
+        "manufacturer": "GCT",
+        "overall": "green",
+        "problems": []
+      },
+      "attempts": [],
+      "status": "unchanged"
+    },
+    {
+      "line": 15,
+      "designators": [
+        "J2"
+      ],
+      "requiredQty": 0,
+      "before": {
+        "mpn": "",
+        "manufacturer": "",
+        "overall": "skipped",
+        "problems": []
+      },
+      "attempts": [],
+      "status": "skipped"
+    },
+    {
+      "line": 16,
+      "designators": [
+        "Y1"
+      ],
+      "requiredQty": 100,
+      "before": {
+        "mpn": "ABM8-16.000MHZ-B2T",
+        "manufacturer": "Abracon",
+        "overall": "yellow",
+        "problems": [
+          "data_quality: MPN formatting differs (BOM: ABM8-16.000MHZ-B2T, DigiKey: ABM8-16.000MHZ-B2-T)"
+        ]
+      },
+      "attempts": [],
+      "status": "normalized",
+      "after": {
+        "mpn": "ABM8-16.000MHZ-B2-T",
+        "manufacturer": "Abracon LLC",
+        "digikeyPn": "535-9134-1-ND",
+        "overall": "green",
+        "stock": 27401,
+        "unitPrice": 0.5333,
+        "productUrl": "https://www.digikey.com/en/products/detail/abracon-llc/ABM8-16-000MHZ-B2-T/675329"
+      }
+    }
+  ]
+}

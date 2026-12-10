@@ -34,6 +34,7 @@ Rules:
 - `src/digikey.ts` — DigiKey Product Information v4: OAuth, `lookupMpn`, `search`, `substitutes`, normalized `PartRecord`, disk cache (`.cache/digikey`, 6 h; API limit ~120/min, 1,000/day)
 - `src/bom.ts` — BOM CSV parsing (`parseBom`) + per-line lookup (`lookupBom`) with data-quality issues
 - `src/score.ts` — review-stage red/yellow/green scoring (`scoreBom`, `scoreLine`) per IDEA.md table + `company_rules` predicates; pure, no I/O
+- `src/fix.ts` — fix-and-recheck loop (`fixBom`, `fixLine`, `fixedBomCsv`): substitutes + search → same-package filter → rules-aware scoring → Claude picks (structured output, falls back to auto-pick without a key) → re-lookup + re-score, up to 3 attempts; failures fed back
 - `samples/company-rules.json` — example learned rules (same shape as the `company_rules` table)
 - `src/sim.ts` — run a deployed Sim workflow over HTTP
 - `src/claude.ts` — direct Claude calls (`claude-opus-5-5`)
@@ -50,6 +51,7 @@ npm run dk -- search "3.3V buck-boost" 10
 npm run dk -- subs MCP1700T-3302E/TT
 npm run dk -- bom samples/demo-bom.csv 100 [samples/company-rules.json]   # -> out/demo-bom.lookup.json + out/demo-bom.score.json
 npm run dk -- score out/demo-bom.lookup.json [samples/company-rules.json] # re-score offline, no API calls
+npm run dk -- fix out/demo-bom.lookup.json [samples/company-rules.json]   # fix + re-check red lines -> out/demo-bom.fix.json + out/demo-bom.fixed.csv
 npm run claude -- "hello"
 npm run sim -- "hello"
 npm run typecheck
