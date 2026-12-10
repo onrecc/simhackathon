@@ -14,7 +14,7 @@ async function bundle(entry: string, globalName: string) {
 const DK_UI = `{ clientId: {{DIGIKEY_CLIENT_ID}}, clientSecret: {{DIGIKEY_CLIENT_SECRET}} }`;
 const DK_ENV = `{ clientId: $env.DIGIKEY_CLIENT_ID, clientSecret: $env.DIGIKEY_CLIENT_SECRET }`;
 const CANDS_UI = `<partsagent.rail_regulators>`;
-const CANDS_REF = `($ref.partsagent.rail_regulators || $ref.partsagent.regulator_candidates)`;
+const CANDS_REF = `$ref.partsagent.regulator_candidates`; // the Parts Agent schema declares regulator_candidates only
 const PATCH = (agent: string) => `{ rail_regulators: ${agent}.rail_regulators, part_swaps: ${agent}.part_swaps, rail_moves: ${agent}.rail_moves, add_rails: ${agent}.add_rails, reason: ${agent}.reason }`;
 const got = (b: string) => `($ref.${b} && $ref.${b}.result)`;
 
