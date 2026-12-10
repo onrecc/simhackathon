@@ -314,7 +314,9 @@ document.addEventListener("DOMContentLoaded", () => {
         location.href = `run.html?id=${encodeURIComponent(await HW.start(req))}`;
       } catch (err) {
         go.disabled = false;
-        alert(`Could not start the run: ${err.message}`);
+        const msg = `Could not start the check: ${err.message}`;
+        form.dispatchEvent(new CustomEvent("hw:error", { detail: msg }));
+        if (!form.dataset.quietErrors) alert(msg);
       }
     });
   }

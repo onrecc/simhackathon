@@ -41,6 +41,7 @@
   }
   document.addEventListener("DOMContentLoaded", async () => {
     const ex = p.get("example");
+    if (!ex && !p.get("id")) document.getElementById("run").innerHTML = `<p class="note">No check to show. <a href="./">Start a new check</a></p>`;
     try { loadLines(ex ? await fetch(`examples/${encodeURIComponent(ex)}.csv`).then((r) => (r.ok ? r.text() : "")) : sessionStorage.getItem("hw:bom")); } catch (e) {}
   });
 
@@ -173,6 +174,7 @@
   }
 
   window.renderRun = (v, run) => {
+    if (v.status === "error" && last && last[1]) return; // network blip while polling: keep the last good state
     last = [v, run];
     clearInterval(ticker);
     if (!v.done) ticker = setInterval(() => window.renderRun(...last), 1000);
@@ -180,9 +182,11 @@
     const need = (v.still_red || []).length;
     const ex = p.get("example");
     const title = ex ? NAMES[ex] || "Example BOM" : v.kind === "bom" ? "Your BOM" : "Your board";
-    const failed = !!(v.error || v.status === "failed");
+    if (v.done && v.status === "completed" && v.kind === "bom" && !v.parts.length && !v.error) v = { ...v, error: "The check finished without results. Please try again." };
+    const failed = !!(v.error || v.status === "failed" || v.status === "cancelled");
     const state = failed ? ["bad", "Failed"] : !v.done ? ["run", "Checking…"] : need ? ["warn", `Done: ${need} part${need > 1 ? "s" : ""} need${need > 1 ? "" : "s"} you`] : ["fixed", "Done, nothing needs you"];
     document.body.classList.toggle("dash-on", v.done && !failed);
+    if (failed) clearInterval(ticker);
     if (!v.done || failed) { morphInto(el, workingView(v, run, title, state, failed)); return; }
 
     lineMap = new Map();
