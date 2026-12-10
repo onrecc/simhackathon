@@ -8,6 +8,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 
+// The blocks' persistent cache needs a Sim workspace API key; locally fall back to SIM_API_KEY from .env.
+process.env.SIM_CACHE_KEY ||= process.env.SIM_API_KEY ?? "";
+
 const [bomPath = "samples/demo-bom.csv", qty = "100", rulesPath = "samples/company-rules.json"] = process.argv.slice(2);
 
 function substitute(code: string, refs: Record<string, unknown>): string {
@@ -47,7 +50,7 @@ const rules = JSON.parse(await readFile(rulesPath, "utf8")).map((data: unknown, 
 const bomCsv = await readFile(bomPath, "utf8");
 
 const prepared: any = await runBlock("prepare", { "start.bom_csv": bomCsv, "start.build_qty": qty, "loadrules.rows": rules });
-console.log(prepared.log.join("\n"));
+console.log(prepared.log.filter((l: string) => !l.startsWith("line ")).join("\n"));
 
 const results: unknown[] = [];
 for (const item of prepared.redLines) {
@@ -59,4 +62,4 @@ for (const item of prepared.redLines) {
 
 const final: any = await runBlock("finalize", { "prepare.result": prepared, "eachredline.results": results });
 console.log(`\nstatus ${final.status} | red ${final.summary.redBefore} -> ${final.summary.redAfter} | fixed ${final.summary.fixed}, normalized ${final.summary.normalized}, needs review ${final.summary.needs_review} | ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-console.log(final.fixedCsv.split("\n").slice(0, 4).join("\n"));
+console.log(final.log.filter((l: string) => l.startsWith("total") || l.startsWith("prepare")).join("\n"));

@@ -17,7 +17,17 @@ How our TypeScript tools run inside Sim. Workflow: **"BOM Review Stage"** (its o
 
 ## Secrets (Settings → Secrets, workspace scope)
 
-`DIGIKEY_CLIENT_ID`, `DIGIKEY_CLIENT_SECRET` (used unquoted as `{{DIGIKEY_CLIENT_ID}}`).
+`DIGIKEY_CLIENT_ID`, `DIGIKEY_CLIENT_SECRET` (used unquoted as `{{DIGIKEY_CLIENT_ID}}`), and `SIM_CACHE_KEY`
+(a Sim workspace API key the blocks use to read/write the DigiKey cache table).
+
+## DigiKey cache (persists across runs)
+
+DigiKey allows ~1,000 calls/day and one run needs ~50, so Prepare and Recheck read and write Sim table
+**`digikey_cache`** (`tbl_325050b709e04dfc828112ae093c84df`) per key over Sim's table API (`/api/v2/tables/{id}/query`
+and `/rows/upsert`), with an in-memory layer in front. Columns: `key` (sha1 of the request, unique; same as the
+local `.cache/digikey` file names, so the table can be seeded from them), `path`, `status`, `data` (json, slimmed to
+the fields we read, ~11 KB), `at` (ms). TTL 24 h. Any cache error counts as a miss and never fails a run.
+Finalize reports `summary.digikeyApiCalls` / `summary.cacheHits`. Local test: cold run 49 API calls, warm run 0.
 
 ## Blocks (names matter: the code references them)
 

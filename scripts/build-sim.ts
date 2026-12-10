@@ -15,10 +15,12 @@ export const NAMES = {
 };
 
 const DIGIKEY = `{ clientId: {{DIGIKEY_CLIENT_ID}}, clientSecret: {{DIGIKEY_CLIENT_SECRET}} }`;
+// Rene's Workspace + the digikey_cache table (ids are not secrets; the key is a Sim secret).
+const SIM_CACHE = `{ apiKey: {{SIM_CACHE_KEY}}, workspaceId: "7b81b770-63cb-4230-81c5-0382ae73c9c1", tableId: "tbl_325050b709e04dfc828112ae093c84df" }`;
 
 export const CALLS: Record<string, string> = {
-  prepare: `return await BOMTOOLS.prepare({ bomCsv: <${NAMES.start}.bom_csv>, buildQty: <${NAMES.start}.build_qty>, rules: <${NAMES.rules}.rows>, digikey: ${DIGIKEY} });`,
-  recheck: `return await BOMTOOLS.recheck({ item: <${NAMES.loop}.currentItem>, pick: <${NAMES.pick}.content>, rules: <${NAMES.rules}.rows>, digikey: ${DIGIKEY} });`,
+  prepare: `return await BOMTOOLS.prepare({ bomCsv: <${NAMES.start}.bom_csv>, buildQty: <${NAMES.start}.build_qty>, rules: <${NAMES.rules}.rows>, simCache: ${SIM_CACHE}, digikey: ${DIGIKEY} });`,
+  recheck: `return await BOMTOOLS.recheck({ item: <${NAMES.loop}.currentItem>, pick: <${NAMES.pick}.content>, rules: <${NAMES.rules}.rows>, simCache: ${SIM_CACHE}, digikey: ${DIGIKEY} });`,
   finalize: `return BOMTOOLS.finalize({ prepared: <${NAMES.prepare}.result>, results: <${NAMES.loop}.results> });`,
 };
 

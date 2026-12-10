@@ -13,6 +13,7 @@ export interface DigiKeyConfig {
   localeSite?: string;
   localeCurrency?: string;
   noCache?: boolean;
+  cacheTtlMs?: number; // default 6 h
 }
 
 let config: DigiKeyConfig | undefined;
@@ -159,7 +160,7 @@ async function dk(path: string, init: { method?: "GET" | "POST"; body?: unknown 
   const key = `${host()} ${init.method ?? "GET"} ${path} ${JSON.stringify(init.body ?? null)}`;
   if (!cfg().noCache) {
     const hit = await cache.get(key).catch(() => undefined);
-    if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
+    if (hit && Date.now() - hit.at < (cfg().cacheTtlMs ?? CACHE_TTL_MS)) {
       if (hit.status === 404) throw new DigiKeyHttpError(404, "not found (cached)");
       return hit.data;
     }
@@ -195,9 +196,60 @@ async function dk(path: string, init: { method?: "GET" | "POST"; body?: unknown 
     const hint = res.status === 403 ? " (is the app subscribed to Product Information v4?)" : "";
     throw new DigiKeyHttpError(res.status, `DigiKey ${res.status}${hint}: ${(await res.text()).slice(0, 300)}`);
   }
-  const data = await res.json();
+  const data = slimResponse(await res.json());
   await cache.set(key, { at: Date.now(), status: res.status, data }).catch(() => {});
   return data;
+}
+
+// ---------- slimming ----------
+// Raw responses are 20-120 KB; keep only what normalize()/substitutes() read so cached entries
+// stay small enough for a Sim table row (Sim persists this cache across runs).
+
+const pick = (o: any, keys: string[]) => {
+  if (!o || typeof o !== "object") return o;
+  const r: any = {};
+  for (const k of keys) if (o[k] !== undefined) r[k] = o[k];
+  return r;
+};
+
+function slimCategory(c: any): any {
+  if (!c) return c;
+  return { Name: c.Name, ChildCategories: c.ChildCategories?.length ? [slimCategory(c.ChildCategories[0])] : undefined };
+}
+
+function slimProduct(p: any): any {
+  if (!p || typeof p !== "object") return p;
+  return {
+    ...pick(p, [
+      "ManufacturerProductNumber", "ProductUrl", "DatasheetUrl", "Discontinued", "EndOfLife", "DateLastBuyChance",
+      "QuantityAvailable", "NormallyStocking", "BackOrderNotAllowed", "Ncnr", "ManufacturerLeadWeeks", "UnitPrice", "Classifications",
+    ]),
+    Manufacturer: pick(p.Manufacturer, ["Name"]),
+    Description: pick(p.Description, ["ProductDescription", "DetailedDescription"]),
+    Category: slimCategory(p.Category),
+    Series: pick(p.Series, ["Name"]),
+    ProductStatus: pick(p.ProductStatus, ["Status"]),
+    Parameters: (p.Parameters ?? []).map((x: any) => pick(x, ["ParameterText", "ValueText"])),
+    ProductVariations: (p.ProductVariations ?? []).map((v: any) => ({
+      ...pick(v, ["MarketPlace", "QuantityAvailableforPackageType", "MinimumOrderQuantity", "DigiKeyProductNumber", "StandardPackage"]),
+      PackageType: pick(v.PackageType, ["Name"]),
+      StandardPricing: (v.StandardPricing ?? []).map((b: any) => pick(b, ["BreakQuantity", "UnitPrice"])),
+    })),
+  };
+}
+
+export function slimResponse(d: any): any {
+  if (!d || typeof d !== "object") return d;
+  if (Array.isArray(d.ProductSubstitutes))
+    return {
+      ProductSubstitutes: d.ProductSubstitutes.map((x: any) => ({
+        ...pick(x, ["ManufacturerProductNumber", "Description", "DigiKeyProductNumber", "QuantityAvailable", "UnitPrice", "SubstituteType", "ProductUrl"]),
+        Manufacturer: pick(x.Manufacturer, ["Name"]),
+      })),
+    };
+  if (d.Product) return { Product: slimProduct(d.Product) };
+  if (d.Products || d.ExactMatches) return { ExactMatches: (d.ExactMatches ?? []).map(slimProduct), Products: (d.Products ?? []).map(slimProduct) };
+  return d;
 }
 
 // ---------- normalization ----------
