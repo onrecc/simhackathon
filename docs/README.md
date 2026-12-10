@@ -17,6 +17,39 @@ Spec → Requirements → Architecture → [⏸ approve architecture] → Part s
         (every stage writes to stage_log for live monitoring)
 ```
 
+## How a run works today (built, `sim/hw-pipeline-v2`)
+
+What one unattended run of **HW Design Pipeline v2 (CLI)** does, end to end:
+
+```mermaid
+flowchart TD
+    A["Start: spec + build qty + min stock<br/>(+ planted MCP1700 in the demo case)"] --> R["Load company rules<br/>(stock ≥ 1,000, no LDO dropout trap…)"]
+    R --> Q["Requirements agent<br/>3.4–4.2 V in, 3.3 V rail, 2 ch"]
+    Q --> AR["Architect agent<br/>block diagram, power topology"]
+    AR --> C1{"Checkpoint 1<br/>unattended?"}
+    C1 -- yes --> AUTO1["Auto-approve using rules"]
+    C1 -- no --> H1["Pause for Maya"]
+    AUTO1 --> P["Pick power chip candidates"]
+    H1 --> P
+    P --> M{"Math + electrical checks<br/>dropout, rail budget, battery life"}
+    M -- "MCP1700 fails: needs 3.75 V, battery gives 3.4 V" --> RV["Try next candidate"]
+    RV --> M
+    M -- "TPS63802 passes" --> BOM["Parts agent builds full parts list"]
+    BOM --> DK["Live DigiKey lookup + red / yellow / green score"]
+    DK --> FX{"Any red parts?"}
+    FX -- yes --> LOOP["Fix loop, up to 3 tries per part:<br/>search substitutes → Claude picks → re-check"]
+    LOOP --> C2["Checkpoint 2: keep swaps that came back green"]
+    FX -- no --> C2
+    C2 --> S{"Sign-off"}
+    S -- "no red left" --> OK["Signed off"]
+    S -- "red left" --> NR["Needs review: cards for Maya on Monday"]
+    OK --> L["Save new lessons as company rules<br/>for the next run"]
+    NR --> L
+    M -. "every step writes a row" .-> T[("stage_log table → live tracker")]
+```
+
+Every stage writes a row to the `stage_log` table; the live tracker reads it every 2 seconds. Rene's separate **BOM Review Stage** workflow is not wired into this one yet.
+
 ## What it looks like (concept mockups)
 
 **What the agent catches:** the planted power-supply mistake, before and after. The battery drops to 3.4 V, but the first chip needs 3.75 V, so the agent swaps to a buck-boost and re-checks.
