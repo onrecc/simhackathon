@@ -17,13 +17,17 @@ Spec → Requirements → Architecture → [⏸ approve architecture] → Part s
         (every stage writes to stage_log for live monitoring)
 ```
 
-## What it looks like (concept mockup)
+## What it looks like (concept mockups)
 
-A delivery-tracker view of one run: stages across the top, live updates below, and part swaps shown as a Docs-style suggestion to accept or reject. Example data, not a live run yet.
+**What the agent catches:** the planted power-supply mistake, before and after. The battery drops to 3.4 V, but the first chip needs 3.75 V, so the agent swaps to a buck-boost and re-checks.
+
+![Before/after board](mockups/board-before-after.png)
+
+**Monday-morning review:** Maya, the only hardware engineer at a small startup, starts a design on Friday at 5 PM. It runs unattended overnight, and on Monday she reviews only the 3 decisions that need her. Her rejections become company rules for the next board.
 
 ![Pipeline tracker concept](mockups/pipeline-tracker-desktop.png)
 
-Interactive HTML: [`mockups/pipeline-tracker.html`](mockups/pipeline-tracker.html) · phone layout: [`mockups/pipeline-tracker-phone.png`](mockups/pipeline-tracker-phone.png)
+Interactive HTML: [`mockups/pipeline-tracker.html`](mockups/pipeline-tracker.html) · [`mockups/board-before-after.html`](mockups/board-before-after.html). Maya is an example user; part numbers, voltages and stock are from our real checks.
 
 ## How it meets the judging criteria
 
