@@ -203,6 +203,7 @@
     const stepsMini = `<ol class="stepper">${v.stages.map((st) => `<li class="${st.tone}" title="${esc(st.summary || "")}">${mark(st.tone)}<span>${esc(st.label)}</span></li>`).join("")}</ol>`;
     const left = (open.length ? `<section class="pn attn"><h3>Needs your attention<small>${open.length}</small></h3><div class="scroll">${open.map((c) => findRow(c, true)).join("")}</div></section>` : `<section class="pn allok"><h3>${mark("fixed")}Nothing needs your attention</h3></section>`)
       + (fixed.length ? `<section class="pn quiet"><h3>Caught and fixed<small>${fixed.length}</small></h3><div class="scroll">${fixed.map((c) => findRow(c, false)).join("")}</div></section>` : "");
+    if (!el.classList.contains("reveal")) { el.classList.add("reveal"); setTimeout(() => el.classList.remove("reveal"), 900); }
     el.innerHTML = `<div class="dhead"><div><h1>${esc(title)}</h1><p class="facts">${need ? `<span class="need">${need} part${need > 1 ? "s" : ""} need${need > 1 ? "" : "s"} your attention</span>` : `<span class="clear">Nothing needs your attention</span>`}${facts.map((f) => `<span>${f}</span>`).join("")}</p></div>${exp}</div>
       <div class="cols"><div class="col c1">${left}</div><div class="col c2">${bom(v, null)}</div></div>`;
   };
