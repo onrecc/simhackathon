@@ -12,7 +12,14 @@ Rules live in Sim table `company_rules`; reviewer corrections go in table `feedb
 | 3 | The pipeline turns that row into a rule, e.g. `manufacturer not_in ["Raytac"]` (Rule Writer → Extract Rules → `company_rules`), and marks the row processed | New active rule citing FB-A-1 |
 | 4 | Run **case B** (`case-b.json`) in a **fresh run**: BLE temperature/humidity logger, planted LDO `AP2112K-3.3TRG1` | Nobody reminds it. Rules Summary lists the Raytac rule and the learned LDO rule; the Parts Agent picks a **non-Raytac** BLE module; the planted LDO is rejected by the learned `topology neq LDO` rule (case A's dropout lesson). |
 
-**Timing gap (must fix before the demo):** today the pipeline converts `feedback` rows into rules at the **end** of a run
+**Verified 2026-12-09 ~7:00 PM PT:** case A = pipeline run `v2-20261210024836` (MDBT50Q-1MV2 red), FB-A-1 inserted, case B =
+`v2-20261210025623` (Sim run 1e2d8384). Before Load Rules, B learned `L-FB-MANUFACTURER-RAYTAC` + a BLE guidance rule; the
+architecture agent cited L-LDO-DROPOUT and chose a buck-boost; the Parts Agent ranked only buck-boosts; the planted AP2112K failed
+both dropout and the learned rule; BLE module = u-blox NINA-B306-01B (not Raytac); signed off 0 red / 2 yellow / 4 green.
+Open issues seen in B: battery_life was RED in code checks (41.6 h vs 6-month target) but did not block sign-off; U2 appears twice;
+Review Stage called BT1 `1578` "not found" while the fix loop's lookup resolved it.
+
+**Timing gap (fixed by the canvas session, feedback is now learned before Load Rules):** today the pipeline converts `feedback` rows into rules at the **end** of a run
 (after Final Decision). Case B would only learn FB-A-1 after it had already picked its parts, so the lesson would first show up
 in a third run. Fix options: move Load Feedback → Collect Lessons → Rule Writer → Extract Rules → Save Rules to the **start**
 (before Load Rules), or run a short "learn from feedback" pass between A and B. Until then, run A → feedback → any run → B.
