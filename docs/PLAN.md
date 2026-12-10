@@ -6,7 +6,7 @@
 
 | # | Block (type) | Name | Input → output | Stage log |
 |---|---|---|---|---|
-| 1 | **Start** (API trigger) | `Start` | `spec_text`, `build_qty`, `max_retries` (default 3) | — |
+| 1 | **Start** (API trigger) | `Start` | `spec_text`, `build_qty`, `max_retries` (default 3), `unattended` (default **true**) | — |
 | 2 | **Table** (Query Rows) | `Load Rules` | active `company_rules` → `<loadrules.rows>` | row: rules loaded |
 | 3 | **Agent** (Claude, JSON schema) | `Requirements` | spec + rules → `requirements` | row: stage 1 |
 | 4 | **Agent** (Claude, JSON schema) | `Architecture` | requirements → `architecture` (blocks + connections) | row: stage 2 |
@@ -29,9 +29,22 @@
 
 Each "row: …" is a **Table** (Insert Row) block writing to `stage_log`. Human in the loop blocks pause the run until the reviewer submits the resume form.
 
+## Unattended mode: checkpoints auto-approve (decision, Rene, 5:35 PM PT)
+
+Judges start a new case and walk away; the run must finish with nobody touching it (20+ min bar, see HACKATHON.md).
+So every checkpoint is wrapped in a **Condition** on `unattended`:
+
+- `unattended = true` (default, and what judges get): skip the Human in the loop block. **Active `company_rules` act as the reviewer:**
+  - Checkpoint 1 (architecture): auto-approve if it violates no active rule with `scope = block_type` / `global`; otherwise send the violations back to `Architecture` as push-back (counts as a retry).
+  - Checkpoint 2 (swaps): auto-accept a proposed swap only if the new part scores no red signal (`src/score.ts`, rules included); auto-reject the rest with the failing signal as the reason.
+  - Checkpoint 3 (sign-off): auto-sign-off when the BOM has no red lines left; otherwise finish with status `needs_review` and the red list (the run still **finishes**).
+  - Every auto decision writes a `stage_log` row with status `auto_approved` / `auto_rejected` and the rule or signal that decided it, so judges can see *why*.
+- `unattended = false` (our own case A demo): the Human in the loop blocks run as planned, and rejections become new `company_rules`.
+- If Sim's Human in the loop block supports a timeout, set it too, and on timeout take the unattended path. The Condition is the reliable switch either way.
+
 ## Tables (Sim Tables, workspace-scoped, persist across runs)
 
-**stage_log** (live progress): `run_id`, `seq`, `stage` (requirements / architecture / checkpoint_1 / part_selection / code_checks / review / checkpoint_2 / signoff / rules), `status` (running / passed / failed / waiting_human / approved / pushed_back), `summary` (what it decided), `failures_json`, `retries`, `timestamp`
+**stage_log** (live progress): `run_id`, `seq`, `stage` (requirements / architecture / checkpoint_1 / part_selection / code_checks / review / checkpoint_2 / signoff / rules), `status` (running / passed / failed / waiting_human / approved / pushed_back / auto_approved / auto_rejected), `summary` (what it decided), `failures_json`, `retries`, `timestamp`
 
 **design_runs**: `run_id` (unique), `case_label` (A/B), `spec_text`, `requirements_json`, `architecture_json`, `status` (running / waiting_human / signed_off / rejected / failed), `rules_version`, `started_at`, `finished_at`
 
