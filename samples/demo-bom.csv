@@ -1,0 +1,16 @@
+Designator,Qty,Manufacturer,MPN,Description,Footprint,DNP
+U1,1,Espressif,ESP32-S3-WROOM-1-N8R8,WiFi/BLE module,ESP32-S3-WROOM-1,
+U2,1,Texas Instruments,TPS63020DSJR,Buck-boost converter,VSON-14,
+U3,1,,LM1117-3.3,3.3V LDO (no manufacturer given),SOT-223,
+U4,1,Microchip,ATMEGA328P-PU,MCU DIP-28 (check lifecycle),DIP-28,
+U5,1,FTDI,FT232RL-REEL,USB-UART bridge,SSOP-28,
+"R1,R2,R5",3,,,10k 0603,R_0603,
+R3,1,Yageo,RC0603FR-07100KL,100k 1% 0603,R_0603,
+R4,1,Yageo,RC0603FR-07100KL,100k 1% 0603 (duplicate line),R_0603,
+C1,4,Murata,GRM188R61A106KE69D,10uF 10V X5R 0603,C_0603,
+C2,2,Samsung,CL10B104KB8NNNC,100nF 50V X7R 0603,C_0603,
+C3,1,,,47uF electrolytic,CP_Radial_D6.3mm,
+D1,1,Wurth,150060RS75000,Red LED 0603,LED_0603,
+J1,1,GCT,USB4105-GF-A,USB-C receptacle,USB_C_Receptacle,
+J2,1,,,2x3 pin header 2.54mm,PinHeader_2x03,DNP
+Y1,1,Abracon,ABM8-16.000MHZ-B2T,16MHz crystal (MPN typo on purpose; real format ABM8-16.000MHZ-B2-T),Crystal_SMD_3225,

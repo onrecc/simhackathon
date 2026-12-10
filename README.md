@@ -1,6 +1,10 @@
 # simhackathon
 
-Claude x Sim Hackathon (San Francisco, Dec 9 2026) starter: TypeScript, Claude (`claude-opus-5-5`) + a deployed [Sim](https://sim.ai) workflow.
+**BOM Risk Checker** — Claude x Sim Hackathon (San Francisco, Dec 9 2026).
+
+Upload a BOM, check every line against DigiKey (availability, lifecycle, lead time, MOQ, compliance), get a red/yellow/green risk report and Claude-proposed substitutes approved by a human — then keep re-checking on a schedule. See **[docs/IDEA.md](docs/IDEA.md)** for the full idea, risk list, demo flow and TODO.
+
+Stack: TypeScript, Claude (`claude-opus-5-5`) + a deployed [Sim](https://sim.ai) workflow.
 
 ## Setup
 
@@ -34,3 +38,5 @@ create/run/deploy Sim workflows and work with tables, knowledge bases, files and
 - `src/sim.ts` - `runWorkflow(input)` → `POST {SIM_BASE_URL}/api/v2/workflows/{id}/execute`
 - `src/claude.ts` - `ask(prompt, system?)` via `@anthropic-ai/sdk`
 - `src/cli.ts` - the three commands above
+- `samples/demo-bom.csv` - test BOM with deliberate problems (missing manufacturers, typo'd MPN, duplicate line, vague passives, DNP, old DIP part)
+- `docs/IDEA.md` - idea, risk categories, scoring, demo flow, TODO
