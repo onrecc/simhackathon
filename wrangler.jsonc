@@ -14,6 +14,9 @@
     "SIM_BASE_URL": "https://www.sim.ai",
     "SIM_WORKSPACE_ID": "7b81b770-63cb-4230-81c5-0382ae73c9c1",
     "SIM_WORKFLOW_ID": "30dc880a-5880-4ca0-a93c-7364061db9ae",
+    // HW Agent (spec or BOM): the single entry workflow; routes spec_text -> v2, bom_csv -> BOM Review Stage (sim/hw-agent)
+    "AGENT_WORKFLOW_ID": "080196d8-2d56-4a2f-a24c-2531896de8d1",
+    // Old direct targets, only used to read runs started before the switch
     // BOM Review Stage: takes bom_csv + build_qty
     "BOM_WORKFLOW_ID": "e3afa272-5c16-44a7-b282-645e9448f83e",
     // "deployed" (async API) or "draft" (needs a personal API key; sync run that continues in the background)

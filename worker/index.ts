@@ -1,6 +1,8 @@
 // API for the web front-end. Static files in web/ are served by the assets binding.
-//   POST /api/run        {bom_csv, context?, build_qty?} -> {id}   BOM Review Stage (id starts "bom-")
-//                        {spec, build_qty?, seed_regulator?} -> {id}   HW Design Pipeline v2
+//   POST /api/run        {bom_csv, context?, build_qty?} -> {id}   (id starts "bom-")
+//                        {spec, build_qty?, seed_regulator?} -> {id}
+//   Both start ONE workflow, HW Agent (spec or BOM) (AGENT_WORKFLOW_ID, sim/hw-agent): it runs
+//   BOM Review Stage for bom_csv and HW Design Pipeline v2 for spec_text, and replies with that child's output + mode.
 //   GET  /api/run?id=ID  -> RunView (see web/app.js header)
 
 interface Env {
@@ -10,6 +12,7 @@ interface Env {
   SIM_WORKSPACE_ID: string;
   SIM_WORKFLOW_ID: string;
   BOM_WORKFLOW_ID: string;
+  AGENT_WORKFLOW_ID: string;
   SIM_RUN_SOURCE: string;
 }
 
@@ -29,14 +32,15 @@ async function sim(env: Env, path: string, init: RequestInit = {}) {
   return body;
 }
 
-const workflowFor = (id: string, env: Env) => (id.startsWith("bom-") ? env.BOM_WORKFLOW_ID : env.SIM_WORKFLOW_ID);
+// Runs started before the switch to HW Agent live under the old direct workflows.
+const legacyWorkflowFor = (id: string, env: Env) => (id.startsWith("bom-") ? env.BOM_WORKFLOW_ID : env.SIM_WORKFLOW_ID);
 
 async function execute(env: Env, id: string, input: Record<string, unknown>) {
   const body =
     env.SIM_RUN_SOURCE === "draft"
       ? { input, run: { source: "draft" }, waitTimeoutSeconds: 1 }
       : { input, async: true };
-  const r = await sim(env, `/api/v2/workflows/${workflowFor(id, env)}/execute`, {
+  const r = await sim(env, `/api/v2/workflows/${env.AGENT_WORKFLOW_ID}/execute`, {
     method: "POST",
     headers: { "X-Run-Id": id },
     body: JSON.stringify(body),
@@ -85,7 +89,8 @@ async function stageRows(env: Env, runId: string) {
 }
 
 async function getRun(id: string, env: Env) {
-  const r = await sim(env, `/api/v2/workflows/${workflowFor(id, env)}/runs/${encodeURIComponent(id)}?includeOutput=true`);
+  const path = (wf: string) => `/api/v2/workflows/${wf}/runs/${encodeURIComponent(id)}?includeOutput=true`;
+  const r = await sim(env, path(env.AGENT_WORKFLOW_ID)).catch(() => sim(env, path(legacyWorkflowFor(id, env))));
   const run = r?.data ?? {};
   // The Response block arrives wrapped as {data, status, headers}.
   const output = run.status === "completed" ? run.output?.data ?? run.output ?? null : null;
