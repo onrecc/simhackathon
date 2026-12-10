@@ -120,6 +120,14 @@ export interface LookupResult {
 
 // ---------- auth ----------
 
+const formBody = (o: Record<string, string>) =>
+  Object.entries(o)
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+    .join("&");
+// Sim's isolate may lack timers too; without them the 429 retry just goes again immediately.
+const sleep = (ms: number) =>
+  typeof setTimeout === "function" ? new Promise<void>((r) => setTimeout(r, ms)) : Promise.resolve();
+
 let token: { value: string; expiresAt: number } | undefined;
 
 async function getToken(): Promise<string> {
@@ -128,7 +136,8 @@ async function getToken(): Promise<string> {
   const res = await fetch(`${host()}/v1/oauth2/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_id: c.clientId, client_secret: c.clientSecret, grant_type: "client_credentials" }).toString(),
+    // Built by hand: Sim's Function isolate has no URLSearchParams.
+    body: formBody({ client_id: c.clientId, client_secret: c.clientSecret, grant_type: "client_credentials" }),
   });
   if (!res.ok) throw new Error(`DigiKey token ${res.status}: ${await res.text()}`);
   const body = (await res.json()) as { access_token: string; expires_in?: number };
@@ -175,7 +184,7 @@ async function dk(path: string, init: { method?: "GET" | "POST"; body?: unknown 
   let res = await doFetch();
   if (res.status === 429) {
     const wait = Number(res.headers.get("Retry-After") ?? "5");
-    await new Promise((r) => setTimeout(r, wait * 1000));
+    await sleep(wait * 1000);
     res = await doFetch();
   }
   if (res.status === 404) {

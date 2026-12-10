@@ -11,7 +11,8 @@ How our TypeScript tools run inside Sim. Workflow: **"BOM Review Stage"** (its o
   22 KiB IIFE (`sim/bomtools.js`, global `BOMTOOLS`) and writes paste-ready block code to `sim/blocks/*.js`
   (bundle + one call line). **Paste the whole file into the block.** Regenerate after any change in `src/`.
 - Claude's judgement (which replacement is safe) runs in a Sim **Agent block** using the workspace's Anthropic BYOK key.
-- `npm run test:sim` runs the exact block code in a `node:vm` sandbox with references/secrets substituted and Claude
+- Sim's isolate has no `URLSearchParams`/`Headers`/`Response` (found on the first live run), so the code only relies on `fetch`.
+- `npm run test:sim` runs the exact block code in a `node:vm` sandbox exposing only `fetch` + `console` with references/secrets substituted and Claude
   standing in for the Agent block. Demo BOM @100 + rules R1/R2: red 8 → 2 (6 fixed, 4 normalized, 2 needs review), ~77 s.
 
 ## Secrets (Settings → Secrets, workspace scope)
@@ -26,7 +27,7 @@ How our TypeScript tools run inside Sim. Workflow: **"BOM Review Stage"** (its o
 | 2 | Table → Query Rows | `loadrules` | table `company_rules`, filter `active = true` → `<loadrules.rows>` |
 | 3 | Function (JS) | `prepare` | paste `sim/blocks/prepare.js` → lookup + score + normalize + candidates per red line |
 | 4 | Loop (For Each) | `eachredline` | collection `<prepare.result.redLines>` |
-| 4a | ↳ Agent | `pickpart` | model `claude-opus-5-5`; system: *"You are a senior hardware component engineer reviewing a production BOM. You only choose parts from the candidate list you are given."*; user: `<loop.currentItem.prompt>`; optional response format `{choice_mpn: string, reason: string, fit_risks: string[]}` |
+| 4a | ↳ Agent | `pickpart` | model `claude-opus-5-5`; system: *"You are a senior hardware component engineer reviewing a production BOM. You only choose parts from the candidate list you are given."*; user: `<loop.currentItem.prompt>`; **no response format** (with one set, Sim drops `content` and `<pickpart.content>` stops resolving; the prompt already asks for JSON) |
 | 4b | ↳ Function (JS) | `recheck` | paste `sim/blocks/recheck.js` → fresh DigiKey lookup + re-score of the pick |
 | 5 | Function (JS) | `finalize` | paste `sim/blocks/finalize.js` → reads `<prepare.result>` + `<eachredline.results>` |
 | 6 | Response | — | `<finalize.result>` |

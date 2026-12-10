@@ -20,7 +20,8 @@ async function runBlock(name: string, refs: Record<string, unknown>) {
   const code = substitute(await readFile(`sim/blocks/${name}.js`, "utf8"), refs);
   const left = code.match(/<[a-z0-9_]+\.[A-Za-z0-9_.]+>/);
   if (left) throw new Error(`${name}: unresolved reference ${left[0]}`);
-  const sandbox = vm.createContext({ fetch, URLSearchParams, setTimeout, console, Headers, Response, Date, JSON, Math, Promise });
+  // Only what Sim's Function isolate is known to provide (no URLSearchParams/Headers/Response/setTimeout).
+  const sandbox = vm.createContext({ fetch, console });
   return vm.runInContext(`(async () => {\n${code}\n})()`, sandbox, { timeout: 300_000 });
 }
 
