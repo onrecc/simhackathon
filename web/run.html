@@ -10,21 +10,24 @@
 <script src="present.js"></script>
 <script src="app.js" defer></script>
 </head>
-<body>
-<div class="page">
+<body class="dash-body">
+<div class="page fit">
   <header class="top">
     <a class="word" href="./"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.75" y="2.75" width="12.5" height="12.5" rx="2"/><path d="M6 2.75v-2M12 2.75v-2M6 17.25v-2M12 17.25v-2M2.75 6h-2M2.75 12h-2M17.25 6h-2M17.25 12h-2"/></svg>BOM Check</a>
     <nav><a href="./">New check</a><a href="https://github.com/onrecc/simhackathon">GitHub</a></nav>
   </header>
-  <main class="run" id="run"><p class="note">Loading…</p></main>
-  <footer class="foot"><span>Built on Sim with Claude</span><span>Parts data from DigiKey</span></footer>
+  <main class="dash" id="run"><p class="note">Loading…</p></main>
 </div>
 <script>
 (() => {
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const p = new URLSearchParams(location.search);
+  const NAMES = { semg: "Battery-powered muscle sensor", "wearable-emg-band": "Wearable EMG band", "usb-env-logger": "USB data logger", "wifi-sensor-node": "WiFi sensor node", "demo-bom": "Example BOM" };
   let bomLines = [], last = null, ticker = null;
+  const openRows = new Set();
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const mark = (t) => `<i class="mark ${t}"></i>`;
+
   function loadLines(text) {
     if (!text || typeof HW === "undefined") return;
     const rows = HW.parseCsv(text).filter((r) => r && Object.values(r).some((c) => String(c).trim()));
@@ -39,34 +42,75 @@
     try { loadLines(ex ? await fetch(`examples/${encodeURIComponent(ex)}.csv`).then((r) => (r.ok ? r.text() : "")) : sessionStorage.getItem("hw:bom")); } catch (e) {}
   });
 
-  function activity(v, run) {
-    if (v.done) return "";
+  function liveNow(v, run) {
     const elapsed = run?.started_at ? Math.max(0, (Date.now() - Date.parse(run.started_at)) / 1000) : 0;
     const step = v.stages.find((s) => s.tone === "run") || v.stages.find((s) => s.tone === "wait");
-    const key = step?.key || "";
-    const N = bomLines.length;
+    const key = step?.key || "", N = bomLines.length;
     let now = "Starting the check…", idx = -1;
-    if (key === "lookup" || key === "rules" || key === "requirements") {
+    if (/lookup|rules|requirements/.test(key)) {
       idx = N ? Math.min(N - 1, Math.floor((elapsed / 20) * N)) : -1;
       const l = bomLines[idx];
       now = l ? `Looking up ${l.mpn || l.desc || l.ref} on DigiKey` : "Looking up each part on DigiKey";
-    } else if (key === "score" || key === "review" || key === "code_checks") { idx = N; now = "Scoring each part for stock, lead time, lifecycle and company rules"; }
-    else if (key === "fix_loop" || key === "part_selection") { idx = N; now = "Searching for drop-in replacements and re-checking them"; }
+    } else if (/score|review|code_checks/.test(key)) { idx = N; now = "Scoring each part for stock, lead time, lifecycle and company rules"; }
+    else if (/fix_loop|part_selection/.test(key)) { idx = N; now = "Searching for drop-in replacements and re-checking them"; }
     else if (key) { idx = N; now = `${step.label}…`; }
-    let h = `<div class="panel live"><div class="live-head"><i class="mark run"></i><span>${esc(now)}</span><span class="live-time">${fmt(elapsed)}</span></div>`;
-    if (N) h += `<ol class="live-lines">${bomLines.map((l, i) => {
-      const st = i < idx ? "done" : i === idx ? "now" : "todo";
-      return `<li class="${st}"><span class="lr mono">${esc(l.ref)}</span><span class="lm mono">${esc(l.mpn || "—")}</span><span class="ld">${esc(l.desc)}</span><span class="ls">${st === "done" ? "✓" : st === "now" ? '<i class="mark run"></i>' : ""}</span></li>`;
-    }).join("")}</ol>`;
-    return h + `</div>`;
+    return { elapsed, idx, now };
   }
-  const open = new Set(), openCards = new Set(); // expanded steps/cards survive re-renders
 
-  function state(v) {
-    if (v.error || v.status === "failed") return ["bad", "Failed"];
-    if (!v.done) return ["run", "Checking…"];
-    const n = (v.still_red || []).length;
-    return n ? ["warn", `Done: ${n} part${n > 1 ? "s" : ""} need${n > 1 ? "" : "s"} a person`] : ["fixed", "Done"];
+  function kpis(v) {
+    const s = v.summary || {}, d = v.done, need = (v.still_red || []).length;
+    const tile = (cls, big, label) => `<div class="kpi ${cls}"><b>${big}</b><span>${label}</span></div>`;
+    return `<div class="kpis">
+      ${tile(d && need ? "attn" : "", d ? need : "–", "Need your decision")}
+      ${tile("", d && s.redBefore != null ? `${s.redBefore}<em>→</em>${s.redAfter}` : "–", "Red parts, before → after")}
+      ${tile("", d ? s.fixed ?? v.mistakes.length : "–", "Fixed automatically")}
+      ${tile("", d ? v.parts.length || bomLines.length : bomLines.length || "–", "Lines checked")}
+      ${tile("", d && s.costPerBoard != null ? `$${Number(s.costPerBoard).toFixed(2)}` : "–", `Per board${s.buildQty ? ` at ${s.buildQty} units` : ""}`)}
+    </div>`;
+  }
+
+  function findRow(c, big) {
+    const k = c.before + ">" + c.after, open = openRows.has(k), n = big ? 3 : 2;
+    return `<div class="frow ${big ? "big" : ""} ${open ? "open" : ""}" data-k="${esc(k)}">
+      <div class="t"><b>${esc(c.headline)}</b>${big ? "" : `<span class="ok">✓</span>`}</div>
+      <div class="sw">${c.before ? `<s>${esc(c.before)}</s>` : `<span class="nompn">No part number</span>`}${c.after ? `<span class="to">→</span>${esc(c.after)}` : ""}</div>
+      <div class="w">${esc(c.why.slice(0, n).join(" · "))}</div>
+      ${big && c.fix ? `<div class="fx">${esc(c.fix)}</div>` : ""}
+      <div class="more">
+        ${!big && c.fix ? `<p>${esc(c.fix)}</p>` : ""}${c.proof ? `<p class="dim">${esc(c.proof)}</p>` : ""}
+        ${c.why.length > n ? `<ul>${c.why.slice(n).map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
+        ${c.details.reasoning && c.details.reasoning !== c.fix ? `<h4>Agent's reasoning</h4><p>${esc(c.details.reasoning)}</p>` : ""}
+        ${c.details.checks?.length ? `<h4>Raw checks</h4><pre>${c.details.checks.map(esc).join("\n")}</pre>` : ""}
+      </div>
+      <button type="button" class="tog">${open ? "Less" : "Details"}</button>
+    </div>`;
+  }
+
+  function riskBars(v) {
+    const tally = (key) => { const t = { red: 0, yellow: 0, green: 0 }; v.parts.forEach((x) => { const r = String(x[key] || "").toLowerCase(); if (r in t) t[r]++; }); return t; };
+    const after = tally("rating"), before = v.parts.some((x) => x.was_rating) ? tally("was_rating") : null;
+    const bar = (t) => { const N = t.red + t.yellow + t.green || 1; return `<div class="bar3"><i class="r" style="width:${(t.red / N) * 100}%"></i><i class="y" style="width:${(t.yellow / N) * 100}%"></i><i class="g" style="width:${(t.green / N) * 100}%"></i></div>`; };
+    return `<section class="pn ctx"><h3>Risk</h3><div class="body">
+      ${before ? `<div class="bl"><span>Your BOM</span>${bar(before)}</div>` : ""}<div class="bl"><span>${before ? "After fixes" : "Parts"}</span>${bar(after)}</div>
+      <div class="legend"><span><i class="r"></i>${after.red} red</span><span><i class="y"></i>${after.yellow} yellow</span><span><i class="g"></i>${after.green} green</span></div></div></section>`;
+  }
+
+  function steps(v) {
+    return `<section class="pn ctx"><h3>Steps</h3><ol class="mini">${v.stages.map((s) => `<li class="${s.tone}">${mark(s.tone)}<div>${esc(s.label)}${s.summary ? `<small>${esc(s.summary)}</small>` : ""}</div></li>`).join("")}</ol></section>`;
+  }
+
+  function bom(v, live) {
+    const rows = v.done && v.parts.length ? v.parts : bomLines.map((l) => ({ designators: l.ref, mpn: l.mpn }));
+    const body = rows.map((r, i) => {
+      const rt = String(r.rating || "").toLowerCase();
+      const ref = r.refdes || r.designators || r.ref || "";
+      const st = !v.done && live ? (i < live.idx ? "✓" : i === live.idx ? mark("run") : "") : "";
+      const cls = !v.done && live ? (i < live.idx ? "" : i === live.idx ? "now" : "todo") : rt === "red" ? "hot" : "";
+      return `<tr class="${cls}"><td class="mono">${esc(Array.isArray(ref) ? ref.join(", ") : ref)}</td><td class="m">${r.was && r.was !== r.mpn ? `<s>${esc(r.was)}</s>` : ""}${esc(r.mpn || "—")}</td>
+        <td>${v.done ? (rt ? `<span class="risk ${rt}"><i></i>${esc(rt)}</span>` : "") : `<span class="st">${st}</span>`}</td></tr>`;
+    }).join("");
+    const dl = v.fixed_csv ? `<a class="dl" download="bom-fixed.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(v.fixed_csv)}">Download fixed BOM</a>` : `<small>${rows.length} lines</small>`;
+    return `<section class="pn bomp"><h3>Bill of materials${dl}</h3><div class="scroll"><table class="bt"><thead><tr><th>Ref</th><th>Part</th><th>${v.done ? "Risk" : ""}</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
   }
 
   window.renderRun = (v, run) => {
@@ -74,73 +118,35 @@
     clearInterval(ticker);
     if (!v.done) ticker = setInterval(() => window.renderRun(...last), 1000);
     const el = document.getElementById("run");
-    const [tone, label] = state(v);
+    const need = (v.still_red || []).length;
     const ex = p.get("example");
-    const NAMES = { semg: "Battery-powered muscle sensor", "wearable-emg-band": "Wearable EMG band", "usb-env-logger": "USB data logger", "wifi-sensor-node": "WiFi sensor node" };
-    const title = ex ? (NAMES[ex] || "Example BOM") : v.kind === "bom" ? "Your BOM" : "Your board";
-    let h = `<div class="run-head"><h1>${esc(title)}</h1><span class="state"><i class="mark ${tone}"></i>${esc(label)}</span></div>`;
-    if (v.error) h += `<p class="error">${esc(typeof v.error === "string" ? v.error : JSON.stringify(v.error))}</p>`;
-    const sm = v.summary;
-    if (sm && typeof sm === "object") {
-      const bits = [];
-      if (sm.redBefore != null && sm.redAfter != null) bits.push(`Red parts ${sm.redBefore} → ${sm.redAfter}`);
-      if (sm.fixed) bits.push(`${sm.fixed} fixed`);
-      if (sm.costPerBoard != null) bits.push(`$${Number(sm.costPerBoard).toFixed(2)} per board`);
-      if (bits.length) h += `<p class="note sumline">${bits.map(esc).join(" · ")}</p>`;
-    } else if (sm) h += `<p class="note sumline">${esc(sm)}</p>`;
+    const title = ex ? NAMES[ex] || "Example BOM" : v.kind === "bom" ? "Your BOM" : "Your board";
+    const failed = v.error || v.status === "failed";
+    const state = failed ? ["bad", "Failed"] : !v.done ? ["run", "Checking…"] : need ? ["warn", `Done: ${need} part${need > 1 ? "s" : ""} need${need > 1 ? "" : "s"} you`] : ["fixed", "Done, nothing needs you"];
+    const live = v.done ? null : liveNow(v, run);
+    const { fixed, open } = v.done && !failed ? Present.cards(v) : { fixed: [], open: [] };
 
-    h += `<ol class="panel steps">${v.stages.map((s) => {
-      const isOpen = open.has(s.key);
-      const detail = s.detail && s.detail !== s.summary ? s.detail : "";
-      return `<li class="step ${s.tone}${isOpen ? " open" : ""}" data-k="${esc(s.key)}"><button type="button"${detail ? "" : " disabled"}>
-        <i class="mark ${s.tone}"></i><span class="name">${esc(s.label)}</span><span class="sum">${esc(s.summary || (s.tone === "wait" ? "Waiting" : ""))}</span><span class="chev">${detail ? "›" : ""}</span></button>
-        ${detail ? `<pre>${esc(detail)}</pre>` : ""}</li>`;
-    }).join("")}</ol>`;
-    h += activity(v, run);
-
-    const { fixed, open: needs } = Present.cards(v);
-    const card = (c) => {
-      const k = c.before + ">" + c.after, isOpen = openCards.has(k);
-      const why = c.why.slice(0, 3);
-      return `<div class="panel card" data-card="${esc(k)}">
-        <div class="c-head"><span class="c-title">${esc(c.headline)}</span><span class="c-status ${c.status.tone}"><i class="mark ${c.status.tone}"></i>${esc(c.status.text)}</span></div>
-        <div class="c-swap">${c.before ? `<s>${esc(c.before)}</s>` : `<span class="nompn">No part number</span>`}${c.after ? `<span class="to">→</span><b>${esc(c.after)}</b>` : ""}</div>
-        ${why.length ? `<ul class="c-why">${why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
-        ${c.fix ? `<p class="c-fix">${esc(c.fix)}</p>` : ""}
-        ${c.proof ? `<p class="c-proof">${esc(c.proof)}</p>` : ""}
-        ${c.status.note ? `<p class="c-note">${esc(c.status.note)}</p>` : ""}
-        <button type="button" class="c-more">${isOpen ? "Hide details" : "Show details"}</button>
-        <div class="c-details"${isOpen ? "" : " hidden"}>
-          ${c.why.length > 3 ? `<ul class="c-why">${c.why.slice(3).map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
-          ${c.details.reasoning ? `<h4>Agent's reasoning</h4><p>${esc(c.details.reasoning)}</p>` : ""}
-          ${c.details.checks?.length ? `<h4>Raw checks</h4><pre>${c.details.checks.map(esc).join("\n")}${c.details.numbers ? "\n" + esc(c.details.numbers) : ""}${c.details.recheck ? "\nre-check: " + esc(c.details.recheck) : ""}</pre>` : ""}
-        </div></div>`;
-    };
-    if (needs.length) h += `<h2>Needs your decision</h2>` + needs.map(card).join("");
-    if (fixed.length) h += `<h2>Caught and fixed</h2>` + fixed.map(card).join("");
-
-    if (v.parts.length) {
-      const dl = v.fixed_csv ? `<a class="dl" download="bom-fixed.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(v.fixed_csv)}">Download fixed BOM</a>` : "";
-      h += `<div class="h2row"><h2>Parts list</h2>${dl}</div><div class="panel"><table class="parts"><thead><tr><th>Ref</th><th>Part</th><th>Qty</th><th>Risk</th></tr></thead><tbody>` +
-        v.parts.map((r) => {
-          const ref = r.refdes || r.designators || r.ref || r.Designator || r.line || "";
-          const qty = r.qty_per_board || r.qty || r.Qty || "";
-          const was = r.was && r.was !== r.mpn ? `<s>${esc(r.was)}</s>` : "";
-          const rating = (r.rating || "").toLowerCase();
-          return `<tr><td class="mono">${esc(Array.isArray(ref) ? ref.join(", ") : ref)}</td><td><span class="mpn">${was}${esc(r.mpn || r.MPN)}</span><div class="mfr">${esc(r.manufacturer || r.Manufacturer || "")}</div></td><td>${esc(qty)}</td><td>${rating ? `<span class="risk ${rating}"><i></i>${esc(rating)}</span>` : ""}</td></tr>`;
-        }).join("") + `</tbody></table></div>`;
+    let left;
+    if (failed) {
+      left = `<section class="pn attn"><h3>The check failed</h3><div class="body"><p class="error">${esc(typeof v.error === "string" ? v.error : JSON.stringify(v.error || "Unknown error"))}</p><p><a href="./">Try again</a></p></div></section>`;
+    } else if (!v.done) {
+      left = `<section class="pn livep"><h3>${mark("run")}<span>${esc(live.now)}</span><span class="time">${fmt(live.elapsed)}</span></h3>
+        <div class="body"><p class="dim">Each line is looked up on DigiKey and scored for stock, lead time, lifecycle and your company rules. Anything red gets a drop-in replacement, which is checked again.</p></div></section>`;
+    } else {
+      left = (open.length ? `<section class="pn attn"><h3>Needs your decision<small>${open.length}</small></h3><div class="scroll">${open.map((c) => findRow(c, true)).join("")}</div></section>` : `<section class="pn allok"><h3>${mark("fixed")}Nothing needs your decision</h3></section>`)
+        + (fixed.length ? `<section class="pn quiet"><h3>Caught and fixed<small>${fixed.length}</small></h3><div class="scroll">${fixed.map((c) => findRow(c, false)).join("")}</div></section>` : "");
     }
 
-    if (v.lessons.length) h += `<h2>${v.kind === "bom" ? "Rules applied" : "Lessons for the next design"}</h2><div class="panel"><ul class="lessons">${v.lessons.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div>`;
-    el.innerHTML = h;
+    el.innerHTML = `<div class="dhead"><h1>${esc(title)}</h1><span class="state">${mark(state[0])}${esc(state[1])}</span></div>
+      ${kpis(v)}
+      <div class="cols"><div class="col c1">${left}</div><div class="col c2">${bom(v, live)}</div><div class="col c3">${v.done && v.parts.length ? riskBars(v) : ""}${steps(v)}${v.done && v.lessons.length ? `<section class="pn ctx"><h3>${v.kind === "bom" ? "Rules applied" : "Lessons"}</h3><ul class="lessons">${v.lessons.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></section>` : ""}</div></div>`;
   };
 
   document.addEventListener("click", (e) => {
-    const more = e.target.closest(".c-more");
-    if (more) { const cd = more.closest(".card"), k = cd.dataset.card, d = cd.querySelector(".c-details");
-      d.hidden = !d.hidden; d.hidden ? openCards.delete(k) : openCards.add(k); more.textContent = d.hidden ? "Show details" : "Hide details"; return; }
-    const li = e.target.closest(".step"); if (!li || !e.target.closest("button")) return;
-    const k = li.dataset.k; open.has(k) ? open.delete(k) : open.add(k); li.classList.toggle("open");
+    const t = e.target.closest(".frow .tog"); if (!t) return;
+    const row = t.closest(".frow"), k = row.dataset.k;
+    openRows.has(k) ? openRows.delete(k) : openRows.add(k);
+    row.classList.toggle("open"); t.textContent = row.classList.contains("open") ? "Less" : "Details";
   });
 })();
 </script>
