@@ -7,7 +7,7 @@ import type { PartRecord } from "./digikey.ts";
 export type Level = "red" | "yellow" | "green";
 
 export interface Signal {
-  signal: string; // lifecycle | stock | lead_time | orderable | stocking | data_quality | compliance | rule:<id>
+  signal: string; // lifecycle | stock | lead_time | orderable | stocking | data_quality | compliance | reach | export | handling | rule:<id>
   level: Level;
   reason: string;
 }
@@ -99,6 +99,35 @@ function complianceSignal(p: PartRecord): Signal {
   return { signal: "compliance", level: "yellow", reason: p.rohs! };
 }
 
+/** REACH: yellow when DigiKey says the part is REACH-affected (contains an SVHC to declare). Unknown = no signal. */
+function reachSignal(p: PartRecord): Signal | undefined {
+  const r = (p.reach ?? "").toLowerCase();
+  if (!r) return undefined;
+  if (r.includes("unaffected")) return { signal: "reach", level: "green", reason: p.reach! };
+  if (r.includes("affected")) return { signal: "reach", level: "yellow", reason: `${p.reach}: contains a substance of very high concern; declare it to customers` };
+  return undefined;
+}
+
+/** Export classification + tariff code: yellow for export-controlled ECCNs (anything but EAR99). */
+function exportSignal(p: PartRecord): Signal | undefined {
+  const e = (p.eccn ?? "").trim().toUpperCase();
+  if (!e) return undefined;
+  const hts = p.htsus ? `; HTSUS ${p.htsus} (tariff classification)` : "";
+  if (e === "EAR99") return { signal: "export", level: "green", reason: `ECCN EAR99${hts}` };
+  return { signal: "export", level: "yellow", reason: `export-controlled ECCN ${e}: check licensing before shipping outside the US${hts}` };
+}
+
+/** Handling: moisture sensitivity (MSL 3+ needs dry-pack/bake control) and AEC-Q qualification (reported). */
+function handlingSignal(p: PartRecord): Signal | undefined {
+  const m = (p.msl ?? "").match(/^\s*(\d)/);
+  const q = [p.qualification, p.grade].filter(Boolean).join(", ");
+  const qual = q ? `; ${q}` : "";
+  if (!m) return q ? { signal: "handling", level: "green", reason: q } : undefined;
+  const lvl = Number(m[1]);
+  if (lvl >= 3) return { signal: "handling", level: "yellow", reason: `MSL ${p.msl!.replace(/\s+/g, " ").trim()}: moisture sensitive, needs dry-pack storage or bake before reflow${qual}` };
+  return { signal: "handling", level: "green", reason: `MSL ${p.msl!.replace(/\s+/g, " ").trim()}${qual}` };
+}
+
 function dataQualitySignal(l: BomLineLookup): Signal {
   if (l.lookup.match === "exact") {
     const soft = l.issues.filter((i) => /formatting differs|manufacturer differs|missing manufacturer|duplicate|designators/.test(i));
@@ -106,7 +135,10 @@ function dataQualitySignal(l: BomLineLookup): Signal {
       ? { signal: "data_quality", level: "yellow", reason: soft.join("; ") }
       : { signal: "data_quality", level: "green", reason: "exact MPN match" };
   }
-  if (!l.mpn) return { signal: "data_quality", level: "red", reason: `no MPN; ${l.lookup.candidates.length} candidates from description` };
+  if (!l.mpn) {
+    const vague = l.issues.find((i) => i.startsWith("vague "));
+    return { signal: "data_quality", level: "red", reason: `no MPN; ${l.lookup.candidates.length} candidates from description${vague ? `; ${vague}` : ""}` };
+  }
   if (l.lookup.match === "fuzzy")
     return { signal: "data_quality", level: "yellow", reason: `ambiguous match; closest: ${l.lookup.candidates.slice(0, 3).map((c) => c.mpn).join(", ")}` };
   return { signal: "data_quality", level: "red", reason: l.lookup.error ? `lookup failed: ${l.lookup.error}` : "MPN not found on DigiKey" };
@@ -148,6 +180,7 @@ export function scoreLine(l: BomLineLookup, rules: CompanyRule[] = []): ScoredLi
   const signals: Signal[] = [dataQualitySignal(l)];
   if (p) {
     signals.push(lifecycleSignal(p), ...stockSignals(p, l.requiredQty), complianceSignal(p));
+    for (const sig of [reachSignal(p), exportSignal(p), handlingSignal(p)]) if (sig) signals.push(sig);
     for (const r of rules) {
       if (r.active === false) continue;
       if (!ruleHolds(r, p)) signals.push({ signal: `rule:${r.rule_id}`, level: r.level ?? "red", reason: `company rule: ${r.field} ${r.op} ${JSON.stringify(r.value)} (${r.reason})` });

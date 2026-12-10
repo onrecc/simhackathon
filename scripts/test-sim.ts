@@ -63,3 +63,10 @@ for (const item of prepared.redLines) {
 const final: any = await runBlock("finalize", { "prepare.result": prepared, "eachredline.results": results });
 console.log(`\nstatus ${final.status} | red ${final.summary.redBefore} -> ${final.summary.redAfter} | fixed ${final.summary.fixed}, normalized ${final.summary.normalized}, needs review ${final.summary.needs_review} | ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 console.log(final.log.filter((l: string) => l.startsWith("total") || l.startsWith("prepare")).join("\n"));
+const s = final.summary;
+console.log(`cost at build qty ${s.buildQty}: before $${s.costBefore} -> after $${s.buildCost} ($${s.costPerBoard}/board, delta $${s.costDelta}, ${s.unpricedLines} unpriced)`);
+const NEW_SIGNALS = ["reach", "export", "handling"];
+for (const l of prepared.scored as any[]) {
+  const extra = l.signals.filter((x: any) => (NEW_SIGNALS.includes(x.signal) && x.level !== "green") || /vague/.test(x.reason));
+  if (extra.length) console.log(`line ${l.line} ${l.mpn || "(no MPN)"}: ${extra.map((x: any) => `${x.level} ${x.signal}: ${x.reason}`).join(" | ")}`);
+}

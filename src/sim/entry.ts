@@ -299,12 +299,24 @@ export function finalize(input: FinalizeInput) {
       );
     } else lines.push(prepared.fixes[settled++]);
   }
-  const summary = { fixed: 0, normalized: 0, unchanged: 0, needs_review: 0, skipped: 0, redBefore: 0, redAfter: 0, digikeyApiCalls: total.writes, cacheHits: total.hits, cacheErrors: total.errors };
+  const summary: Record<string, number> & FixReport["summary"] = { fixed: 0, normalized: 0, unchanged: 0, needs_review: 0, skipped: 0, redBefore: 0, redAfter: 0, digikeyApiCalls: total.writes, cacheHits: total.hits, cacheErrors: total.errors };
   for (const f of lines) {
     summary[f.status]++;
     if (f.before.overall === "red") summary.redBefore++;
     if ((f.after?.overall ?? f.before.overall) === "red") summary.redAfter++;
   }
+  // Cost at the build quantity (DigiKey price break for each line's required qty), before and after the fixes.
+  const cost = { buildQty: prepared.buildQty, costBefore: prepared.summary.totalCost, buildCost: 0, costPerBoard: 0, unpricedLines: 0, costDelta: 0 };
+  lines.forEach((f, i) => {
+    if (f.status === "skipped") return;
+    const unit = f.after?.unitPrice ?? (f.after ? undefined : prepared.scored[i]?.unitPrice);
+    if (unit === undefined) cost.unpricedLines++;
+    else cost.buildCost += unit * f.requiredQty;
+  });
+  cost.buildCost = Math.round(cost.buildCost * 100) / 100;
+  cost.costPerBoard = prepared.buildQty ? Math.round((cost.buildCost / prepared.buildQty) * 100) / 100 : 0;
+  cost.costDelta = Math.round((cost.buildCost - cost.costBefore) * 100) / 100;
+  Object.assign(summary, cost);
   const report: FixReport = { buildQty: prepared.buildQty, rules: prepared.rules, claudeUsed: true, summary, lines };
   const needsReview = lines.filter((l) => l.status === "needs_review").map((l) => ({ line: l.line, mpn: l.before.mpn, problems: l.before.problems, why: l.attempts.map((a) => a.reason) }));
   return {

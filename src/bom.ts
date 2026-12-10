@@ -75,6 +75,21 @@ export function parseBom(text: string): BomLine[] {
 }
 
 /** Look up every populated BOM line on DigiKey. Lines without an MPN get keyword candidates. */
+/** "10k 0603" with no MPN: which ratings the BOM leaves open (so the replacement's ratings need confirming). */
+export function vaguePassive(l: { designators: string[]; description: string; footprint: string }): string | undefined {
+  const text = `${l.description} ${l.footprint}`;
+  const ref = (l.designators[0] ?? "").toUpperCase();
+  const isRes = /^R\d/.test(ref) || /\b(resistor|ohms?|Ω)\b/i.test(text) || /\b\d+(\.\d+)?\s*[kKM]?\s*(ohm|Ω|R)?\b.*\b(0201|0402|0603|0805|1206)\b/.test(text) && /^R/.test(ref);
+  const isCap = /^C\d/.test(ref) || /\b(capacitor|\d+(\.\d+)?\s*[pnuµm]F)\b/i.test(text);
+  if (!isRes && !isCap) return undefined;
+  const missing: string[] = [];
+  if (!/\d+(\.\d+)?\s*%/.test(text)) missing.push("tolerance");
+  if (isRes && !/\d+(\.\d+)?\s*(m?W)\b|\b1\/\d+\s*W\b/i.test(text)) missing.push("power rating");
+  if (isCap && !/\d+(\.\d+)?\s*V\b/i.test(text)) missing.push("voltage rating");
+  if (isCap && !/\b(X5R|X7R|X7S|X6S|C0G|NP0|Y5V|electrolytic|tantalum|polymer)\b/i.test(text)) missing.push("dielectric/type");
+  return missing.length ? `vague ${isRes ? "resistor" : "capacitor"}: BOM gives no ${missing.join(", ")}; confirm the replacement's ratings` : undefined;
+}
+
 export async function lookupBom(lines: BomLine[], buildQty = 1, concurrency = 4): Promise<BomLineLookup[]> {
   // Flag duplicate MPNs up front.
   const mpnCount = new Map<string, number>();
@@ -111,6 +126,8 @@ export async function lookupBom(lines: BomLine[], buildQty = 1, concurrency = 4)
         if (lookup.match === "none") issues.push("MPN not found on DigiKey");
       } else {
         issues.push("missing MPN - candidates from description");
+        const vague = vaguePassive(l);
+        if (vague) issues.push(vague);
         const q = [l.description, l.footprint.replace(/^[A-Z]+_/, "")].filter(Boolean).join(" ");
         let candidates: PartRecord[] = [];
         try {

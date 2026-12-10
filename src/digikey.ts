@@ -106,6 +106,8 @@ export interface PartRecord {
   msl?: string;
   eccn?: string;
   htsus?: string;
+  qualification?: string; // e.g. "AEC-Q200" (DigiKey "Qualification" parameter); company rules can require it
+  grade?: string; // e.g. "Automotive"
   parameters: Record<string, string>; // e.g. "Voltage - Output (Min/Fixed)": "3.3V"
 }
 
@@ -333,6 +335,8 @@ export function normalize(p: any, qty = 1): PartRecord {
     msl: c.MoistureSensitivityLevel,
     eccn: c.ExportControlClassNumber,
     htsus: c.HtsusCode,
+    qualification: parameters["Qualification"] && parameters["Qualification"] !== "-" ? parameters["Qualification"] : undefined,
+    grade: parameters["Grade"] && parameters["Grade"] !== "-" ? parameters["Grade"] : undefined,
     parameters,
   };
 }
