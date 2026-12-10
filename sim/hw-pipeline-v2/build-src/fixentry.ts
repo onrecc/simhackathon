@@ -1,7 +1,7 @@
 // Bundle for "HW Design Pipeline v2 (CLI)" fix loop: wraps Rene's src/sim/entry.ts prepare + fix-core with a
 // 3-attempt pick/recheck where each failed re-check feeds the next attempt (like src/fix.ts).
-import { prepare as renePrepare, finalize as reneFinalize, type RedLineItem } from "../../../src/sim/entry.ts";
-import { configure, normMpn, type DigiKeyConfig } from "../../../src/digikey.ts";
+import { prepare as renePrepare, finalize as reneFinalize, configureWithSimCache, DIGIKEY_CACHE_TABLE, type RedLineItem } from "../../../src/sim/entry.ts";
+import { normMpn, type DigiKeyConfig } from "../../../src/digikey.ts";
 import { afterOf, brief, prepareCandidates, recheckPick } from "../../../src/fix-core.ts";
 import type { CompanyRule } from "../../../src/score.ts";
 
@@ -17,8 +17,9 @@ function toRules(rows: any): CompanyRule[] {
     .filter((r: any) => r.scope !== "block_type");
 }
 
-export async function prepare(input: { bomCsv: string; buildQty: number; rules: any; digikey: DigiKeyConfig }) {
-  const p = await renePrepare({ bomCsv: input.bomCsv, buildQty: input.buildQty, rules: toRules(input.rules), digikey: input.digikey });
+// simCacheKey = $env.SIM_CACHE_KEY: DigiKey responses are read from / written to the shared Sim table digikey_cache.
+export async function prepare(input: { bomCsv: string; buildQty: number; rules: any; digikey: DigiKeyConfig; simCacheKey?: string }) {
+  const p = await renePrepare({ bomCsv: input.bomCsv, buildQty: input.buildQty, rules: toRules(input.rules), digikey: input.digikey, simCache: { apiKey: input.simCacheKey, ...DIGIKEY_CACHE_TABLE } });
   // Per-line state carried through the loop.
   const items = p.redLines.map((r) => ({ ...r, attempt: 1, history: [] as any[], rejected: [normMpn(r.lookup.mpn || "")], done: false }));
   return { ...p, items };
@@ -39,8 +40,8 @@ function pickPrompt(item: any, cands: any[], rules: CompanyRule[]) {
 }
 
 /** Build the candidate list + prompt for this attempt (attempt 1 uses Rene's prepared candidates). */
-export async function prep(input: { item: any; prior?: any; rules: any; digikey: DigiKeyConfig; maxAttempts: number }) {
-  configure({ ...input.digikey, noCache: false });
+export async function prep(input: { item: any; prior?: any; rules: any; digikey: DigiKeyConfig; maxAttempts: number; simCacheKey?: string }) {
+  configureWithSimCache(input.digikey, input.simCacheKey);
   const rules = toRules(input.rules);
   let item = unwrap(input.item);
   const prior = unwrap(input.prior);
@@ -56,8 +57,8 @@ export async function prep(input: { item: any; prior?: any; rules: any; digikey:
 }
 
 /** Re-look-up + re-score the agent's pick; on failure, record why and advance the attempt. */
-export async function tryPick(input: { prep: any; pick: any; rules: any; digikey: DigiKeyConfig }) {
-  configure({ ...input.digikey, noCache: false });
+export async function tryPick(input: { prep: any; pick: any; rules: any; digikey: DigiKeyConfig; simCacheKey?: string }) {
+  configureWithSimCache(input.digikey, input.simCacheKey);
   const rules = toRules(input.rules);
   const pr = unwrap(input.prep);
   const item = { ...pr.item };
