@@ -70,8 +70,31 @@ async function dkLookup(mpn, qty) {
       else if (!res.ok) throw new Error("DigiKey " + res.status);
       else { body = DKCACHE.slimResponse(await res.json()); await cacheSet(key, path, res.status, body); }
     }
-    if (status === 404) return { mpn, notFound: true, source };
-    const p = (body || {}).Product || {};
+    let p = (body || {}).Product || {};
+    if (status === 404) {
+      // Same fallback as src/digikey.ts lookupMpn: keyword search, accept only an exact MPN match.
+      // Same cache key as the fix loop's search(), so a part it already searched costs no DigiKey call.
+      const kbody = { Keywords: String(mpn).trim(), Limit: 5, Offset: 0 };
+      const kpath = "/products/v4/search/keyword";
+      const kkey = DK_HOST + " POST " + kpath + " " + JSON.stringify(kbody);
+      let kdata; const khit = await cacheGet(kkey);
+      if (khit) { cacheStats.hits++; kdata = khit.data; }
+      else {
+        const t = await dkToken();
+        const kres = await fetch(DK_HOST + kpath, { method: "POST", headers: {
+          Authorization: "Bearer " + t, "X-DIGIKEY-Client-Id": $env.DIGIKEY_CLIENT_ID, "X-DIGIKEY-Locale-Site": "US", "X-DIGIKEY-Locale-Language": "en", "X-DIGIKEY-Locale-Currency": "USD", Accept: "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify(kbody) });
+        cacheStats.calls++; source = "digikey-live";
+        if (!kres.ok) return { mpn, notFound: true, source };
+        kdata = DKCACHE.slimResponse(await kres.json()); await cacheSet(kkey, kpath, kres.status, kdata);
+      }
+      const nm = x => String(x || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+      const all = [].concat((kdata || {}).ExactMatches || [], (kdata || {}).Products || []);
+      const cands = all.filter(c => nm(c.ManufacturerProductNumber) === nm(mpn));
+      // Similar parts but no exact MPN: "ambiguous match" (yellow), as src/score.ts does, not "not found" (red).
+      if (!cands.length) return all.length ? { mpn, ambiguous: true, closest: [...new Set(all.map(c => c.ManufacturerProductNumber).filter(Boolean))].slice(0, 3), source } : { mpn, notFound: true, source };
+      p = cands[0];
+    }
     const all = p.ProductVariations || []; const vars = all.some(v => !v.MarketPlace) ? all.filter(v => !v.MarketPlace) : all;
     const v = vars.slice().sort((a, b) => (((a.QuantityAvailableforPackageType || 0) >= qty ? 0 : 1) - ((b.QuantityAvailableforPackageType || 0) >= qty ? 0 : 1)) || ((a.MinimumOrderQuantity || 1e9) - (b.MinimumOrderQuantity || 1e9)))[0] || {};
     const br = (v.StandardPricing || []).map(b => ({ q: Number(b.BreakQuantity), u: Number(b.UnitPrice) })).sort((a, b) => a.q - b.q);
@@ -97,6 +120,7 @@ function ruleHolds(r, p) { const a = p[r.field]; if (a === undefined || a === nu
     case "not_in": return Array.isArray(val) && !val.map(x => String(x).toLowerCase()).includes(String(a).toLowerCase()); default: return true; } }
 function scorePart(p, required, rules) {
   const s = [];
+  if (p.ambiguous) { s.push({ signal: "data_quality", level: "yellow", reason: "ambiguous match; closest: " + (p.closest || []).join(", ") }); return { overall: "yellow", signals: s }; }
   if (p.notFound || p.source === "none") { s.push({ signal: "data_quality", level: "red", reason: p.notFound ? "MPN not found on DigiKey" : "lookup failed: " + p.lookupError }); return { overall: "red", signals: s }; }
   s.push(p.exact === false ? { signal: "data_quality", level: "yellow", reason: "closest match " + p.mpn } : { signal: "data_quality", level: "green", reason: "exact MPN match" + (p.source === "cache" ? " (cached snapshot)" : "") });
   const lc = p.lifecycle; s.push(["obsolete", "last_time_buy", "discontinued"].includes(lc) ? { signal: "lifecycle", level: "red", reason: p.lifecycleRaw } : lc === "nrnd" ? { signal: "lifecycle", level: "yellow", reason: "NRND" } : lc === "active" ? { signal: "lifecycle", level: "green", reason: "Active" } : { signal: "lifecycle", level: "yellow", reason: "lifecycle " + (p.lifecycleRaw || "unknown") });

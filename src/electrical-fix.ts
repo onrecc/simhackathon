@@ -268,8 +268,13 @@ export function reviseBrief(f: FixResult): string {
 
 /** BOM lines for Build BOM: patched picks + one regulator per rail. */
 export function bomLines(d: Design, r: CheckResult) {
+  // A pick with qty_per_board 0 means "already covered by another part" (e.g. log memory inside the BLE module):
+  // not a BOM line. Missing qty means 1. The same refdes + MPN listed twice is one line.
+  const seen = new Set<string>();
   const parts = d.picks
     .filter((p) => p.role !== "regulator")
+    .filter((p) => { const q: unknown = p.qty_per_board; return !(q !== undefined && q !== null && q !== "" && Number(q) === 0); })
+    .filter((p) => { const k = `${String(p.refdes ?? "").trim().toUpperCase()}|${String(p.mpn ?? "").replace(/[^a-z0-9]/gi, "").toUpperCase()}`; if (seen.has(k)) return false; seen.add(k); return true; })
     .map((p) => ({ refdes: p.refdes, block_id: p.block_id, mpn: p.mpn, manufacturer: p.manufacturer ?? "", qty_per_board: Number(p.qty_per_board) || 1, role: p.role, rail: p.rail ?? r.assignment[p.refdes] ?? "", reason: (p as any).reason ?? "" }));
   const regs = r.regulators.map((g: any) => ({ refdes: g.refdes, block_id: "power", mpn: g.mpn, manufacturer: g.manufacturer ?? "", qty_per_board: 1, role: "regulator", rail: g.rail, reason: `${g.rail} ${g.v} V from ${g.from} (${g.topology}); passed electrical checks` }));
   return [...regs, ...parts];
