@@ -30,6 +30,10 @@ if (mahM && rtM && !designReds.some(f => f.rule === "battery_life") && !(typeof 
   if (hours === null) designReds.push({ rule: "battery_life", level: "red", expected: ">= " + target + " h", actual: "not verified (no battery current in the electrical budget)", source: batteryCheck.source });
   else if (hours < target) designReds.push({ rule: "battery_life", level: "red", rail: (batIn && batIn.name) || "battery", expected: ">= " + target + " h", actual: hours + " h (" + mah + " mAh x 0.8 / " + avg + " mA avg)", source: batteryCheck.source });
 }
+// Suraj's Interface & Traceability Check (child workflow): its failures are design findings too.
+const __it = $ref.interfacetraceabilitycheck && $ref.interfacetraceabilitycheck.result; const __itd = __it && (__it.data || __it);
+const itFails = ((__itd && __itd.failures) || []).map(f => ({ rule: f.rule, level: "red", expected: f.expected, actual: f.actual, part: f.part || f.refdes || "", source: f.source }));
+for (const f of itFails) designReds.push(f);
 const designRed = designReds.map(f => ({ mpn: f.part || ("design: " + f.rule + (f.rail ? " [" + f.rail + "]" : "")), rule: f.rule,
   reasons: [f.rule + ": need " + f.expected + ", got " + f.actual + (f.source ? " (" + f.source + ")" : "")] }));
 const blocked = reds.length > 0 || designReds.length > 0;
