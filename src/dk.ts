@@ -24,7 +24,11 @@ try {
     await writeFile(file, JSON.stringify({ bom: arg, buildQty, generatedAt: new Date().toISOString(), lines: results }, null, 2));
     for (const r of results) {
       const p = r.lookup.part;
-      const status = r.dnp ? "DNP" : p ? `${p.lifecycle}, stock ${p.stock}/${r.requiredQty}, $${p.unitPrice ?? "?"}` : r.lookup.match;
+      const status = r.dnp
+        ? "DNP"
+        : p
+          ? `${p.lifecycle}, stock ${p.stock}/${r.requiredQty}, ${p.unitPrice !== undefined ? `$${p.unitPrice}` : "no price"}, lead ${p.leadWeeks ?? "?"}w`
+          : `${r.lookup.match} (${r.lookup.candidates.length} candidates)`;
       console.log(`${String(r.line).padStart(3)} ${(r.mpn || r.description).padEnd(28)} ${status}${r.issues.length ? `  ! ${r.issues.join("; ")}` : ""}`);
     }
     console.log(`\nwrote ${file}`);

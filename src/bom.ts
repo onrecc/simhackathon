@@ -99,6 +99,14 @@ export async function lookupBom(lines: BomLine[], buildQty = 1, concurrency = 4)
       let lookup: LookupResult;
       if (l.mpn) {
         lookup = await lookupMpn(l.mpn, requiredQty);
+        const p = lookup.part;
+        if (p && p.mpn.toUpperCase() !== l.mpn.toUpperCase() && p.digikeyPn?.toUpperCase() !== l.mpn.toUpperCase())
+          issues.push(`MPN formatting differs (BOM: ${l.mpn}, DigiKey: ${p.mpn})`);
+        const fold = (x: string) => x.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+        const bomMfr = fold(l.manufacturer).split(" ")[0];
+        if (p && bomMfr && !fold(p.manufacturer).includes(bomMfr))
+          issues.push(`manufacturer differs (BOM: ${l.manufacturer}, DigiKey: ${p.manufacturer})`);
+        if (p && p.unitPrice === undefined) issues.push("no DigiKey pricing - not orderable right now");
         if (lookup.match === "fuzzy") issues.push(`MPN not found exactly; closest: ${lookup.candidates.slice(0, 3).map((c) => c.mpn).join(", ")}`);
         if (lookup.match === "none") issues.push("MPN not found on DigiKey");
       } else {
@@ -107,6 +115,8 @@ export async function lookupBom(lines: BomLine[], buildQty = 1, concurrency = 4)
         let candidates: PartRecord[] = [];
         try {
           candidates = await search(q, 5, requiredQty);
+          // Footprint text can over-constrain the keyword search; retry with the description alone.
+          if (!candidates.length && l.description && q !== l.description) candidates = await search(l.description, 5, requiredQty);
         } catch (e) {
           issues.push(`search failed: ${e}`);
         }

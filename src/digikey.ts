@@ -39,13 +39,16 @@ export interface PartRecord {
   lifecycle: Lifecycle;
   lifecycleRaw?: string; // DigiKey's own status text
   lastBuyDate?: string;
-  stock: number;
+  stock: number; // 0 when DigiKey reports none (it returns null QuantityAvailable for out-of-stock parts)
+  normallyStocking?: boolean;
+  backorderAllowed?: boolean;
+  ncnr?: boolean; // non-cancellable, non-returnable
   leadWeeks?: number;
   packaging?: string; // packaging of the chosen variation (Cut Tape, Tape & Reel, ...)
   moq?: number;
   standardPack?: number;
   priceBreaks: PriceBreak[];
-  unitPrice?: number; // at the requested qty, from priceBreaks
+  unitPrice?: number; // at the requested qty, from priceBreaks; undefined = DigiKey lists no price (not orderable now)
   rohs?: string;
   reach?: string;
   msl?: string;
@@ -171,9 +174,20 @@ function priceAt(breaks: PriceBreak[], qty: number): number | undefined {
   return best ?? breaks[0]?.unitPrice;
 }
 
+function deepestCategory(c: any): string | undefined {
+  let name: string | undefined = c?.Name;
+  while (c?.ChildCategories?.length) {
+    c = c.ChildCategories[0];
+    name = c?.Name ?? name;
+  }
+  return name;
+}
+
 /** Map one DigiKey v4 Product object to a PartRecord. `qty` picks the price break. */
 export function normalize(p: any, qty = 1): PartRecord {
-  const variations: any[] = p?.ProductVariations ?? [];
+  const all: any[] = p?.ProductVariations ?? [];
+  // Skip third-party Marketplace listings unless they're the only option.
+  const variations = all.some((v) => !v.MarketPlace) ? all.filter((v) => !v.MarketPlace) : all;
   // Prefer a variation that can cover qty with the lowest MOQ; Cut Tape usually wins for prototypes.
   const v =
     [...variations].sort((a, b) => {
@@ -196,18 +210,22 @@ export function normalize(p: any, qty = 1): PartRecord {
     digikeyPn: v.DigiKeyProductNumber,
     productUrl: p?.ProductUrl,
     datasheetUrl: p?.DatasheetUrl,
-    category: p?.Category?.Name,
-    series: p?.Series?.Name,
+    category: deepestCategory(p?.Category),
+    series: p?.Series?.Name && p.Series.Name !== "-" ? p.Series.Name : undefined,
     lifecycle: toLifecycle(p?.ProductStatus?.Status, p),
     lifecycleRaw: p?.ProductStatus?.Status,
     lastBuyDate: p?.DateLastBuyChance ?? undefined,
-    stock: Number(p?.QuantityAvailable ?? 0),
+    // productdetails leaves QuantityAvailable null; stock then lives on the packaging variations.
+    stock: Number(p?.QuantityAvailable ?? Math.max(0, ...variations.map((x) => Number(x.QuantityAvailableforPackageType ?? 0)))),
+    normallyStocking: p?.NormallyStocking,
+    backorderAllowed: p?.BackOrderNotAllowed != null ? !p.BackOrderNotAllowed : undefined,
+    ncnr: p?.Ncnr,
     leadWeeks: p?.ManufacturerLeadWeeks != null ? Number(p.ManufacturerLeadWeeks) : undefined,
     packaging: v.PackageType?.Name,
     moq: v.MinimumOrderQuantity,
     standardPack: v.StandardPackage,
     priceBreaks,
-    unitPrice: priceBreaks.length ? priceAt(priceBreaks, qty) : p?.UnitPrice,
+    unitPrice: priceBreaks.length ? priceAt(priceBreaks, qty) : Number(p?.UnitPrice) > 0 ? Number(p.UnitPrice) : undefined,
     rohs: c.RohsStatus,
     reach: c.ReachStatus,
     msl: c.MoistureSensitivityLevel,
@@ -269,7 +287,8 @@ export interface Substitute {
 export async function substitutes(mpn: string): Promise<Substitute[]> {
   try {
     const data = await dk(`/products/v4/search/${encodeURIComponent(mpn)}/substitutions`);
-    return (data?.ProductSubstitutes ?? []).map((s: any) => ({
+    const seen = new Set<string>();
+    const list: Substitute[] = (data?.ProductSubstitutes ?? []).map((s: any) => ({
       mpn: s.ManufacturerProductNumber ?? "",
       manufacturer: s.Manufacturer?.Name ?? "",
       description: s.Description ?? "",
@@ -279,6 +298,8 @@ export async function substitutes(mpn: string): Promise<Substitute[]> {
       type: s.SubstituteType,
       productUrl: s.ProductUrl,
     }));
+    // DigiKey lists one entry per packaging; keep one per MPN.
+    return list.filter((x) => (seen.has(x.mpn) ? false : (seen.add(x.mpn), true)));
   } catch (e) {
     if (e instanceof DigiKeyHttpError && e.status === 404) return [];
     throw e;

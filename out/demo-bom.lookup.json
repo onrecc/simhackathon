@@ -1,0 +1,2145 @@
+{
+  "bom": "samples/demo-bom.csv",
+  "buildQty": 100,
+  "generatedAt": "2026-12-10T01:25:33.749Z",
+  "lines": [
+    {
+      "line": 2,
+      "designators": [
+        "U1"
+      ],
+      "qtyPerBoard": 1,
+      "manufacturer": "Espressif",
+      "mpn": "ESP32-S3-WROOM-1-N8R8",
+      "description": "WiFi/BLE module",
+      "footprint": "ESP32-S3-WROOM-1",
+      "dnp": false,
+      "requiredQty": 100,
+      "lookup": {
+        "query": "ESP32-S3-WROOM-1-N8R8",
+        "match": "exact",
+        "part": {
+          "source": "digikey",
+          "mpn": "ESP32-S3-WROOM-1-N8R8",
+          "manufacturer": "Espressif Systems",
+          "description": "RF TXRX MOD BT WIFI PCB TH SMD",
+          "digikeyPn": "5407-ESP32-S3-WROOM-1-N8R8CT-ND",
+          "productUrl": "https://www.digikey.com/en/products/detail/espressif-systems/ESP32-S3-WROOM-1-N8R8/15295891",
+          "datasheetUrl": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf",
+          "category": "RF Transceiver Modules and Modems",
+          "series": "ESP32-S3",
+          "lifecycle": "active",
+          "lifecycleRaw": "Active",
+          "stock": 6468,
+          "normallyStocking": true,
+          "backorderAllowed": true,
+          "ncnr": false,
+          "leadWeeks": 8,
+          "packaging": "Cut Tape (CT)",
+          "moq": 1,
+          "standardPack": 1,
+          "priceBreaks": [
+            {
+              "qty": 1,
+              "unitPrice": 6.32
+            },
+            {
+              "qty": 10,
+              "unitPrice": 5.473
+            },
+            {
+              "qty": 25,
+              "unitPrice": 5.1784
+            },
+            {
+              "qty": 100,
+              "unitPrice": 4.7741
+            },
+            {
+              "qty": 250,
+              "unitPrice": 4.53184
+            }
+          ],
+          "unitPrice": 4.7741,
+          "rohs": "Unknown",
+          "reach": "REACH Unaffected",
+          "msl": "3  (168 Hours)",
+          "eccn": "5A992C",
+          "htsus": "8517.62.0090",
+          "parameters": {
+            "DigiKey Programmable": "Not Verified",
+            "RF Family/Standard": "Bluetooth, WiFi",
+            "Protocol": "802.11b/g/n, Bluetooth v5.0",
+            "Modulation": "-",
+            "Frequency": "2.4GHz",
+            "Data Rate": "150Mbps",
+            "Power - Output": "20.5dBm",
+            "Sensitivity": "-104.5dBm",
+            "Serial Interfaces": "ADC, GPIO, I2C, I2S, PWM, SPI, UART, USB",
+            "Antenna Type": "PCB Trace",
+            "Utilized IC / Part": "ESP32-S3R8",
+            "Memory Size": "8MB Flash, 384kB ROM, 8MB SRAM",
+            "Voltage - Supply": "3V ~ 3.6V",
+            "Current - Receiving": "97mA ~ 100mA",
+            "Current - Transmitting": "273mA ~ 330mA",
+            "Mounting Type": "Surface Mount",
+            "Operating Temperature": "-40°C ~ 65°C (TA)",
+            "Package / Case": "41-SMD Module"
+          }
+        },
+        "candidates": []
+      },
+      "issues": []
+    },
+    {
+      "line": 3,
+      "designators": [
+        "U2"
+      ],
+      "qtyPerBoard": 1,
+      "manufacturer": "Texas Instruments",
+      "mpn": "TPS63020DSJR",
+      "description": "Buck-boost converter",
+      "footprint": "VSON-14",
+      "dnp": false,
+      "requiredQty": 100,
+      "lookup": {
+        "query": "TPS63020DSJR",
+        "match": "exact",
+        "part": {
+          "source": "digikey",
+          "mpn": "TPS63020DSJR",
+          "manufacturer": "Texas Instruments",
+          "description": "IC REG BUCK BST ADJ 3.5A 14VSON",
+          "digikeyPn": "296-36491-1-ND",
+          "productUrl": "https://www.digikey.com/en/products/detail/texas-instruments/TPS63020DSJR/2353761",
+          "datasheetUrl": "https://www.ti.com/general/docs/suppproductinfo.tsp?distId=10&gotoUrl=https%3A%2F%2Fwww.ti.com%2Flit%2Fgpn%2Ftps63020",
+          "category": "Voltage Regulators - DC DC Switching Regulators",
+          "lifecycle": "active",
+          "lifecycleRaw": "Active",
+          "stock": 0,
+          "normallyStocking": true,
+          "backorderAllowed": true,
+          "ncnr": false,
+          "leadWeeks": 26,
+          "packaging": "Cut Tape (CT)",
+          "moq": 1,
+          "standardPack": 1,
+          "priceBreaks": [
+            {
+              "qty": 1,
+              "unitPrice": 3.79
+            },
+            {
+              "qty": 10,
+              "unitPrice": 2.857
+            },
+            {
+              "qty": 25,
+              "unitPrice": 2.6236
+            },
+            {
+              "qty": 100,
+              "unitPrice": 2.3672
+            },
+            {
+              "qty": 250,
+              "unitPrice": 2.24484
+            },
+            {
+              "qty": 500,
+              "unitPrice": 2.22616
+            }
+          ],
+          "unitPrice": 2.3672,
+          "rohs": "ROHS3 Compliant",
+          "reach": "REACH Unaffected",
+          "msl": "1  (Unlimited)",
+          "eccn": "EAR99",
+          "htsus": "8542.39.0070",
+          "parameters": {
+            "Function": "Step-Up/Step-Down",
+            "Output Configuration": "Positive",
+            "Topology": "Buck-Boost",
+            "Output Type": "Adjustable",
+            "Number of Outputs": "1",
+            "Voltage - Input (Min)": "1.8V",
+            "Voltage - Input (Max)": "5.5V",
+            "Voltage - Output (Min/Fixed)": "1.2V",
+            "Voltage - Output (Max)": "5.5V",
+            "Current - Output": "3.5A (Switch)",
+            "Frequency - Switching": "2.4MHz",
+            "Synchronous Rectifier": "Yes",
+            "Operating Temperature": "-40°C ~ 85°C (TA)",
+            "Mounting Type": "Surface Mount",
+            "Package / Case": "14-VFDFN Exposed Pad",
+            "Supplier Device Package": "14-VSON (4x3)"
+          }
+        },
+        "candidates": []
+      },
+      "issues": []
+    },
+    {
+      "line": 4,
+      "designators": [
+        "U3"
+      ],
+      "qtyPerBoard": 1,
+      "manufacturer": "",
+      "mpn": "LM1117-3.3",
+      "description": "3.3V LDO (no manufacturer given)",
+      "footprint": "SOT-223",
+      "dnp": false,
+      "requiredQty": 100,
+      "lookup": {
+        "query": "LM1117-3.3",
+        "match": "fuzzy",
+        "candidates": [
+          {
+            "source": "digikey",
+            "mpn": "LM1117MPX-3.3/NOPB",
+            "manufacturer": "Texas Instruments",
+            "description": "IC REG LIN 3.3V 800MA SOT-223-4",
+            "digikeyPn": "LM1117MPX-3.3/NOPBCT-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/texas-instruments/LM1117MPX-3-3-NOPB/366733",
+            "datasheetUrl": "https://www.ti.com/lit/ds/symlink/lm1117.pdf?HQS=dis-dk-null-digikeymode-dsf-pf-null-wwe&ts=1721700739746",
+            "category": "Voltage Regulators - Linear, Low Drop Out (LDO) Regulators",
+            "series": "LM1117-3.3",
+            "lifecycle": "active",
+            "lifecycleRaw": "Active",
+            "stock": 38052,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 26,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "standardPack": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 1.21
+              },
+              {
+                "qty": 10,
+                "unitPrice": 0.875
+              },
+              {
+                "qty": 25,
+                "unitPrice": 0.7916
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.6998
+              },
+              {
+                "qty": 250,
+                "unitPrice": 0.65588
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.62942
+              },
+              {
+                "qty": 1000,
+                "unitPrice": 0.61659
+              }
+            ],
+            "unitPrice": 0.6998,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "1  (Unlimited)",
+            "eccn": "EAR99",
+            "htsus": "8542.39.0090",
+            "parameters": {
+              "Output Configuration": "Positive",
+              "Output Type": "Fixed",
+              "Number of Regulators": "1",
+              "Voltage - Input (Max)": "15V",
+              "Voltage - Output (Min/Fixed)": "3.3V",
+              "Voltage - Output (Max)": "-",
+              "Voltage Dropout (Max)": "1.2V @ 800mA",
+              "Current - Output": "800mA",
+              "Current - Quiescent (Iq)": "5 mA",
+              "Current - Supply (Max)": "10 mA",
+              "PSRR": "75dB (120Hz)",
+              "Control Features": "-",
+              "Protection Features": "Over Current, Over Temperature",
+              "Operating Temperature": "0°C ~ 125°C",
+              "Mounting Type": "Surface Mount",
+              "Package / Case": "TO-261-4, TO-261AA",
+              "Supplier Device Package": "SOT-223-4"
+            }
+          },
+          {
+            "source": "digikey",
+            "mpn": "LM1117IMPX-3.3/NOPB",
+            "manufacturer": "Texas Instruments",
+            "description": "IC REG LIN 3.3V 800MA SOT-223-4",
+            "digikeyPn": "LM1117IMPX-3.3/NOPBCT-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/texas-instruments/LM1117IMPX-3-3-NOPB/1870906",
+            "datasheetUrl": "https://www.ti.com/lit/ds/symlink/lm1117.pdf?HQS=dis-dk-null-digikeymode-dsf-pf-null-wwe&ts=1721700739746",
+            "category": "Voltage Regulators - Linear, Low Drop Out (LDO) Regulators",
+            "series": "LM1117-3.3",
+            "lifecycle": "active",
+            "lifecycleRaw": "Active",
+            "stock": 65283,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 26,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 1.28
+              },
+              {
+                "qty": 10,
+                "unitPrice": 0.928
+              },
+              {
+                "qty": 25,
+                "unitPrice": 0.8392
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.7418
+              },
+              {
+                "qty": 250,
+                "unitPrice": 0.69524
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.6672
+              },
+              {
+                "qty": 1000,
+                "unitPrice": 0.65359
+              }
+            ],
+            "unitPrice": 0.7418,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "1  (Unlimited)",
+            "eccn": "EAR99",
+            "htsus": "8542.39.0090",
+            "parameters": {
+              "Output Configuration": "Positive",
+              "Output Type": "Fixed",
+              "Number of Regulators": "1",
+              "Voltage - Input (Max)": "15V",
+              "Voltage - Output (Min/Fixed)": "3.3V",
+              "Voltage - Output (Max)": "-",
+              "Voltage Dropout (Max)": "1.2V @ 800mA",
+              "Current - Output": "800mA",
+              "Current - Quiescent (Iq)": "5 mA",
+              "Current - Supply (Max)": "10 mA",
+              "PSRR": "75dB (120Hz)",
+              "Control Features": "-",
+              "Protection Features": "Over Current, Over Temperature",
+              "Operating Temperature": "-40°C ~ 125°C",
+              "Mounting Type": "Surface Mount",
+              "Package / Case": "TO-261-4, TO-261AA",
+              "Supplier Device Package": "SOT-223-4"
+            }
+          },
+          {
+            "source": "digikey",
+            "mpn": "LM1117IDTX-3.3/NOPB",
+            "manufacturer": "Texas Instruments",
+            "description": "IC REG LINEAR 3.3V 800MA TO252-3",
+            "digikeyPn": "LM1117IDTX-3.3/NOPBCT-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/texas-instruments/LM1117IDTX-3-3-NOPB/1870898",
+            "datasheetUrl": "https://www.ti.com/lit/ds/symlink/lm1117.pdf?HQS=dis-dk-null-digikeymode-dsf-pf-null-wwe&ts=1721700739746",
+            "category": "Voltage Regulators - Linear, Low Drop Out (LDO) Regulators",
+            "series": "LM1117-3.3",
+            "lifecycle": "active",
+            "lifecycleRaw": "Active",
+            "stock": 7911,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 26,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "standardPack": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 1.53
+              },
+              {
+                "qty": 10,
+                "unitPrice": 1.114
+              },
+              {
+                "qty": 25,
+                "unitPrice": 1.0104
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.8969
+              },
+              {
+                "qty": 250,
+                "unitPrice": 0.8428
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.81016
+              },
+              {
+                "qty": 1000,
+                "unitPrice": 0.80172
+              }
+            ],
+            "unitPrice": 0.8969,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "2  (1 Year)",
+            "eccn": "EAR99",
+            "htsus": "8542.39.0090",
+            "parameters": {
+              "Output Configuration": "Positive",
+              "Output Type": "Fixed",
+              "Number of Regulators": "1",
+              "Voltage - Input (Max)": "15V",
+              "Voltage - Output (Min/Fixed)": "3.3V",
+              "Voltage - Output (Max)": "-",
+              "Voltage Dropout (Max)": "1.2V @ 800mA",
+              "Current - Output": "800mA",
+              "Current - Quiescent (Iq)": "5 mA",
+              "Current - Supply (Max)": "10 mA",
+              "PSRR": "75dB (120Hz)",
+              "Control Features": "-",
+              "Protection Features": "Over Current, Over Temperature",
+              "Operating Temperature": "-40°C ~ 125°C",
+              "Mounting Type": "Surface Mount",
+              "Package / Case": "TO-252-3, DPAK (2 Leads + Tab), SC-63",
+              "Supplier Device Package": "TO-252-3"
+            }
+          },
+          {
+            "source": "digikey",
+            "mpn": "LM1117DTX-3.3/NOPB",
+            "manufacturer": "Texas Instruments",
+            "description": "IC REG LINEAR 3.3V 800MA TO252-3",
+            "digikeyPn": "LM1117DTX-3.3/NOPBCT-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/texas-instruments/LM1117DTX-3-3-NOPB/366727",
+            "datasheetUrl": "https://www.ti.com/lit/ds/symlink/lm1117.pdf?HQS=dis-dk-null-digikeymode-dsf-pf-null-wwe&ts=1721700739746",
+            "category": "Voltage Regulators - Linear, Low Drop Out (LDO) Regulators",
+            "series": "LM1117-3.3",
+            "lifecycle": "active",
+            "lifecycleRaw": "Active",
+            "stock": 1998,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 26,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "standardPack": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 1.53
+              },
+              {
+                "qty": 10,
+                "unitPrice": 1.114
+              },
+              {
+                "qty": 25,
+                "unitPrice": 1.0104
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.8969
+              },
+              {
+                "qty": 250,
+                "unitPrice": 0.8428
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.81016
+              },
+              {
+                "qty": 1000,
+                "unitPrice": 0.80172
+              }
+            ],
+            "unitPrice": 0.8969,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "2  (1 Year)",
+            "eccn": "EAR99",
+            "htsus": "8542.39.0090",
+            "parameters": {
+              "Output Configuration": "Positive",
+              "Output Type": "Fixed",
+              "Number of Regulators": "1",
+              "Voltage - Input (Max)": "15V",
+              "Voltage - Output (Min/Fixed)": "3.3V",
+              "Voltage - Output (Max)": "-",
+              "Voltage Dropout (Max)": "1.2V @ 800mA",
+              "Current - Output": "800mA",
+              "Current - Quiescent (Iq)": "5 mA",
+              "Current - Supply (Max)": "10 mA",
+              "PSRR": "75dB (120Hz)",
+              "Control Features": "-",
+              "Protection Features": "Over Current, Over Temperature",
+              "Operating Temperature": "0°C ~ 125°C",
+              "Mounting Type": "Surface Mount",
+              "Package / Case": "TO-252-3, DPAK (2 Leads + Tab), SC-63",
+              "Supplier Device Package": "TO-252-3"
+            }
+          },
+          {
+            "source": "digikey",
+            "mpn": "LM1117MP-3.3/NOPB",
+            "manufacturer": "Texas Instruments",
+            "description": "IC REG LINEAR 3.3V 800MA SOT-223",
+            "digikeyPn": "LM1117MP-3.3/NOPBCT-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/texas-instruments/LM1117MP-3-3-NOPB/304882",
+            "datasheetUrl": "https://www.ti.com/lit/ds/symlink/lm1117.pdf?HQS=dis-dk-null-digikeymode-dsf-pf-null-wwe&ts=1721700739746",
+            "category": "Voltage Regulators - Linear, Low Drop Out (LDO) Regulators",
+            "series": "LM1117-3.3",
+            "lifecycle": "active",
+            "lifecycleRaw": "Active",
+            "stock": 7203,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 26,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "standardPack": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 1.65
+              },
+              {
+                "qty": 10,
+                "unitPrice": 1.205
+              },
+              {
+                "qty": 25,
+                "unitPrice": 1.0944
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.9729
+              },
+              {
+                "qty": 250,
+                "unitPrice": 0.91492
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.87998
+              }
+            ],
+            "unitPrice": 0.9729,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "1  (Unlimited)",
+            "eccn": "EAR99",
+            "htsus": "8542.39.0090",
+            "parameters": {
+              "Output Configuration": "Positive",
+              "Output Type": "Fixed",
+              "Number of Regulators": "1",
+              "Voltage - Input (Max)": "15V",
+              "Voltage - Output (Min/Fixed)": "3.3V",
+              "Voltage - Output (Max)": "-",
+              "Voltage Dropout (Max)": "1.2V @ 800mA",
+              "Current - Output": "800mA",
+              "Current - Quiescent (Iq)": "5 mA",
+              "Current - Supply (Max)": "10 mA",
+              "PSRR": "75dB (120Hz)",
+              "Control Features": "-",
+              "Protection Features": "Over Current, Over Temperature",
+              "Operating Temperature": "0°C ~ 125°C",
+              "Mounting Type": "Surface Mount",
+              "Package / Case": "TO-261-4, TO-261AA",
+              "Supplier Device Package": "SOT-223"
+            }
+          }
+        ]
+      },
+      "issues": [
+        "missing manufacturer",
+        "MPN not found exactly; closest: LM1117MPX-3.3/NOPB, LM1117IMPX-3.3/NOPB, LM1117IDTX-3.3/NOPB"
+      ]
+    },
+    {
+      "line": 5,
+      "designators": [
+        "U4"
+      ],
+      "qtyPerBoard": 1,
+      "manufacturer": "Microchip",
+      "mpn": "ATMEGA328P-PU",
+      "description": "MCU DIP-28 (check lifecycle)",
+      "footprint": "DIP-28",
+      "dnp": false,
+      "requiredQty": 100,
+      "lookup": {
+        "query": "ATMEGA328P-PU",
+        "match": "exact",
+        "part": {
+          "source": "digikey",
+          "mpn": "ATMEGA328P-PU",
+          "manufacturer": "Microchip Technology",
+          "description": "IC MCU 8BIT 32KB FLASH 28DIP",
+          "digikeyPn": "ATMEGA328P-PU-ND",
+          "productUrl": "https://www.digikey.com/en/products/detail/microchip-technology/ATMEGA328P-PU/1914589",
+          "datasheetUrl": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf",
+          "category": "Microcontrollers",
+          "series": "AVR® ATmega",
+          "lifecycle": "active",
+          "lifecycleRaw": "Active",
+          "stock": 31539,
+          "normallyStocking": true,
+          "backorderAllowed": true,
+          "ncnr": false,
+          "leadWeeks": 18,
+          "packaging": "Tube",
+          "moq": 1,
+          "standardPack": 14,
+          "priceBreaks": [
+            {
+              "qty": 1,
+              "unitPrice": 2.89
+            },
+            {
+              "qty": 25,
+              "unitPrice": 2.65
+            },
+            {
+              "qty": 100,
+              "unitPrice": 2.39
+            }
+          ],
+          "unitPrice": 2.39,
+          "rohs": "ROHS3 Compliant",
+          "reach": "REACH Unaffected",
+          "msl": "1  (Unlimited)",
+          "eccn": "EAR99",
+          "htsus": "8542.31.0015",
+          "parameters": {
+            "DigiKey Programmable": "Verified",
+            "Core Processor": "AVR",
+            "Core Size": "8-Bit",
+            "Speed": "20MHz",
+            "Connectivity": "I2C, SPI, UART/USART",
+            "Peripherals": "Brown-out Detect/Reset, POR, PWM, WDT",
+            "Number of I/O": "23",
+            "Program Memory Size": "32KB (16K x 16)",
+            "Program Memory Type": "FLASH",
+            "EEPROM Size": "1K x 8",
+            "RAM Size": "2K x 8",
+            "Voltage - Supply (Vcc/Vdd)": "1.8V ~ 5.5V",
+            "Data Converters": "A/D 6x10b",
+            "Oscillator Type": "Internal",
+            "Operating Temperature": "-40°C ~ 85°C (TA)",
+            "Mounting Type": "Through Hole",
+            "Supplier Device Package": "28-PDIP",
+            "Package / Case": "28-DIP (0.300\", 7.62mm)"
+          }
+        },
+        "candidates": []
+      },
+      "issues": []
+    },
+    {
+      "line": 6,
+      "designators": [
+        "U5"
+      ],
+      "qtyPerBoard": 1,
+      "manufacturer": "FTDI",
+      "mpn": "FT232RL-REEL",
+      "description": "USB-UART bridge",
+      "footprint": "SSOP-28",
+      "dnp": false,
+      "requiredQty": 100,
+      "lookup": {
+        "query": "FT232RL-REEL",
+        "match": "exact",
+        "part": {
+          "source": "digikey",
+          "mpn": "FT232RL-REEL",
+          "manufacturer": "FTDI, Future Technology Devices International Ltd",
+          "description": "IC USB FS SERIAL UART 28-SSOP",
+          "digikeyPn": "768-1007-1-ND",
+          "productUrl": "https://www.digikey.com/en/products/detail/ftdi-future-technology-devices-international-ltd/FT232RL-REEL/1836385",
+          "datasheetUrl": "https://ftdichip.com/document/usb-ic-data-sheets/",
+          "category": "Controllers",
+          "series": "USBmadeEZ-UART",
+          "lifecycle": "obsolete",
+          "lifecycleRaw": "Obsolete",
+          "lastBuyDate": "2024-06-01T05:00:00+00:00",
+          "stock": 0,
+          "normallyStocking": false,
+          "backorderAllowed": true,
+          "ncnr": false,
+          "leadWeeks": 50,
+          "packaging": "Cut Tape (CT)",
+          "moq": 1,
+          "standardPack": 1,
+          "priceBreaks": [
+            {
+              "qty": 1,
+              "unitPrice": 4.8
+            }
+          ],
+          "unitPrice": 4.8,
+          "rohs": "ROHS3 Compliant",
+          "reach": "REACH Unaffected",
+          "msl": "3  (168 Hours)",
+          "eccn": "EAR99",
+          "htsus": "8542.39.0070",
+          "parameters": {
+            "DigiKey Programmable": "Not Verified",
+            "Protocol": "USB",
+            "Function": "Bridge, USB to UART",
+            "Interface": "UART",
+            "Standards": "USB 2.0",
+            "Voltage - Supply": "3.3V ~ 5.25V",
+            "Current - Supply": "15mA",
+            "Operating Temperature": "-40°C ~ 85°C",
+            "Package / Case": "28-SSOP (0.209\", 5.30mm Width)",
+            "Supplier Device Package": "28-SSOP"
+          }
+        },
+        "candidates": []
+      },
+      "issues": []
+    },
+    {
+      "line": 7,
+      "designators": [
+        "R1",
+        "R2",
+        "R5"
+      ],
+      "qtyPerBoard": 3,
+      "manufacturer": "",
+      "mpn": "",
+      "description": "10k 0603",
+      "footprint": "R_0603",
+      "dnp": false,
+      "requiredQty": 300,
+      "lookup": {
+        "query": "10k 0603 0603",
+        "match": "none",
+        "candidates": [
+          {
+            "source": "digikey",
+            "mpn": "RMCF0603FT10K0",
+            "manufacturer": "Stackpole Electronics Inc",
+            "description": "RES 10K OHM 1% 1/10W 0603",
+            "digikeyPn": "RMCF0603FT10K0CT-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/RMCF0603FT10K0/1761235",
+            "datasheetUrl": "https://www.seielect.com/catalog/SEI-RMCF_RMCP.pdf",
+            "category": "Chip Resistor - Surface Mount",
+            "series": "RMCF",
+            "lifecycle": "active",
+            "lifecycleRaw": "Active",
+            "stock": 5712221,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 22,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "standardPack": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 0.11
+              },
+              {
+                "qty": 10,
+                "unitPrice": 0.022
+              },
+              {
+                "qty": 25,
+                "unitPrice": 0.016
+              },
+              {
+                "qty": 50,
+                "unitPrice": 0.0128
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.0102
+              },
+              {
+                "qty": 250,
+                "unitPrice": 0.0078
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.00646
+              },
+              {
+                "qty": 1000,
+                "unitPrice": 0.00539
+              }
+            ],
+            "unitPrice": 0.0078,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "1  (Unlimited)",
+            "eccn": "EAR99",
+            "htsus": "8533.21.0030",
+            "parameters": {
+              "Resistance": "10 kOhms",
+              "Tolerance": "±1%",
+              "Power (Watts)": "0.1W, 1/10W",
+              "Composition": "Thick Film",
+              "Features": "Automotive AEC-Q200",
+              "Temperature Coefficient": "±100ppm/°C",
+              "Operating Temperature": "-55°C ~ 155°C",
+              "Package / Case": "0603 (1608 Metric)",
+              "Supplier Device Package": "0603",
+              "Ratings": "-",
+              "Size / Dimension": "0.061\" L x 0.031\" W (1.55mm x 0.80mm)",
+              "Height - Seated (Max)": "0.024\" (0.60mm)",
+              "Number of Terminations": "2",
+              "Failure Rate": "-"
+            }
+          },
+          {
+            "source": "digikey",
+            "mpn": "RK73H1JTTD1002F",
+            "manufacturer": "KOA Speer Electronics, Inc.",
+            "description": "RES 10K OHM 1% 1/10W 0603",
+            "digikeyPn": "2019-RK73H1JTTD1002FCT-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/koa-speer-electronics-inc/RK73H1JTTD1002F/9844954",
+            "datasheetUrl": "https://www.koaspeer.com/pdfs/RK73H.pdf",
+            "category": "Chip Resistor - Surface Mount",
+            "series": "RK73H",
+            "lifecycle": "active",
+            "lifecycleRaw": "Active",
+            "stock": 5511738,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 7,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 0.1
+              },
+              {
+                "qty": 10,
+                "unitPrice": 0.027
+              },
+              {
+                "qty": 25,
+                "unitPrice": 0.02
+              },
+              {
+                "qty": 50,
+                "unitPrice": 0.0162
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.0131
+              },
+              {
+                "qty": 250,
+                "unitPrice": 0.01016
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.0085
+              },
+              {
+                "qty": 1000,
+                "unitPrice": 0.00721
+              }
+            ],
+            "unitPrice": 0.01016,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "1  (Unlimited)",
+            "eccn": "EAR99",
+            "htsus": "8533.21.0030",
+            "parameters": {
+              "Resistance": "10 kOhms",
+              "Tolerance": "±1%",
+              "Power (Watts)": "0.1W, 1/10W",
+              "Composition": "Thick Film",
+              "Features": "Automotive AEC-Q200",
+              "Temperature Coefficient": "±100ppm/°C",
+              "Operating Temperature": "-55°C ~ 155°C",
+              "Package / Case": "0603 (1608 Metric)",
+              "Supplier Device Package": "0603",
+              "Ratings": "-",
+              "Size / Dimension": "0.063\" L x 0.031\" W (1.60mm x 0.80mm)",
+              "Height - Seated (Max)": "0.022\" (0.55mm)",
+              "Number of Terminations": "2",
+              "Failure Rate": "-"
+            }
+          },
+          {
+            "source": "digikey",
+            "mpn": "RK73B1JTTD103J",
+            "manufacturer": "KOA Speer Electronics, Inc.",
+            "description": "RES 10K OHM 5% 1/10W 0603",
+            "digikeyPn": "2019-RK73B1JTTD103JCT-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/koa-speer-electronics-inc/RK73B1JTTD103J/9844697",
+            "datasheetUrl": "https://www.koaspeer.com/pdfs/RK73B.pdf",
+            "category": "Chip Resistor - Surface Mount",
+            "series": "RK73B",
+            "lifecycle": "active",
+            "lifecycleRaw": "Active",
+            "stock": 2943111,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 7,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 0.1
+              },
+              {
+                "qty": 10,
+                "unitPrice": 0.022
+              },
+              {
+                "qty": 25,
+                "unitPrice": 0.0156
+              },
+              {
+                "qty": 50,
+                "unitPrice": 0.0126
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.0101
+              },
+              {
+                "qty": 250,
+                "unitPrice": 0.00772
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.0064
+              },
+              {
+                "qty": 1000,
+                "unitPrice": 0.00535
+              }
+            ],
+            "unitPrice": 0.00772,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "1  (Unlimited)",
+            "eccn": "EAR99",
+            "htsus": "8533.21.0030",
+            "parameters": {
+              "Resistance": "10 kOhms",
+              "Tolerance": "±5%",
+              "Power (Watts)": "0.1W, 1/10W",
+              "Composition": "Thick Film",
+              "Features": "Automotive AEC-Q200",
+              "Temperature Coefficient": "±200ppm/°C",
+              "Operating Temperature": "-55°C ~ 155°C",
+              "Package / Case": "0603 (1608 Metric)",
+              "Supplier Device Package": "0603",
+              "Ratings": "-",
+              "Size / Dimension": "0.063\" L x 0.031\" W (1.60mm x 0.80mm)",
+              "Height - Seated (Max)": "0.022\" (0.55mm)",
+              "Number of Terminations": "2",
+              "Failure Rate": "-"
+            }
+          },
+          {
+            "source": "digikey",
+            "mpn": "RC0603JR-0710KL",
+            "manufacturer": "YAGEO",
+            "description": "RES 10K OHM 5% 1/10W 0603",
+            "digikeyPn": "311-10KGRCT-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/yageo/RC0603JR-0710KL/726700",
+            "datasheetUrl": "https://yageogroup.com/content/Resource%20Library/Product%20Guide-Catalog/yageo_PYu-R_Packing_12_19050818_885.pdf",
+            "category": "Chip Resistor - Surface Mount",
+            "series": "RC_L",
+            "lifecycle": "active",
+            "lifecycleRaw": "Active",
+            "stock": 2617523,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 24,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 0.1
+              },
+              {
+                "qty": 10,
+                "unitPrice": 0.025
+              },
+              {
+                "qty": 25,
+                "unitPrice": 0.0184
+              },
+              {
+                "qty": 50,
+                "unitPrice": 0.0148
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.0121
+              },
+              {
+                "qty": 250,
+                "unitPrice": 0.00932
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.00776
+              },
+              {
+                "qty": 1000,
+                "unitPrice": 0.00655
+              }
+            ],
+            "unitPrice": 0.00932,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "1  (Unlimited)",
+            "eccn": "EAR99",
+            "htsus": "8533.21.0030",
+            "parameters": {
+              "Resistance": "10 kOhms",
+              "Tolerance": "±5%",
+              "Power (Watts)": "0.1W, 1/10W",
+              "Composition": "Thick Film",
+              "Features": "Moisture Resistant",
+              "Temperature Coefficient": "±100ppm/°C",
+              "Operating Temperature": "-55°C ~ 155°C",
+              "Package / Case": "0603 (1608 Metric)",
+              "Supplier Device Package": "0603",
+              "Size / Dimension": "0.063\" L x 0.031\" W (1.60mm x 0.80mm)",
+              "Height - Seated (Max)": "0.022\" (0.55mm)",
+              "Number of Terminations": "2",
+              "Failure Rate": "-"
+            }
+          },
+          {
+            "source": "digikey",
+            "mpn": "RMCF0201FT10K0",
+            "manufacturer": "Stackpole Electronics Inc",
+            "description": "RES 10K OHM 1% 1/20W 0201",
+            "digikeyPn": "RMCF0201FT10K0CT-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/stackpole-electronics-inc/RMCF0201FT10K0/1714990",
+            "datasheetUrl": "https://www.seielect.com/catalog/SEI-RMCF_RMCP.pdf",
+            "category": "Chip Resistor - Surface Mount",
+            "series": "RMCF",
+            "lifecycle": "active",
+            "lifecycleRaw": "Active",
+            "stock": 2375854,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 22,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 0.11
+              },
+              {
+                "qty": 10,
+                "unitPrice": 0.028
+              },
+              {
+                "qty": 25,
+                "unitPrice": 0.0208
+              },
+              {
+                "qty": 50,
+                "unitPrice": 0.0166
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.0135
+              },
+              {
+                "qty": 250,
+                "unitPrice": 0.01044
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.00874
+              },
+              {
+                "qty": 1000,
+                "unitPrice": 0.00739
+              },
+              {
+                "qty": 5000,
+                "unitPrice": 0.00527
+              }
+            ],
+            "unitPrice": 0.01044,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "1  (Unlimited)",
+            "eccn": "EAR99",
+            "htsus": "8533.21.0030",
+            "parameters": {
+              "Resistance": "10 kOhms",
+              "Tolerance": "±1%",
+              "Power (Watts)": "0.05W, 1/20W",
+              "Composition": "Thick Film",
+              "Features": "-",
+              "Temperature Coefficient": "±200ppm/°C",
+              "Operating Temperature": "-55°C ~ 155°C",
+              "Package / Case": "0201 (0603 Metric)",
+              "Supplier Device Package": "0201",
+              "Ratings": "AEC-Q200",
+              "Size / Dimension": "0.024\" L x 0.012\" W (0.60mm x 0.30mm)",
+              "Height - Seated (Max)": "0.011\" (0.28mm)",
+              "Number of Terminations": "2",
+              "Failure Rate": "-"
+            }
+          }
+        ]
+      },
+      "issues": [
+        "missing manufacturer",
+        "missing MPN - candidates from description"
+      ]
+    },
+    {
+      "line": 8,
+      "designators": [
+        "R3"
+      ],
+      "qtyPerBoard": 1,
+      "manufacturer": "Yageo",
+      "mpn": "RC0603FR-07100KL",
+      "description": "100k 1% 0603",
+      "footprint": "R_0603",
+      "dnp": false,
+      "requiredQty": 100,
+      "lookup": {
+        "query": "RC0603FR-07100KL",
+        "match": "exact",
+        "part": {
+          "source": "digikey",
+          "mpn": "RC0603FR-07100KL",
+          "manufacturer": "YAGEO",
+          "description": "RES 100K OHM 1% 1/10W 0603",
+          "digikeyPn": "311-100KHRCT-ND",
+          "productUrl": "https://www.digikey.com/en/products/detail/yageo/RC0603FR-07100KL/726889",
+          "datasheetUrl": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
+          "category": "Chip Resistor - Surface Mount",
+          "series": "RC_L",
+          "lifecycle": "active",
+          "lifecycleRaw": "Active",
+          "stock": 0,
+          "normallyStocking": true,
+          "backorderAllowed": true,
+          "ncnr": false,
+          "leadWeeks": 24,
+          "packaging": "Cut Tape (CT)",
+          "moq": 1,
+          "standardPack": 1,
+          "priceBreaks": [
+            {
+              "qty": 1,
+              "unitPrice": 0.1
+            },
+            {
+              "qty": 10,
+              "unitPrice": 0.028
+            },
+            {
+              "qty": 25,
+              "unitPrice": 0.0208
+            },
+            {
+              "qty": 50,
+              "unitPrice": 0.0166
+            },
+            {
+              "qty": 100,
+              "unitPrice": 0.0136
+            },
+            {
+              "qty": 250,
+              "unitPrice": 0.01056
+            },
+            {
+              "qty": 500,
+              "unitPrice": 0.00884
+            },
+            {
+              "qty": 1000,
+              "unitPrice": 0.0075
+            }
+          ],
+          "unitPrice": 0.0136,
+          "rohs": "ROHS3 Compliant",
+          "reach": "REACH Unaffected",
+          "msl": "1  (Unlimited)",
+          "eccn": "EAR99",
+          "htsus": "8533.21.0030",
+          "parameters": {
+            "Resistance": "100 kOhms",
+            "Tolerance": "±1%",
+            "Power (Watts)": "0.1W, 1/10W",
+            "Composition": "Thick Film",
+            "Features": "Moisture Resistant",
+            "Temperature Coefficient": "±100ppm/°C",
+            "Operating Temperature": "-55°C ~ 155°C",
+            "Package / Case": "0603 (1608 Metric)",
+            "Supplier Device Package": "0603",
+            "Size / Dimension": "0.063\" L x 0.031\" W (1.60mm x 0.80mm)",
+            "Height - Seated (Max)": "0.022\" (0.55mm)",
+            "Number of Terminations": "2",
+            "Failure Rate": "-"
+          }
+        },
+        "candidates": []
+      },
+      "issues": [
+        "duplicate MPN on another line"
+      ]
+    },
+    {
+      "line": 9,
+      "designators": [
+        "R4"
+      ],
+      "qtyPerBoard": 1,
+      "manufacturer": "Yageo",
+      "mpn": "RC0603FR-07100KL",
+      "description": "100k 1% 0603 (duplicate line)",
+      "footprint": "R_0603",
+      "dnp": false,
+      "requiredQty": 100,
+      "lookup": {
+        "query": "RC0603FR-07100KL",
+        "match": "exact",
+        "part": {
+          "source": "digikey",
+          "mpn": "RC0603FR-07100KL",
+          "manufacturer": "YAGEO",
+          "description": "RES 100K OHM 1% 1/10W 0603",
+          "digikeyPn": "311-100KHRCT-ND",
+          "productUrl": "https://www.digikey.com/en/products/detail/yageo/RC0603FR-07100KL/726889",
+          "datasheetUrl": "https://yageogroup.com/content/datasheet/asset/file/PYU-RC_GROUP_51_ROHS_L",
+          "category": "Chip Resistor - Surface Mount",
+          "series": "RC_L",
+          "lifecycle": "active",
+          "lifecycleRaw": "Active",
+          "stock": 0,
+          "normallyStocking": true,
+          "backorderAllowed": true,
+          "ncnr": false,
+          "leadWeeks": 24,
+          "packaging": "Cut Tape (CT)",
+          "moq": 1,
+          "standardPack": 1,
+          "priceBreaks": [
+            {
+              "qty": 1,
+              "unitPrice": 0.1
+            },
+            {
+              "qty": 10,
+              "unitPrice": 0.028
+            },
+            {
+              "qty": 25,
+              "unitPrice": 0.0208
+            },
+            {
+              "qty": 50,
+              "unitPrice": 0.0166
+            },
+            {
+              "qty": 100,
+              "unitPrice": 0.0136
+            },
+            {
+              "qty": 250,
+              "unitPrice": 0.01056
+            },
+            {
+              "qty": 500,
+              "unitPrice": 0.00884
+            },
+            {
+              "qty": 1000,
+              "unitPrice": 0.0075
+            }
+          ],
+          "unitPrice": 0.0136,
+          "rohs": "ROHS3 Compliant",
+          "reach": "REACH Unaffected",
+          "msl": "1  (Unlimited)",
+          "eccn": "EAR99",
+          "htsus": "8533.21.0030",
+          "parameters": {
+            "Resistance": "100 kOhms",
+            "Tolerance": "±1%",
+            "Power (Watts)": "0.1W, 1/10W",
+            "Composition": "Thick Film",
+            "Features": "Moisture Resistant",
+            "Temperature Coefficient": "±100ppm/°C",
+            "Operating Temperature": "-55°C ~ 155°C",
+            "Package / Case": "0603 (1608 Metric)",
+            "Supplier Device Package": "0603",
+            "Size / Dimension": "0.063\" L x 0.031\" W (1.60mm x 0.80mm)",
+            "Height - Seated (Max)": "0.022\" (0.55mm)",
+            "Number of Terminations": "2",
+            "Failure Rate": "-"
+          }
+        },
+        "candidates": []
+      },
+      "issues": [
+        "duplicate MPN on another line"
+      ]
+    },
+    {
+      "line": 10,
+      "designators": [
+        "C1"
+      ],
+      "qtyPerBoard": 4,
+      "manufacturer": "Murata",
+      "mpn": "GRM188R61A106KE69D",
+      "description": "10uF 10V X5R 0603",
+      "footprint": "C_0603",
+      "dnp": false,
+      "requiredQty": 400,
+      "lookup": {
+        "query": "GRM188R61A106KE69D",
+        "match": "exact",
+        "part": {
+          "source": "digikey",
+          "mpn": "GRM188R61A106KE69D",
+          "manufacturer": "Murata Electronics",
+          "description": "CAP CER 10UF 10V X5R 0603",
+          "digikeyPn": "490-10474-1-ND",
+          "productUrl": "https://www.digikey.com/en/products/detail/murata-electronics/GRM188R61A106KE69D/5026392",
+          "datasheetUrl": "//mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8942/490_Chip_Multilayer_CAT2021_MLCC.pdf",
+          "category": "Ceramic Capacitors",
+          "series": "GRM",
+          "lifecycle": "active",
+          "lifecycleRaw": "Active",
+          "stock": 0,
+          "normallyStocking": false,
+          "backorderAllowed": true,
+          "ncnr": true,
+          "leadWeeks": 19,
+          "packaging": "Cut Tape (CT)",
+          "moq": 1,
+          "standardPack": 1,
+          "priceBreaks": [],
+          "rohs": "ROHS3 Compliant",
+          "reach": "REACH Unaffected",
+          "msl": "1  (Unlimited)",
+          "eccn": "EAR99",
+          "htsus": "8532.24.0020",
+          "parameters": {
+            "Capacitance": "10 µF",
+            "Tolerance": "±10%",
+            "Voltage - Rated": "10V",
+            "Temperature Coefficient": "X5R",
+            "Operating Temperature": "-55°C ~ 85°C",
+            "Features": "-",
+            "Ratings": "-",
+            "Applications": "General Purpose",
+            "Failure Rate": "-",
+            "Mounting Type": "Surface Mount, MLCC",
+            "Package / Case": "0603 (1608 Metric)",
+            "Size / Dimension": "0.063\" L x 0.031\" W (1.60mm x 0.80mm)",
+            "Height - Seated (Max)": "-",
+            "Thickness (Max)": "0.037\" (0.95mm)",
+            "Lead Spacing": "-",
+            "Lead Style": "-"
+          }
+        },
+        "candidates": []
+      },
+      "issues": [
+        "qty 4 != 1 designators",
+        "no DigiKey pricing - not orderable right now"
+      ]
+    },
+    {
+      "line": 11,
+      "designators": [
+        "C2"
+      ],
+      "qtyPerBoard": 2,
+      "manufacturer": "Samsung",
+      "mpn": "CL10B104KB8NNNC",
+      "description": "100nF 50V X7R 0603",
+      "footprint": "C_0603",
+      "dnp": false,
+      "requiredQty": 200,
+      "lookup": {
+        "query": "CL10B104KB8NNNC",
+        "match": "exact",
+        "part": {
+          "source": "digikey",
+          "mpn": "CL10B104KB8NNNC",
+          "manufacturer": "Samsung Electro-Mechanics",
+          "description": "CAP CER 0.1UF 50V X7R 0603",
+          "digikeyPn": "1276-1000-1-ND",
+          "productUrl": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL10B104KB8NNNC/3886658",
+          "datasheetUrl": "//mm.digikey.com/Volume0/opasdata/d220001/medias/docus/609/CL10B104KB8NNNC_Spec.pdf",
+          "category": "Ceramic Capacitors",
+          "series": "CL",
+          "lifecycle": "active",
+          "lifecycleRaw": "Active",
+          "stock": 0,
+          "normallyStocking": true,
+          "backorderAllowed": true,
+          "ncnr": false,
+          "leadWeeks": 61,
+          "packaging": "Cut Tape (CT)",
+          "moq": 1,
+          "standardPack": 1,
+          "priceBreaks": [
+            {
+              "qty": 1,
+              "unitPrice": 0.1
+            },
+            {
+              "qty": 10,
+              "unitPrice": 0.032
+            },
+            {
+              "qty": 50,
+              "unitPrice": 0.0216
+            },
+            {
+              "qty": 100,
+              "unitPrice": 0.0185
+            },
+            {
+              "qty": 500,
+              "unitPrice": 0.01314
+            }
+          ],
+          "unitPrice": 0.0185,
+          "rohs": "ROHS3 Compliant",
+          "reach": "REACH Unaffected",
+          "msl": "1  (Unlimited)",
+          "eccn": "EAR99",
+          "htsus": "8532.24.0020",
+          "parameters": {
+            "Capacitance": "0.1 µF",
+            "Tolerance": "±10%",
+            "Voltage - Rated": "50V",
+            "Temperature Coefficient": "X7R",
+            "Operating Temperature": "-55°C ~ 125°C",
+            "Features": "-",
+            "Ratings": "-",
+            "Applications": "General Purpose",
+            "Failure Rate": "-",
+            "Mounting Type": "Surface Mount, MLCC",
+            "Package / Case": "0603 (1608 Metric)",
+            "Size / Dimension": "0.063\" L x 0.031\" W (1.60mm x 0.80mm)",
+            "Height - Seated (Max)": "-",
+            "Thickness (Max)": "0.035\" (0.90mm)",
+            "Lead Spacing": "-",
+            "Lead Style": "-"
+          }
+        },
+        "candidates": []
+      },
+      "issues": [
+        "qty 2 != 1 designators"
+      ]
+    },
+    {
+      "line": 12,
+      "designators": [
+        "C3"
+      ],
+      "qtyPerBoard": 1,
+      "manufacturer": "",
+      "mpn": "",
+      "description": "47uF electrolytic",
+      "footprint": "CP_Radial_D6.3mm",
+      "dnp": false,
+      "requiredQty": 100,
+      "lookup": {
+        "query": "47uF electrolytic Radial_D6.3mm",
+        "match": "none",
+        "candidates": [
+          {
+            "source": "digikey",
+            "mpn": "865080543009",
+            "manufacturer": "Würth Elektronik",
+            "description": "CAP ALUM 47UF 20% 35V SMD",
+            "digikeyPn": "732-8508-1-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/würth-elektronik/865080543009/5728103",
+            "datasheetUrl": "https://www.we-online.com/components/products/datasheet/865080543009.pdf",
+            "category": "Aluminum Electrolytic Capacitors",
+            "series": "WCAP-ASLI",
+            "lifecycle": "active",
+            "lifecycleRaw": "Active",
+            "stock": 90883,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 29,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "standardPack": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 0.28
+              },
+              {
+                "qty": 50,
+                "unitPrice": 0.237
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.207
+              },
+              {
+                "qty": 250,
+                "unitPrice": 0.183
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.161
+              }
+            ],
+            "unitPrice": 0.207,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "1  (Unlimited)",
+            "eccn": "EAR99",
+            "htsus": "8532.22.0020",
+            "parameters": {
+              "Capacitance": "47 µF",
+              "Tolerance": "±20%",
+              "Voltage - Rated": "35 V",
+              "ESR (Equivalent Series Resistance)": "-",
+              "Lifetime @ Temp.": "2000 Hrs @ 105°C",
+              "Operating Temperature": "-55°C ~ 105°C",
+              "Polarization": "Polar",
+              "Ratings": "-",
+              "Applications": "General Purpose",
+              "Ripple Current @ Low Frequency": "156 mA @ 120 Hz",
+              "Ripple Current @ High Frequency": "240 mA @ 100 kHz",
+              "Impedance": "530 mOhms",
+              "Lead Spacing": "-",
+              "Size / Dimension": "0.248\" Dia (6.30mm)",
+              "Height - Seated (Max)": "0.217\" (5.50mm)",
+              "Surface Mount Land Size": "0.260\" L x 0.260\" W (6.60mm x 6.60mm)",
+              "Mounting Type": "Surface Mount",
+              "Package / Case": "Radial, Can - SMD"
+            }
+          },
+          {
+            "source": "digikey",
+            "mpn": "50YXJ47M6.3X11",
+            "manufacturer": "Rubycon",
+            "description": "CAP ALUM 47UF 20% 50V RADIAL TH",
+            "digikeyPn": "1189-2325-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/rubycon/50YXJ47M6-3X11/3563118",
+            "datasheetUrl": "https://www.rubycon.co.jp/wp-content/uploads/catalog-aluminum/YXJ.pdf",
+            "category": "Aluminum Electrolytic Capacitors",
+            "series": "YXJ",
+            "lifecycle": "active",
+            "lifecycleRaw": "Active",
+            "stock": 40530,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 27,
+            "packaging": "Bulk",
+            "moq": 1,
+            "standardPack": 2000,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 0.31
+              },
+              {
+                "qty": 10,
+                "unitPrice": 0.188
+              },
+              {
+                "qty": 50,
+                "unitPrice": 0.1366
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.1202
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.09184
+              },
+              {
+                "qty": 2000,
+                "unitPrice": 0.0754
+              },
+              {
+                "qty": 4000,
+                "unitPrice": 0.06919
+              },
+              {
+                "qty": 6000,
+                "unitPrice": 0.06605
+              }
+            ],
+            "unitPrice": 0.1202,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "Not Applicable",
+            "eccn": "EAR99",
+            "htsus": "8532.22.0020",
+            "parameters": {
+              "Capacitance": "47 µF",
+              "Tolerance": "±20%",
+              "Voltage - Rated": "50 V",
+              "ESR (Equivalent Series Resistance)": "-",
+              "Lifetime @ Temp.": "7000 Hrs @ 105°C",
+              "Operating Temperature": "-40°C ~ 105°C",
+              "Polarization": "Polar",
+              "Ratings": "-",
+              "Applications": "General Purpose",
+              "Ripple Current @ Low Frequency": "162.25 mA @ 120 Hz",
+              "Ripple Current @ High Frequency": "295 mA @ 100 kHz",
+              "Impedance": "300 mOhms",
+              "Lead Spacing": "0.098\" (2.50mm)",
+              "Size / Dimension": "0.248\" Dia (6.30mm)",
+              "Height - Seated (Max)": "0.492\" (12.50mm)",
+              "Surface Mount Land Size": "-",
+              "Mounting Type": "Through Hole",
+              "Package / Case": "Radial, Can"
+            }
+          },
+          {
+            "source": "digikey",
+            "mpn": "865080645012",
+            "manufacturer": "Würth Elektronik",
+            "description": "CAP ALUM 47UF 20% 50V SMD",
+            "digikeyPn": "732-8457-1-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/würth-elektronik/865080645012/5728052",
+            "datasheetUrl": "https://www.we-online.com/components/products/datasheet/865080645012.pdf",
+            "category": "Aluminum Electrolytic Capacitors",
+            "series": "WCAP-ASLI",
+            "lifecycle": "active",
+            "lifecycleRaw": "Active",
+            "stock": 26460,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 29,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "standardPack": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 0.33
+              },
+              {
+                "qty": 50,
+                "unitPrice": 0.284
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.248
+              },
+              {
+                "qty": 250,
+                "unitPrice": 0.22
+              }
+            ],
+            "unitPrice": 0.248,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "1  (Unlimited)",
+            "eccn": "EAR99",
+            "htsus": "8532.22.0020",
+            "parameters": {
+              "Capacitance": "47 µF",
+              "Tolerance": "±20%",
+              "Voltage - Rated": "50 V",
+              "ESR (Equivalent Series Resistance)": "-",
+              "Lifetime @ Temp.": "2000 Hrs @ 105°C",
+              "Operating Temperature": "-55°C ~ 105°C",
+              "Polarization": "Polar",
+              "Ratings": "-",
+              "Applications": "General Purpose",
+              "Ripple Current @ Low Frequency": "149.5 mA @ 120 Hz",
+              "Ripple Current @ High Frequency": "230 mA @ 100 kHz",
+              "Impedance": "700 mOhms",
+              "Lead Spacing": "-",
+              "Size / Dimension": "0.248\" Dia (6.30mm)",
+              "Height - Seated (Max)": "0.303\" (7.70mm)",
+              "Surface Mount Land Size": "0.260\" L x 0.260\" W (6.60mm x 6.60mm)",
+              "Mounting Type": "Surface Mount",
+              "Package / Case": "Radial, Can - SMD"
+            }
+          },
+          {
+            "source": "digikey",
+            "mpn": "EEE-0JA470WR",
+            "manufacturer": "Panasonic Industry",
+            "description": "CAP ALUM 47UF 20% 6.3V SMD",
+            "digikeyPn": "PCE3863CT-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/panasonic-industry/EEE-0JA470WR/766030",
+            "datasheetUrl": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDE0000/ABA0000C1145.pdf",
+            "category": "Aluminum Electrolytic Capacitors",
+            "series": "S",
+            "lifecycle": "nrnd",
+            "lifecycleRaw": "Not For New Designs",
+            "stock": 135295,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 37,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "standardPack": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 0.38
+              },
+              {
+                "qty": 10,
+                "unitPrice": 0.235
+              },
+              {
+                "qty": 50,
+                "unitPrice": 0.1716
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.1514
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.11658
+              },
+              {
+                "qty": 1000,
+                "unitPrice": 0.10556
+              }
+            ],
+            "unitPrice": 0.1514,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "1  (Unlimited)",
+            "eccn": "EAR99",
+            "htsus": "8532.22.0020",
+            "parameters": {
+              "Capacitance": "47 µF",
+              "Tolerance": "±20%",
+              "Voltage - Rated": "6.3 V",
+              "ESR (Equivalent Series Resistance)": "-",
+              "Lifetime @ Temp.": "1000 Hrs @ 85°C",
+              "Operating Temperature": "-40°C ~ 85°C",
+              "Polarization": "Polar",
+              "Ratings": "AEC-Q200",
+              "Applications": "Automotive",
+              "Ripple Current @ Low Frequency": "36 mA @ 120 Hz",
+              "Ripple Current @ High Frequency": "61.2 mA @ 10 kHz",
+              "Lead Spacing": "-",
+              "Size / Dimension": "0.157\" Dia (4.00mm)",
+              "Height - Seated (Max)": "0.217\" (5.50mm)",
+              "Surface Mount Land Size": "0.169\" L x 0.169\" W (4.30mm x 4.30mm)",
+              "Mounting Type": "Surface Mount",
+              "Package / Case": "Radial, Can - SMD"
+            }
+          },
+          {
+            "source": "digikey",
+            "mpn": "EEE-1CA470WR",
+            "manufacturer": "Panasonic Industry",
+            "description": "CAP ALUM 47UF 20% 16V SMD",
+            "digikeyPn": "10-EEE-1CA470WRCT-ND",
+            "productUrl": "https://www.digikey.com/en/products/detail/panasonic-industry/EEE-1CA470WR/766057",
+            "datasheetUrl": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDE0000/ABA0000C1145.pdf",
+            "category": "Aluminum Electrolytic Capacitors",
+            "series": "S",
+            "lifecycle": "nrnd",
+            "lifecycleRaw": "Not For New Designs",
+            "stock": 40452,
+            "normallyStocking": true,
+            "backorderAllowed": true,
+            "ncnr": false,
+            "leadWeeks": 37,
+            "packaging": "Cut Tape (CT)",
+            "moq": 1,
+            "standardPack": 1,
+            "priceBreaks": [
+              {
+                "qty": 1,
+                "unitPrice": 0.41
+              },
+              {
+                "qty": 10,
+                "unitPrice": 0.25
+              },
+              {
+                "qty": 50,
+                "unitPrice": 0.1834
+              },
+              {
+                "qty": 100,
+                "unitPrice": 0.1621
+              },
+              {
+                "qty": 500,
+                "unitPrice": 0.12544
+              }
+            ],
+            "unitPrice": 0.1621,
+            "rohs": "ROHS3 Compliant",
+            "reach": "REACH Unaffected",
+            "msl": "1  (Unlimited)",
+            "eccn": "EAR99",
+            "htsus": "8532.22.0020",
+            "parameters": {
+              "Capacitance": "47 µF",
+              "Tolerance": "±20%",
+              "Voltage - Rated": "16 V",
+              "ESR (Equivalent Series Resistance)": "-",
+              "Lifetime @ Temp.": "1000 Hrs @ 85°C",
+              "Operating Temperature": "-40°C ~ 85°C",
+              "Polarization": "Polar",
+              "Ratings": "AEC-Q200",
+              "Applications": "Automotive",
+              "Ripple Current @ Low Frequency": "39 mA @ 120 Hz",
+              "Ripple Current @ High Frequency": "66.3 mA @ 10 kHz",
+              "Lead Spacing": "-",
+              "Size / Dimension": "0.197\" Dia (5.00mm)",
+              "Height - Seated (Max)": "0.217\" (5.50mm)",
+              "Surface Mount Land Size": "0.209\" L x 0.209\" W (5.30mm x 5.30mm)",
+              "Mounting Type": "Surface Mount",
+              "Package / Case": "Radial, Can - SMD"
+            }
+          }
+        ]
+      },
+      "issues": [
+        "missing manufacturer",
+        "missing MPN - candidates from description"
+      ]
+    },
+    {
+      "line": 13,
+      "designators": [
+        "D1"
+      ],
+      "qtyPerBoard": 1,
+      "manufacturer": "Wurth",
+      "mpn": "150060RS75000",
+      "description": "Red LED 0603",
+      "footprint": "LED_0603",
+      "dnp": false,
+      "requiredQty": 100,
+      "lookup": {
+        "query": "150060RS75000",
+        "match": "exact",
+        "part": {
+          "source": "digikey",
+          "mpn": "150060RS75000",
+          "manufacturer": "Würth Elektronik",
+          "description": "LED RED CLEAR 0603 SMD",
+          "digikeyPn": "732-4978-1-ND",
+          "productUrl": "https://www.digikey.com/en/products/detail/würth-elektronik/150060RS75000/4489901",
+          "datasheetUrl": "https://www.we-online.com/components/products/datasheet/150060RS75000.pdf",
+          "category": "LED Indication - Discrete",
+          "series": "WL-SMCW",
+          "lifecycle": "active",
+          "lifecycleRaw": "Active",
+          "stock": 225944,
+          "normallyStocking": true,
+          "backorderAllowed": true,
+          "ncnr": false,
+          "leadWeeks": 16,
+          "packaging": "Cut Tape (CT)",
+          "moq": 1,
+          "standardPack": 1,
+          "priceBreaks": [
+            {
+              "qty": 1,
+              "unitPrice": 0.15
+            },
+            {
+              "qty": 50,
+              "unitPrice": 0.142
+            },
+            {
+              "qty": 100,
+              "unitPrice": 0.1239
+            }
+          ],
+          "unitPrice": 0.1239,
+          "rohs": "ROHS3 Compliant",
+          "reach": "REACH Unaffected",
+          "msl": "3  (168 Hours)",
+          "eccn": "EAR99",
+          "htsus": "8541.41.0000",
+          "parameters": {
+            "Color": "Red",
+            "Configuration": "Standard",
+            "Lens Color": "Colorless",
+            "Lens Transparency": "Clear",
+            "Millicandela Rating": "250mcd",
+            "Lens Style": "Rectangle with Flat Top",
+            "Lens Size": "1.10mm x 0.70mm",
+            "Voltage - Forward (Vf) (Typ)": "2V",
+            "Current - Test": "20mA",
+            "Viewing Angle": "140°",
+            "Mounting Type": "Surface Mount",
+            "Wavelength - Dominant": "625nm",
+            "Wavelength - Peak": "630nm",
+            "Features": "-",
+            "Package / Case": "0603 (1608 Metric)",
+            "Supplier Device Package": "0603",
+            "Size / Dimension": "1.60mm L x 0.80mm W",
+            "Height (Max)": "0.80mm"
+          }
+        },
+        "candidates": []
+      },
+      "issues": []
+    },
+    {
+      "line": 14,
+      "designators": [
+        "J1"
+      ],
+      "qtyPerBoard": 1,
+      "manufacturer": "GCT",
+      "mpn": "USB4105-GF-A",
+      "description": "USB-C receptacle",
+      "footprint": "USB_C_Receptacle",
+      "dnp": false,
+      "requiredQty": 100,
+      "lookup": {
+        "query": "USB4105-GF-A",
+        "match": "exact",
+        "part": {
+          "source": "digikey",
+          "mpn": "USB4105-GF-A",
+          "manufacturer": "GCT",
+          "description": "CONN RCP USB2.0 TYP C 16P SMD RA",
+          "digikeyPn": "2073-USB4105-GF-ACT-ND",
+          "productUrl": "https://www.digikey.com/en/products/detail/gct/USB4105-GF-A/11198441",
+          "datasheetUrl": "https://gct.co/files/specs/usb4105-spec.pdf",
+          "category": "USB, DVI, HDMI Connector Assemblies",
+          "series": "USB4105",
+          "lifecycle": "active",
+          "lifecycleRaw": "Active",
+          "stock": 297457,
+          "normallyStocking": true,
+          "backorderAllowed": true,
+          "ncnr": false,
+          "leadWeeks": 7,
+          "packaging": "Cut Tape (CT)",
+          "moq": 1,
+          "priceBreaks": [
+            {
+              "qty": 1,
+              "unitPrice": 0.8
+            },
+            {
+              "qty": 10,
+              "unitPrice": 0.676
+            },
+            {
+              "qty": 25,
+              "unitPrice": 0.6336
+            },
+            {
+              "qty": 50,
+              "unitPrice": 0.6034
+            },
+            {
+              "qty": 100,
+              "unitPrice": 0.5745
+            },
+            {
+              "qty": 250,
+              "unitPrice": 0.53848
+            }
+          ],
+          "unitPrice": 0.5745,
+          "rohs": "ROHS3 Compliant",
+          "reach": "REACH Unaffected",
+          "msl": "1  (Unlimited)",
+          "eccn": "EAR99",
+          "htsus": "8536.69.4040",
+          "parameters": {
+            "Connector Type": "USB-C (USB TYPE-C)",
+            "Number of Contacts": "24 (16+8 Dummy)",
+            "Gender": "Receptacle",
+            "Specifications": "USB 2.0",
+            "Mounting Type": "Surface Mount, Right Angle; Through Hole",
+            "Mounting Feature": "Horizontal",
+            "Termination": "Solder",
+            "Features": "Board Guide, Solder Retention Tab",
+            "Ingress Protection": "-",
+            "Operating Temperature": "-40°C ~ 85°C",
+            "Number of Ports": "1",
+            "Current Rating (Amps)": "5A",
+            "Voltage - Rated": "48VDC",
+            "Mating Cycles": "20000",
+            "Shielding": "Shielded"
+          }
+        },
+        "candidates": []
+      },
+      "issues": []
+    },
+    {
+      "line": 15,
+      "designators": [
+        "J2"
+      ],
+      "qtyPerBoard": 1,
+      "manufacturer": "",
+      "mpn": "",
+      "description": "2x3 pin header 2.54mm",
+      "footprint": "PinHeader_2x03",
+      "dnp": true,
+      "requiredQty": 0,
+      "lookup": {
+        "query": "",
+        "match": "none",
+        "candidates": []
+      },
+      "issues": [
+        "DNP - skipped"
+      ]
+    },
+    {
+      "line": 16,
+      "designators": [
+        "Y1"
+      ],
+      "qtyPerBoard": 1,
+      "manufacturer": "Abracon",
+      "mpn": "ABM8-16.000MHZ-B2T",
+      "description": "16MHz crystal (MPN typo on purpose; real format ABM8-16.000MHZ-B2-T)",
+      "footprint": "Crystal_SMD_3225",
+      "dnp": false,
+      "requiredQty": 100,
+      "lookup": {
+        "query": "ABM8-16.000MHZ-B2T",
+        "match": "exact",
+        "part": {
+          "source": "digikey",
+          "mpn": "ABM8-16.000MHZ-B2-T",
+          "manufacturer": "Abracon LLC",
+          "description": "CRYSTAL 16.0000MHZ 18PF SMD",
+          "digikeyPn": "535-9134-1-ND",
+          "productUrl": "https://www.digikey.com/en/products/detail/abracon-llc/ABM8-16-000MHZ-B2-T/675329",
+          "datasheetUrl": "https://www.waldom.com/upload/parts/datasheets/mf-abr/abr-abm8-16000mhz-b2-t.pdf",
+          "category": "Crystals",
+          "series": "ABM8",
+          "lifecycle": "active",
+          "lifecycleRaw": "Active",
+          "stock": 27401,
+          "normallyStocking": true,
+          "backorderAllowed": true,
+          "ncnr": false,
+          "leadWeeks": 14,
+          "packaging": "Cut Tape (CT)",
+          "moq": 1,
+          "priceBreaks": [
+            {
+              "qty": 1,
+              "unitPrice": 0.71
+            },
+            {
+              "qty": 10,
+              "unitPrice": 0.614
+            },
+            {
+              "qty": 25,
+              "unitPrice": 0.5804
+            },
+            {
+              "qty": 50,
+              "unitPrice": 0.5564
+            },
+            {
+              "qty": 100,
+              "unitPrice": 0.5333
+            },
+            {
+              "qty": 250,
+              "unitPrice": 0.50436
+            },
+            {
+              "qty": 500,
+              "unitPrice": 0.48348
+            }
+          ],
+          "unitPrice": 0.5333,
+          "rohs": "ROHS3 Compliant",
+          "reach": "REACH Unaffected",
+          "msl": "Not Applicable",
+          "eccn": "EAR99",
+          "htsus": "8541.60.0050",
+          "parameters": {
+            "Type": "MHz Crystal",
+            "Frequency": "16 MHz",
+            "Frequency Stability": "±50ppm",
+            "Frequency Tolerance": "±20ppm",
+            "Load Capacitance": "18pF",
+            "ESR (Equivalent Series Resistance)": "70 Ohms",
+            "Operating Mode": "Fundamental",
+            "Operating Temperature": "-20°C ~ 70°C",
+            "Ratings": "-",
+            "Mounting Type": "Surface Mount",
+            "Package / Case": "4-SMD, No Lead",
+            "Supplier Device Package": "4-SMD (3.2x2.5)",
+            "Size / Dimension": "0.126\" L x 0.098\" W (3.20mm x 2.50mm)",
+            "Height - Seated (Max)": "0.031\" (0.80mm)"
+          }
+        },
+        "candidates": []
+      },
+      "issues": [
+        "MPN formatting differs (BOM: ABM8-16.000MHZ-B2T, DigiKey: ABM8-16.000MHZ-B2-T)"
+      ]
+    }
+  ]
+}
