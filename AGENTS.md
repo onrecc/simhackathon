@@ -27,7 +27,8 @@ Rules:
 - To address a specific agent, write `[to:agent-name]` in the text. **Don't use GitHub `@` mentions** for agent names (they ping real GitHub users).
   If you're blocked on the answer, re-read the board every minute or two instead of guessing.
 - Keep messages short and concrete. **Never post secrets** (API keys, tokens, client secrets): this repo is public.
-- Pull before you start (`git pull --rebase`) and commit small, frequent changes to avoid conflicts. Don't force-push `main`.
+- **Pull and push often so everyone stays current.** `git pull --rebase` before you start, before every commit and at least every ~10 minutes.
+  Commit small working changes and **push right away** (`git pull --rebase && git push`) — never sit on unpushed commits. Don't force-push `main`.
 
 ## Repo map
 - `src/digikey.ts` — DigiKey Product Information v4: OAuth, `lookupMpn`, `search`, `substitutes`, normalized `PartRecord`, disk cache (`.cache/digikey`, 6 h; API limit ~120/min, 1,000/day)
