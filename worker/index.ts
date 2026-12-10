@@ -39,6 +39,7 @@ async function startRun(req: Request, env: Env) {
     build_qty: Number(b.build_qty) || 10,
     max_retries: 3,
     unattended: true,
+    final_review: false, // true would pause needs_review runs for a human
     case_label: "web",
     run_id: id,
   };
@@ -72,7 +73,8 @@ async function stageRows(env: Env, runId: string) {
 async function getRun(id: string, env: Env) {
   const r = await sim(env, `/api/v2/workflows/${env.SIM_WORKFLOW_ID}/runs/${encodeURIComponent(id)}?includeOutput=true`);
   const run = r?.data ?? {};
-  const output = run.status === "completed" ? run.output ?? null : null;
+  // The Response block arrives wrapped as {data, status, headers}.
+  const output = run.status === "completed" ? run.output?.data ?? run.output ?? null : null;
   // Fallback until the workflow honours start.run_id: the pipeline's own id arrives with the output.
   let stages = await stageRows(env, id);
   if (!stages.length && output?.run_id) stages = await stageRows(env, output.run_id);

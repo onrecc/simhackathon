@@ -12,7 +12,7 @@
 //     stages:   [{ key, label, status, tone: "ok"|"fixed"|"warn"|"bad"|"run"|"wait", summary, detail, at }],  // one per pipeline step, in order
 //     mistakes: [{ part_before, part_after, problem, numbers, fix, recheck }],
 //     parts:    [{ ...bom_csv columns, rating: "red"|"yellow"|"green"|"" }],
-//     lessons:  [string], signoff }
+//     lessons:  [string], signoff, still_red: [{mpn, reasons:[string]}] }
 //
 // Hooks: if the page defines window.renderRun(view, runView) it is called on every update;
 // otherwise a plain fallback renders into #run.
@@ -86,8 +86,10 @@ const HW = (() => {
       return {
         key, label,
         status: last ? last.status : "",
-        // "fixed": an earlier attempt in this step failed and a later one passed.
-        tone: !last ? "wait" : tone(last.status) === "ok" && mine.some((r) => tone(r.status) === "bad") ? "fixed" : tone(last.status),
+        // "fixed": an earlier attempt in this step failed (row status or a FAIL in its detail) and the step passed.
+        tone: !last ? "wait"
+          : tone(last.status) === "ok" && mine.some((r) => tone(r.status) === "bad" || /\bFAIL\b/.test(r.detail || "")) ? "fixed"
+          : tone(last.status),
         summary: last ? firstSentence(last.detail) : "",
         detail: mine.map((r) => r.detail).join("\n"),
         at: last ? last.at : null,
@@ -99,36 +101,40 @@ const HW = (() => {
       if (next >= 0) stages[next].tone = "run";
     }
 
-    const out = run.output || {};
+    const out = (run.output && run.output.data) || run.output || {};
     const mistakes = [];
-    for (const a of asArray(out.regulator_attempts)) {
-      if (a && (a.pass === false || /fail/i.test(a.status || ""))) {
-        mistakes.push({
-          part_before: a.mpn || a.part || "", part_after: a.replaced_by || "",
-          problem: a.problem || a.rule || "failed code check",
-          numbers: a.numbers || a.detail || (a.expected ? `${a.expected} vs ${a.actual}` : ""),
-          fix: a.fix || "", recheck: a.recheck || "",
-        });
-      }
-    }
+    // regulator_attempts: [{mpn, topology, pass, failures:[{rule, expected, actual, source}]}], the passing part comes later.
+    const attempts = asArray(out.regulator_attempts);
+    attempts.forEach((a, i) => {
+      if (!a || a.pass !== false) return;
+      const after = attempts.slice(i + 1).find((b) => b && b.pass);
+      const f = asArray(a.failures);
+      mistakes.push({
+        part_before: a.mpn || "", part_after: after ? after.mpn : "",
+        problem: f.map((x) => x.rule).join(", ") || "failed code check",
+        numbers: f.map((x) => `needs ${x.expected}, got ${x.actual}`).join("; "),
+        fix: after ? `${after.mpn}${after.topology ? ` (${after.topology})` : ""}` : "",
+        recheck: after ? "passed code checks" : "",
+      });
+    });
+    // swaps: [{refdes, from, to, verdict, reason}]
     for (const s of asArray(out.swaps)) {
       if (!s) continue;
       mistakes.push({
-        part_before: s.from || s.mpn_before || s.part_before || "",
-        part_after: s.to || s.mpn_after || s.part_after || "",
-        problem: s.problem || s.reason || "",
+        part_before: s.from || "", part_after: s.to || "",
+        problem: s.problem || `${s.refdes ? s.refdes + ": " : ""}red in BOM risk review`,
         numbers: s.numbers || "",
-        fix: s.fix || s.decision || "",
-        recheck: s.recheck || s.status || "",
+        fix: s.reason || "",
+        recheck: s.verdict || "",
       });
     }
 
     const parts = out.bom_csv ? parseCsv(String(out.bom_csv)).map((p) => ({
       ...p, rating: String(p.rating || p.score || p.risk || p.color || "").toLowerCase(),
     })) : [];
-    const lessons = asArray(out.new_rules).map((r) => typeof r === "string" ? r : r.text || r.rule || r.description || JSON.stringify(r));
+    const lessons = asArray(out.new_rules).map((r) => typeof r === "string" ? r : r.field === "guidance" ? r.value : r.reason || r.text || r.rule_id || JSON.stringify(r));
 
-    return { status: run.status, done, error: run.error || null, stages, mistakes, parts, lessons, signoff: out.signoff_status || "" };
+    return { status: run.status, done, error: run.error || null, stages, mistakes, parts, lessons, signoff: out.signoff_status || "", still_red: asArray(out.still_red) };
   }
 
   async function start(spec) {
