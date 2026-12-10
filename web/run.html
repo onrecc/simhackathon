@@ -94,7 +94,11 @@
     return `<ol class="trace">${st.map((x) => `<li class="${x.tone || ""}"><span class="ti"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[x.i]}"/></svg></span>
       <div class="tb"><b>${esc(x.label)}</b>${x.meta ? `<span>${esc(x.meta)}</span>` : ""}${x.notes?.length ? `<ul>${x.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}</div></li>`).join("")}</ol>`;
   }
-  function lineFor(c) { return lineMap.get("b:" + c.before) || lineMap.get("a:" + c.after); }
+  let reviewLines = [];
+  function lineFor(c) {
+    if (c.review) return c.review;
+    return (c.before && lineMap.get("b:" + c.before)) || (c.after && lineMap.get("a:" + c.after));
+  }
 
   function findRow(c, big) {
     const k = c.before + ">" + c.after, open = openRows.has(k), n = big ? 3 : 2;
@@ -192,6 +196,10 @@
     lineMap = new Map();
     for (const l of ((run?.output?.data || run?.output || {}).report?.lines) || []) { if (l.before?.mpn) lineMap.set("b:" + l.before.mpn, l); if (l.after?.mpn) lineMap.set("a:" + l.after.mpn, l); }
     const { fixed, open } = Present.cards(v);
+    reviewLines = (((run?.output?.data || run?.output || {}).report?.lines) || []).filter((l) => l.status === "needs_review");
+    // attention cards come in report order; pair each with its line so part-number-less lines get a trace too
+    const pool = [...reviewLines];
+    for (const c of open) { const i = pool.findIndex((l) => (l.before?.mpn || "") === (c.before || "")); if (i >= 0) c.review = pool.splice(i, 1)[0]; }
     if (!autoOpened && fixed[0]) { openRows.add(fixed[0].before + ">" + fixed[0].after); autoOpened = true; }
     const s = v.summary || {};
     const facts = [];
