@@ -17,7 +17,7 @@
     <nav><a href="./">New check</a><a href="https://github.com/onrecc/simhackathon">GitHub</a></nav>
   </header>
   <main class="dash" id="run"><p class="note">Loading…</p></main>
-  <footer class="foot"><span>A Sim × Anthropic hackathon project by Miko Hurme, Raymond Mak, Rene Saarikko and Suraj Reddy Chamakura</span><span>Parts data from DigiKey</span></footer>
+  <footer class="foot"><span>A Sim × Anthropic hackathon project by Miko Hurme, Raymond Mak, Rene Saarikko and Suraj Reddy Chamakura</span></footer>
 </div>
 <script>
 (() => {
@@ -70,6 +70,30 @@
     </div>`;
   }
 
+  let lineMap = new Map();
+  const RW = { red: "High risk", yellow: "Medium risk", green: "Low risk" };
+  const num = (x) => Number(x).toLocaleString("en-US");
+  const first = (t) => { const m = String(t || "").match(/^(.+?[.!?])(\s|$)/); return m ? m[1] : String(t || ""); };
+  function trace(l) {
+    const probs = (Present.splitReasons(l.before?.problems || []).map(Present.reason).filter(Boolean)).map((r) => r.text);
+    const st = [];
+    st.push({ i: "find", label: "Looked up on DigiKey", meta: probs.slice(0, 2).join(" · ") || "Found" });
+    st.push({ i: "flag", tone: "bad", label: `Flagged as ${(RW[l.before?.overall] || "risky").toLowerCase()}`, meta: `${probs.length} problem${probs.length === 1 ? "" : "s"}` });
+    for (const a of l.attempts || []) {
+      const tries = (l.attempts || []).length > 1 ? ` · try ${a.attempt}` : "";
+      st.push({ i: "search", label: "Searched for replacements" + tries, meta: `${num(a.candidatesConsidered ?? 0)} candidates · ${num(a.candidatesAfterFilter ?? 0)} fit the footprint and rules` });
+      if (a.chosen) st.push({ i: a.picker === "claude" ? "ai" : "pick", label: `${a.picker === "claude" ? "Claude picked" : "Picked"} ${a.chosen}`, meta: first(a.reason), notes: a.fitRisks || [] });
+      if (a.recheck) st.push({ i: "check", tone: a.recheck.overall === "red" ? "bad" : "fixed", label: `Re-checked: ${RW[a.recheck.overall] || a.recheck.overall}`,
+        meta: a.recheck.overall === "red" ? "Still fails, trying again" : l.after && l.after.mpn === a.chosen ? [l.after.stock != null ? `${num(l.after.stock)} in stock` : "", l.after.unitPrice != null ? `$${l.after.unitPrice} each` : ""].filter(Boolean).join(" · ") : "" });
+    }
+    if (l.status === "normalized") st.push({ i: "check", tone: "fixed", label: "Corrected the part number", meta: l.after?.mpn ? `Listed by DigiKey as ${l.after.mpn}` : "" });
+    if (l.status === "needs_review") st.push({ i: "flag", tone: "warn", label: "No safe replacement", meta: "Left for you to decide" });
+    const ICON = { find: "M7 12.5a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11Zm4-1.5 3.5 3.5", flag: "M3.5 14.5v-12M3.5 3h9l-2 3 2 3h-9", search: "M2 4h12M4 8h8M6 12h4", ai: "M8 1.5l1.6 4.9 4.9 1.6-4.9 1.6L8 14.5l-1.6-4.9L1.5 8l4.9-1.6Z", pick: "M3 8.5l3 3 7-7", check: "M3 8.5l3 3 7-7" };
+    return `<ol class="trace">${st.map((x) => `<li class="${x.tone || ""}"><span class="ti"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[x.i]}"/></svg></span>
+      <div class="tb"><b>${esc(x.label)}</b>${x.meta ? `<span>${esc(x.meta)}</span>` : ""}${x.notes?.length ? `<ul>${x.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}</div></li>`).join("")}</ol>`;
+  }
+  function lineFor(c) { return lineMap.get("b:" + c.before) || lineMap.get("a:" + c.after); }
+
   function findRow(c, big) {
     const k = c.before + ">" + c.after, open = openRows.has(k), n = big ? 3 : 2;
     return `<div class="frow ${big ? "big" : ""} ${open ? "open" : ""}" data-k="${esc(k)}">
@@ -77,11 +101,11 @@
       <div class="sw">${c.before ? `<s>${esc(c.before)}</s>` : `<span class="nompn">No part number</span>`}${c.after ? `<span class="to">→</span>${esc(c.after)}` : ""}</div>
       <div class="w">${esc(c.why.slice(0, n).join(" · "))}</div>
       ${big && c.fix ? `<div class="fx">${esc(c.fix)}</div>` : ""}
-      <div class="more">
+      <div class="more">${lineFor(c) ? trace(lineFor(c)) + (c.details.checks?.length ? `<details class="raw"><summary>Raw checks</summary><pre>${c.details.checks.map(esc).join("\n")}</pre></details>` : "") : `
         ${!big && c.fix ? `<p>${esc(c.fix)}</p>` : ""}${c.proof ? `<p class="dim">${esc(c.proof)}</p>` : ""}
         ${c.why.length > n ? `<ul>${c.why.slice(n).map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
         ${c.details.reasoning && c.details.reasoning !== c.fix ? `<h4>Agent's reasoning</h4><p>${esc(c.details.reasoning)}</p>` : ""}
-        ${c.details.checks?.length ? `<h4>Raw checks</h4><pre>${c.details.checks.map(esc).join("\n")}</pre>` : ""}
+        ${c.details.checks?.length ? `<h4>Raw checks</h4><pre>${c.details.checks.map(esc).join("\n")}</pre>` : ""}`}
       </div>
     </div>`;
   }
@@ -160,6 +184,8 @@
     document.body.classList.toggle("dash-on", v.done && !failed);
     if (!v.done || failed) { morphInto(el, workingView(v, run, title, state, failed)); return; }
 
+    lineMap = new Map();
+    for (const l of ((run?.output?.data || run?.output || {}).report?.lines) || []) { if (l.before?.mpn) lineMap.set("b:" + l.before.mpn, l); if (l.after?.mpn) lineMap.set("a:" + l.after.mpn, l); }
     const { fixed, open } = Present.cards(v);
     const s = v.summary || {};
     const facts = [];

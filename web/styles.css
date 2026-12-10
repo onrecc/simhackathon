@@ -333,3 +333,22 @@ body.dash-on footer.foot { padding-top: 0; padding-bottom: 12px; }
 .set-pop input::-webkit-outer-spin-button, .set-pop input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .set-pop input:focus { outline: 0; border-color: #c9c9c6; box-shadow: 0 0 0 3px rgba(24,24,27,.05); }
 .set-pop p { margin: 8px 0 0; font-size: 12.5px; color: var(--dim); }
+
+/* trace view inside a finding */
+.trace { list-style: none; margin: 10px 0 0; padding: 0; position: relative; }
+.trace > li { position: relative; display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 0 0 12px; }
+.trace > li:not(:last-child)::before { content: ""; position: absolute; left: 10.5px; top: 22px; bottom: 0; width: 1px; background: var(--line); }
+.trace .ti { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--dim); display: grid; place-items: center; }
+.trace .ti svg { width: 12px; height: 12px; }
+.trace li.bad .ti { color: var(--red); border-color: #f2c9b8; background: #fdf1ec; }
+.trace li.warn .ti { color: #8a5a00; border-color: #f0d48a; background: #fef6e0; }
+.trace li.fixed .ti { color: var(--green); border-color: #bfe0c9; background: #eff8f2; }
+.trace .tb { min-width: 0; padding-top: 2px; }
+.trace .tb b { display: block; font-weight: 500; font-size: 13px; color: var(--ink); }
+.trace .tb > span { display: block; font-size: 12.5px; color: var(--dim); margin-top: 1px; }
+.trace .tb ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: var(--faint); }
+.trace .tb ul li + li { margin-top: 2px; }
+.frow .raw { margin-top: 2px; font-size: 12px; color: var(--faint); }
+.frow .raw summary { cursor: pointer; }
+.frow .raw pre { margin-top: 6px; }
+footer.foot { justify-content: center; text-align: center; }
