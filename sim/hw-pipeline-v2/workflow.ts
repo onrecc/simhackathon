@@ -29,6 +29,9 @@ export default workflow(
         unattended: { type: 'boolean', value: 'true' },
         case_label: { type: 'string', value: 'A' },
         seed_regulator: 'string',
+        min_stock: { type: 'number', value: '100' },
+        final_review: { type: 'boolean', value: 'true' },
+        run_id: 'string',
       },
     })
     const initRun = fn('Init Run', { code: codeFile('./functions/init-run.js') })

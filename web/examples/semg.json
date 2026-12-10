@@ -1,40 +1,278 @@
 {
-  "_note": "PLACEHOLDER rebuilt from docs/SIM-CLI.md (runs v2-20261210020424 + v2-20261210021232). Replace with a real GET /api/run response.",
-  "id": "example-semg",
-  "status": "completed",
-  "started_at": "2026-12-10T02:12:32Z",
-  "ended_at": "2026-12-10T02:15:04Z",
-  "error": null,
-  "stages": [
-    {"run_id":"example-semg","stage":"rules","status":"passed","detail":"3 active company rules incl. learned L-LDO-DROPOUT.","at":"2026-12-10T02:12:33Z"},
-    {"run_id":"example-semg","stage":"requirements","status":"passed","detail":"LiPo: 3.4-4.2 V in, 3.3 V rail, 2 ch.","at":"2026-12-10T02:12:45Z"},
-    {"run_id":"example-semg","stage":"architecture","status":"passed","detail":"power: buck-boost; LiPo sags below 3.3 V + dropout, so an LDO cannot hold the rail.","at":"2026-12-10T02:12:58Z"},
-    {"run_id":"example-semg","stage":"checkpoint_1","status":"auto_approved","detail":"Architecture matches company rules; auto-approved (unattended).","at":"2026-12-10T02:12:59Z"},
-    {"run_id":"example-semg","stage":"part_selection","status":"passed","detail":"regulator candidates (ranked): MCP1700T-3302E/TT (seeded), TPS63802DLAR, TPS63020DSJR","at":"2026-12-10T02:13:10Z"},
-    {"run_id":"example-semg","stage":"code_checks","status":"failed","detail":"MCP1700T-3302E/TT FAIL: LDO needs Vin >= 3.75 V (3.3 V * 1.03 + 0.35 V dropout) but battery min is 3.4 V; violates L-LDO-DROPOUT.","at":"2026-12-10T02:13:11Z"},
-    {"run_id":"example-semg","stage":"code_checks","status":"passed","detail":"TPS63802DLAR PASS: buck-boost input 1.3-5.5 V covers 3.4-4.2 V; 2 A >= 80% derating of rail current.","at":"2026-12-10T02:13:12Z"},
-    {"run_id":"example-semg","stage":"part_selection","status":"passed","detail":"BOM built: 12 lines, regulator TPS63802DLAR.","at":"2026-12-10T02:13:13Z"},
-    {"run_id":"example-semg","stage":"review","status":"needs_review","detail":"3 red / 8 green / 1 yellow, 12/12 live DigiKey lookups.","at":"2026-12-10T02:13:40Z"},
-    {"run_id":"example-semg","stage":"fix_loop","status":"running","detail":"3 red lines to fix.","at":"2026-12-10T02:13:41Z"},
-    {"run_id":"example-semg","stage":"fix_loop","status":"fixed","detail":"ADS1292RIPBSR -> ADS1292RIPBS: same silicon, tray packaging, stock 1062, re-scored green.","at":"2026-12-10T02:14:10Z"},
-    {"run_id":"example-semg","stage":"fix_loop","status":"needs_review","detail":"MDBT50Q-1MV2: only candidate (ESP32-H2 module) is not a drop-in.","at":"2026-12-10T02:14:30Z"},
-    {"run_id":"example-semg","stage":"fix_loop","status":"needs_review","detail":"LSM6DSOTR: no same-package non-red candidate in 3 broadened searches.","at":"2026-12-10T02:14:50Z"},
-    {"run_id":"example-semg","stage":"checkpoint_2","status":"auto_approved","detail":"1 swap auto-accepted (re-scored with no red).","at":"2026-12-10T02:14:55Z"},
-    {"run_id":"example-semg","stage":"signoff","status":"needs_review","detail":"Red 3 -> 2; 2 lines need a person.","at":"2026-12-10T02:15:00Z"},
-    {"run_id":"example-semg","stage":"rules","status":"passed","detail":"1 new rule saved.","at":"2026-12-10T02:15:03Z"}
-  ],
-  "output": {
-    "run_id": "example-semg",
-    "signoff_status": "needs_review",
-    "bom_csv": "ref,mpn,qty,rating\nU_REG,TPS63802DLAR,1,green\nU_AFE,ADS1292RIPBS,1,green\nU_BLE,MDBT50Q-1MV2,1,red\nU_IMU,LSM6DSOTR,1,red\n",
-    "risk_summary": {"red": 2, "yellow": 1, "green": 9},
-    "still_red": 2,
-    "swaps": [{"from":"ADS1292RIPBSR","to":"ADS1292RIPBS","problem":"reel out of stock","numbers":"stock 0 -> 1062","fix":"same silicon, tray packaging","recheck":"green"}],
-    "regulator_attempts": [
-      {"mpn":"MCP1700T-3302E/TT","pass":false,"replaced_by":"TPS63802DLAR","problem":"LDO dropout","numbers":"needs 3.75 V, battery min 3.4 V","fix":"buck-boost TPS63802DLAR","recheck":"PASS"},
-      {"mpn":"TPS63802DLAR","pass":true}
-    ],
-    "new_rules": ["Prefer tray/cut-tape packaging when the reel is out of stock and the silicon is identical."],
-    "rules_used": ["L-LDO-DROPOUT"]
+ "_note": "Real run of the deployed HW Design Pipeline v2 (deployment v1), Sim run web-semg-20261210030317, built like GET /api/run. Case A: sEMG spec, seed_regulator MCP1700T-3302E/TT, min_stock 100. output is the Response block's data (the runs API wraps it as {data, status, headers}).",
+ "id": "web-semg-20261210030317",
+ "status": "completed",
+ "started_at": "2026-12-10T03:03:24.583Z",
+ "ended_at": "2026-12-10T03:05:55.238Z",
+ "error": null,
+ "stages": [
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "passed",
+   "detail": "7 active rules: R1 stock gte 100; R2 manufacturer not_in [\"FTDI, Future Technology Devices International Ltd\"]; L-LDO-DROPOUT topology neq \"LDO\"; M-WAIVE-MDBT50Q1MV2 waive_stock_for_mpn in [\"MDBT50Q-1MV2\"]; L-FB-MANUFACTURER-RAYTAC manufacturer not_in [\"Raytac\"]; L-FB-G-FOR-BLE-CHOOSE-A guidance neq \"For BLE, choose a module from a manufacturer that distributors stock in volume, with at least 1,000 units available for a pilot build.\"; L-G-WHEN-A-3-3-V guidance neq \"When a 3.3 V rail is powered from a single-cell Li-ion battery (Vbat_min about 3.4 V), choose a buck-boost regulator at the architecture stage instead of any LDO, because LDO dropout cannot be met.\" (min_stock 100 for this run) | Maya waivers (stock rule waived for): MDBT50Q-1MV2 (M-WAIVE-MDBT50Q1MV2)",
+   "stage": "rules",
+   "at": "2026-12-10T03:03:27.273Z"
+  },
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "passed",
+   "detail": "Single-cell Li-ion/LiPo battery (1S, rechargeable): 3.4-4.2 V in, 3.3 V rail @ 150 mA, 2 ch",
+   "stage": "requirements",
+   "at": "2026-12-10T03:03:52.105Z"
+  },
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "passed",
+   "detail": "power: buck-boost; The main rail uses a buck-boost converter, not an LDO. The battery's 3.4 V minimum leaves essentially no headroom for 3.3 V, so an LDO cannot meet dropout (L-LDO-DROPOUT). A buck-boost holds 3.3 V within +/-3% from 3.0 to 4.2 V. The suggested parts meet the 50 uA or lower Iq and 1 MHz or higher switching limits, and the LC/ferrite post-filter plus separate AGND keeps AFE ripple at or below 1 mVpp. The BLE module is from u-blox or Fanstel because Raytac is excluded. The MDBT50Q-1MV2 waiver lifts only the stock rule, not the manufacturer ban, so it is not used. No FTDI parts appear anywhere; the nRF52840's native USB covers any DFU need. ADS1292R provides 2 channels, 24-bit resolution, integrated RLD and high CMRR in a hand-solderable TQFP. Its noise in the 10-500 Hz band is flagged for verification, with ADS1294R as the fallback. Electrode lines get IEC 8 kV ESD diodes and series resistors limiting leakage to 10 uA or less. Charging detection gates both firmware acquisition and AVDD, so acquisition stays off while USB is connected. All final MPNs must be confirmed to have stock of at least 100 units (R1) and to avoid single-source EOL parts before ordering 10 units.",
+   "stage": "architecture",
+   "at": "2026-12-10T03:04:23.562Z"
+  },
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "auto_approved",
+   "detail": "Architecture (6 blocks, power: buck-boost) violates no active rule",
+   "stage": "checkpoint_1",
+   "at": "2026-12-10T03:04:23.716Z"
+  },
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "passed",
+   "detail": "regulator candidates (ranked): [\"TPS63802DLAR\",\"TPS63020DSJR\",\"TPS63001DRCR\"]",
+   "stage": "part_selection",
+   "at": "2026-12-10T03:04:57.733Z"
+  },
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "passed",
+   "detail": "attempt 1: MCP1700T-3302E/TT (from case input) FAIL ldo_dropout need Vbat_min >= 3.75 V (VR*1.03+VDO), got Vbat_min 3.4 V; rule:L-LDO-DROPOUT need topology != LDO, got LDO | attempt 2: TPS63802DLAR PASS | rail budget: peak 24.6 mA, avg 6.95 mA (requirements assumed 150 mA; regulator checked at 150 mA) | battery: 500 mAh x 0.8 / 7.14 mA = 56.03 h (target 8 h, 85% converter efficiency assumed) | unverified: U3 BQ29700DSER: supply range unknown; U8 LSM6DSOTR: supply range unknown; U8 LSM6DSOTR: supply current unknown (not in budget)",
+   "stage": "code_checks",
+   "at": "2026-12-10T03:05:01.303Z"
+  },
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "passed",
+   "detail": "16 lines; regulator TPS63802DLAR after 2 checked candidate(s)",
+   "stage": "part_selection",
+   "at": "2026-12-10T03:05:01.536Z"
+  },
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "failed",
+   "detail": "2 red / 1 yellow / 13 green (6/16 live DigiKey lookups, 10 from digikey_cache, 0 cache errors). Red: TPD1E10B06DPYR [stock 0 < required 10; lead 26 w > 16 w; company rule stock gte 100 (no parts under 100 stock for a pilot build (manager, checkpoint 2) [this run: min_stock 100; table value 100])], LSM6DSOTR [stock 0 < required 10; lead 24 w > 16 w; company rule stock gte 100 (no parts under 100 stock for a pilot build (manager, checkpoint 2) [this run: min_stock 100; table value 100])]",
+   "stage": "review",
+   "at": "2026-12-10T03:05:08.046Z"
+  },
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "running",
+   "detail": "2 red lines enter the fix loop: TPD1E10B06DPYR, LSM6DSOTR",
+   "stage": "fix_loop",
+   "at": "2026-12-10T03:05:10.845Z"
+  },
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "fixed",
+   "detail": "TPD1E10B06DPYR → TPD1E10B06QDPYRQ1 (green, stock 106590): This is the AEC-Q101 automotive variant of the same TI TPD1E10B06 device. It uses the same 2-X1SON (0402/1006) footprint and pinout and is bidirectional like the original. Ratings match or beat the original: 5.5 V standoff, 6 V minimum breakdown, 14 V clamp, 90 W peak pulse power, and 6 A versus 5 A peak current. Operating range is the same -40 to 125°C. It is active, with 106,590 in stock, which clears the 10-unit need and the 100-unit pilot rule. It stays in the original manufacturer family, and the only cost is a higher unit price ($",
+   "stage": "fix_loop",
+   "at": "2026-12-10T03:05:24.575Z"
+  },
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "needs_review",
+   "detail": "LSM6DSOTR: no drop-in after 3 attempt(s): no drop-in: This is the third attempt and the candidate list is still empty. I may only select from the list, so no replacement can be chosen. The original LSM6DSOTR still fails review three ways: 0 stock against 10 required, a 24-week lead time against the 16-week limit, and company rule R1, which requires stock of at least 100 for a pilot build. Re-running the same empty search will keep returning NONE, so this needs to be escalated rather than retried. Recommended actions: 1) Fix or widen the candidate search. Query authorized distributors directly ",
+   "stage": "fix_loop",
+   "at": "2026-12-10T03:05:46.951Z"
+  },
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "auto_approved",
+   "detail": "1 swap(s) auto-accepted (no red on re-score), 0 rejected; red 2 -> 1 (fixed 1, normalized 6, needs_review 1)",
+   "stage": "checkpoint_2",
+   "at": "2026-12-10T03:05:47.248Z"
+  },
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "auto_rejected",
+   "detail": "needs_review: 1 red / 1 yellow / 14 green; still red: LSM6DSOTR",
+   "stage": "signoff",
+   "at": "2026-12-10T03:05:47.424Z"
+  },
+  {
+   "run_id": "web-semg-20261210030317",
+   "status": "passed",
+   "detail": "1 new rule(s): L-G-BEFORE-COMMITTING-TO-A guidance neq \"Before committing to a sensor such as an IMU, confirm at least 100 units in stock and a lead time of 16 weeks or less, and name a footprint-compatible alternate in case the first choice goes out of stock.\" | 3 lesson(s), 1 proposal(s), 1 rejected",
+   "stage": "rules",
+   "at": "2026-12-10T03:05:55.059Z"
   }
+ ],
+ "output": {
+  "run_id": "web-semg-20261210030317",
+  "signoff_status": "needs_review",
+  "bom_csv": "refdes,qty_per_board,mpn,manufacturer,risk\nU_REG,1,TPS63802DLAR,\"Texas Instruments\",green\nU2,1,MCP73831T-2ACI/OT,\"Microchip Technology\",green\nU3,1,BQ29700DSER,\"Texas Instruments\",green\nQ1 Q2,2,CSD16406Q3,\"Texas Instruments\",green\nU4,1,MAX17048G+T10,\"Analog Devices Inc./Maxim Integrated\",green\nU5,1,TPS22917DBVR,\"Texas Instruments\",green\nU6,1,NINA-B306-01B,\"u-blox\",green\nU7,1,ADS1292RIPBSR,\"Texas Instruments\",green\nD1,1,TPD4E05U06DQAR,\"GOODWORK\",yellow\nD2,1,TPD1E10B06QDPYRQ1,\"Texas Instruments\",green\nR1-R5,5,ERJ-2RKF4702X,\"Panasonic Industry\",green\nU8,1,LSM6DSOTR,\"STMicroelectronics\",red\nJ1,1,USB4105-GF-A,\"GCT\",green\nR6 R7,2,ERJ-2RKF5101X,\"Panasonic Industry\",green\nJ2,1,FTSH-105-01-L-DV-K,\"Samtec Inc.\",green\nLED1 LED2,2,LTST-C190KGKT,\"Lite-On Inc.\",green",
+  "risk_summary": {
+   "red": 1,
+   "yellow": 1,
+   "green": 14
+  },
+  "still_red": [
+   {
+    "mpn": "LSM6DSOTR",
+    "reasons": [
+     "stock: stock 0 < required 10",
+     "lead_time: lead 24 w > 16 w",
+     "rule:R1: company rule: stock gte 100 (no parts under 100 stock for a pilot build (manager, checkpoint 2))"
+    ]
+   }
+  ],
+  "swaps": [
+   {
+    "refdes": "D2",
+    "from": "TPD1E10B06DPYR",
+    "to": "TPD1E10B06QDPYRQ1",
+    "verdict": "auto_approved",
+    "reason": "re-scored green on fresh DigiKey lookup: This is the AEC-Q101 automotive variant of the same TI TPD1E10B06 device. It uses the same 2-X1SON (0402/1006) footprint and pinout and is bidirectional like the original. Ratings match or beat the original: 5.5 V standoff, 6 V minimum breakdown, 14 V clamp, 90 W peak pulse power, and 6 A versus 5 A peak current. Operating range is the same -40 to 125°C. It is active, with 106,590 in stock, which clears the 10-unit need and the 100-unit pilot rule. It stays in the original manufacturer family, and the only cost is a higher unit price ($0.459). The other candidates were rejected. TPD1E05U06 and UCLAMP0501T are unidirectional, which is a function change. UCLAMP0511T has a lower 2 A peak current and a higher 15 V clamp. TPD1E05U06Q1 is unidirectional and 30 W. The EVVO clone is cheap with short lead time, but it is an unvetted second-source with a package-metric discrepancy (1005 vs 1006)."
+   }
+  ],
+  "regulator_attempts": [
+   {
+    "mpn": "MCP1700T-3302E/TT",
+    "topology": "LDO",
+    "pass": false,
+    "failures": [
+     {
+      "rule": "ldo_dropout",
+      "expected": "Vbat_min >= 3.75 V (VR*1.03+VDO)",
+      "actual": "Vbat_min 3.4 V",
+      "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP1700-Low-Quiescent-Current-LDO-20001826E.pdf"
+     },
+     {
+      "rule": "rule:L-LDO-DROPOUT",
+      "expected": "topology != LDO",
+      "actual": "LDO",
+      "source": "company_rules: Single-cell Li-ion (Vbat_min 3.4 V) with a 3.3 V rail: MCP1700T-3302E/TT failed dropout (Vbat_min >= 3.75 V (VR*1.03+VDO)). Use buck-boost."
+     }
+    ]
+   },
+   {
+    "mpn": "TPS63802DLAR",
+    "topology": "buck-boost",
+    "pass": true,
+    "failures": []
+   }
+  ],
+  "new_rules": [
+   {
+    "rule_id": "L-G-BEFORE-COMMITTING-TO-A",
+    "scope": "global",
+    "field": "guidance",
+    "op": "neq",
+    "value": "Before committing to a sensor such as an IMU, confirm at least 100 units in stock and a lead time of 16 weeks or less, and name a footprint-compatible alternate in case the first choice goes out of stock.",
+    "level": "yellow",
+    "reason": "LSM6DSOTR was still red at sign-off with 0 stock and a 24-week lead time. A sole-sourced sensor with no ready alternate blocked the pilot build. [evidence E3]",
+    "source_checkpoint": "signoff",
+    "source_review_id": "web-semg-20261210030317",
+    "active": true,
+    "created_at": "2026-12-10T03:05:54.925Z"
+   }
+  ],
+  "rules_used": [
+   {
+    "source_review_id": "samples/company-rules.json",
+    "active": true,
+    "op": "gte",
+    "value": 100,
+    "level": "red",
+    "reason": "no parts under 100 stock for a pilot build (manager, checkpoint 2) [this run: min_stock 100; table value 100]",
+    "field": "stock",
+    "created_at": "2026-12-10T01:51:37Z",
+    "scope": "global",
+    "rule_id": "R1",
+    "source_checkpoint": "checkpoint_2"
+   },
+   {
+    "source_review_id": "samples/company-rules.json",
+    "active": true,
+    "op": "not_in",
+    "value": [
+     "FTDI, Future Technology Devices International Ltd"
+    ],
+    "level": "yellow",
+    "reason": "avoid FTDI after EOL churn (example rule)",
+    "field": "manufacturer",
+    "created_at": "2026-12-10T01:51:37Z",
+    "scope": "global",
+    "rule_id": "R2",
+    "source_checkpoint": "seed"
+   },
+   {
+    "source_review_id": "v2-20261210015551",
+    "active": true,
+    "op": "neq",
+    "value": "LDO",
+    "level": "red",
+    "reason": "Single-cell Li-ion (Vbat_min 3.4 V) with a 3.3 V rail: MCP1700T-3302E/TT failed dropout (Vbat_min >= 3.75 V (VR*1.03+VDO)). Use buck-boost.",
+    "field": "topology",
+    "created_at": "2026-12-10T01:57:19Z",
+    "scope": "block_type",
+    "rule_id": "L-LDO-DROPOUT",
+    "source_checkpoint": "code_checks"
+   },
+   {
+    "source_review_id": "v2-20261210024124",
+    "active": true,
+    "op": "in",
+    "value": [
+     "MDBT50Q-1MV2"
+    ],
+    "level": "yellow",
+    "reason": "Maya: We keep 50 MDBT50Q on the shelf; on-shelf stock counts toward the 1,000 rule.",
+    "field": "waive_stock_for_mpn",
+    "created_at": "2026-12-10T02:44:43Z",
+    "scope": "block_type",
+    "rule_id": "M-WAIVE-MDBT50Q1MV2",
+    "source_checkpoint": "maya_review"
+   },
+   {
+    "source_review_id": "FB-A-1",
+    "active": true,
+    "op": "not_in",
+    "value": [
+     "Raytac"
+    ],
+    "level": "red",
+    "reason": "Reviewer at sign-off: 'Stop designing in Raytac modules.' Raytac MDBT50Q-1MV2 had only 24 in stock at DigiKey against the 1,000 needed for a pilot build. [feedback FB-A-1]",
+    "field": "manufacturer",
+    "created_at": "2026-12-10T02:56:30Z",
+    "scope": "global",
+    "rule_id": "L-FB-MANUFACTURER-RAYTAC",
+    "source_checkpoint": "feedback"
+   },
+   {
+    "source_review_id": "FB-A-1",
+    "active": true,
+    "op": "neq",
+    "value": "For BLE, choose a module from a manufacturer that distributors stock in volume, with at least 1,000 units available for a pilot build.",
+    "level": "yellow",
+    "reason": "Reviewer asked for BLE modules from manufacturers that distributors stock in volume, with at least 1,000 units available for a pilot build. [feedback FB-A-1]",
+    "field": "guidance",
+    "created_at": "2026-12-10T02:56:30Z",
+    "scope": "global",
+    "rule_id": "L-FB-G-FOR-BLE-CHOOSE-A",
+    "source_checkpoint": "feedback"
+   },
+   {
+    "source_review_id": "v2-20261210025623",
+    "active": true,
+    "op": "neq",
+    "value": "When a 3.3 V rail is powered from a single-cell Li-ion battery (Vbat_min about 3.4 V), choose a buck-boost regulator at the architecture stage instead of any LDO, because LDO dropout cannot be met.",
+    "level": "yellow",
+    "reason": "An LDO was selected again for a single-cell Li-ion design with a 3.3 V rail. AP2112K-3.3TRG1 failed dropout (needs Vbat_min >= 3.7 V; actual is 3.4 V), repeating the earlier MCP1700 failure. The architecture stage should pick buck-boost upfront. [evidence E1, E2]",
+    "field": "guidance",
+    "created_at": "2026-12-10T02:57:42Z",
+    "scope": "global",
+    "rule_id": "L-G-WHEN-A-3-3-V",
+    "source_checkpoint": "code_checks"
+   }
+  ]
+ }
 }
