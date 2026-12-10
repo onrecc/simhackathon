@@ -18,9 +18,11 @@ const DIGIKEY = `{ clientId: {{DIGIKEY_CLIENT_ID}}, clientSecret: {{DIGIKEY_CLIE
 // Rene's Workspace + the digikey_cache table (ids are not secrets; the key is a Sim secret).
 const SIM_CACHE = `{ apiKey: {{SIM_CACHE_KEY}}, workspaceId: "7b81b770-63cb-4230-81c5-0382ae73c9c1", tableId: "tbl_325050b709e04dfc828112ae093c84df" }`;
 
+// Run input min_stock (Start, default 100) replaces the stock rule value for this run (same as live Sim).
+const RULES = `((rows, ms) => { const n = Number(ms) > 0 ? Number(ms) : 100; let hit = false; const out = (rows || []).map(r => (r && typeof r === "object" && "data" in r) ? r.data : r).filter(Boolean).map(d => { if (d.field === "stock" && d.op === "gte") { hit = true; return Object.assign({}, d, { value: n, reason: (d.reason || "") + " [this run: min_stock " + n + "]" }); } return d; }); if (!hit) out.push({ rule_id: "RUN-MIN-STOCK", field: "stock", op: "gte", value: n, level: "red", active: true, reason: "min_stock " + n + " (run input, default 100)" }); return out; })(<${NAMES.rules}.rows>, <${NAMES.start}.min_stock>)`;
 export const CALLS: Record<string, string> = {
-  prepare: `return await BOMTOOLS.prepare({ bomCsv: <${NAMES.start}.bom_csv>, buildQty: <${NAMES.start}.build_qty>, rules: <${NAMES.rules}.rows>, simCache: ${SIM_CACHE}, digikey: ${DIGIKEY} });`,
-  recheck: `return await BOMTOOLS.recheck({ item: <${NAMES.loop}.currentItem>, pick: <${NAMES.pick}.content>, rules: <${NAMES.rules}.rows>, simCache: ${SIM_CACHE}, digikey: ${DIGIKEY} });`,
+  prepare: `return await BOMTOOLS.prepare({ bomCsv: <${NAMES.start}.bom_csv>, buildQty: <${NAMES.start}.build_qty>, rules: ${RULES}, simCache: ${SIM_CACHE}, digikey: ${DIGIKEY} });`,
+  recheck: `return await BOMTOOLS.recheck({ item: <${NAMES.loop}.currentItem>, pick: <${NAMES.pick}.content>, rules: ${RULES}, simCache: ${SIM_CACHE}, digikey: ${DIGIKEY} });`,
   finalize: `return BOMTOOLS.finalize({ prepared: <${NAMES.prepare}.result>, results: <${NAMES.loop}.results> });`,
 };
 

@@ -4,7 +4,7 @@ import { build } from "esbuild";
 import { readFile, writeFile } from "node:fs/promises";
 
 const DIR = "sim/hw-pipeline-v2/functions/";
-const FILES = ["fix-prepare", "prep-1", "prep-2", "prep-3", "try-1", "try-2", "try-3", "line-result", "fix-finalize"];
+const FILES = ["fix-prepare", "prep1", "prep2", "prep3", "try1", "try2", "try3", "line-result", "fix-finalize"]; // live Sim file names
 const START = '"use strict";var FIXTOOLS=';
 
 const out = await build({

@@ -48,7 +48,11 @@ export default workflow(
     start.to(route)
     const bomReview = runWorkflow('BOM Review Stage', {
       workflowId: 'e3afa272-5c16-44a7-b282-645e9448f83e',
-      inputMapping: { bom_csv: start.bom_csv, build_qty: start.build_qty },
+      inputMapping: {
+        bom_csv: start.bom_csv,
+        build_qty: start.build_qty,
+        min_stock: start.min_stock,
+      },
     })
     route.bom.to(bomReview)
     const design = runWorkflow('HW Design Pipeline v2', {

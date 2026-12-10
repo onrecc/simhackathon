@@ -26,17 +26,17 @@ const BLOCKS: [string, string, string, string, string][] = [
     `return await ELECTRICAL.check({ req: $ref.requirementsagent, picks: $ref.partsagent.picks, candidates: ${CANDS_REF}, seed: $ref.start.seed_regulator, maxTries: $ref.start.max_retries, rules: $ref.rulessummary.result.rules, digikey: ${DK_ENV} });`,
   ],
   [
-    "EFIX", "electrical-autofix", `"Electrical Auto Fix": deterministic fixes for red electrical findings, re-checked`,
+    "EFIX", "electrical-auto-fix", `"Electrical Auto Fix": deterministic fixes for red electrical findings, re-checked`,
     `return await EFIX.autofix({ prior: <codechecks.result>, req: <requirementsagent>, picks: <partsagent.picks>, candidates: ${CANDS_UI}, maxTries: <start.max_retries>, rules: <rulessummary.result.rules> });`,
     `return await EFIX.autofix({ prior: $ref.codechecks.result, req: $ref.requirementsagent, picks: $ref.partsagent.picks, candidates: ${CANDS_REF}, maxTries: $ref.start.max_retries, rules: $ref.rulessummary.result.rules });`,
   ],
   [
-    "EFIX", "electrical-apply-1", `"Electrical Fix 1": applies Revise Agent 1's patch, then code fixes, re-checked`,
+    "EFIX", "electrical-fix1", `"Electrical Fix 1": applies Revise Agent 1's patch, then code fixes, re-checked`,
     `return await EFIX.apply({ prior: <electricalautofix.result>, patch: ${PATCH("<reviseagent1>").replace(/<reviseagent1>\.(\w+)/g, "<reviseagent1.$1>")}, maxTries: <start.max_retries>, rules: <rulessummary.result.rules>, digikey: ${DK_UI} });`,
     `return await EFIX.apply({ prior: $ref.electricalautofix.result, patch: ${PATCH("$ref.reviseagent1")}, maxTries: $ref.start.max_retries, rules: $ref.rulessummary.result.rules, digikey: ${DK_ENV} });`,
   ],
   [
-    "EFIX", "electrical-apply-2", `"Electrical Fix 2": applies Revise Agent 2's patch, then code fixes, re-checked`,
+    "EFIX", "electrical-fix2", `"Electrical Fix 2": applies Revise Agent 2's patch, then code fixes, re-checked`,
     `return await EFIX.apply({ prior: <electricalfix1.result>, patch: ${PATCH("<reviseagent2>").replace(/<reviseagent2>\.(\w+)/g, "<reviseagent2.$1>")}, maxTries: <start.max_retries>, rules: <rulessummary.result.rules>, digikey: ${DK_UI} });`,
     `return await EFIX.apply({ prior: $ref.electricalfix1.result, patch: ${PATCH("$ref.reviseagent2")}, maxTries: $ref.start.max_retries, rules: $ref.rulessummary.result.rules, digikey: ${DK_ENV} });`,
   ],

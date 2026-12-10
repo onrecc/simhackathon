@@ -14,5 +14,11 @@ ${JSON.stringify(t.map(N),null,1)}`:"Candidates: none passed the filters. Answer
 const q = (s) => '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"';
 const rv = $ref.reviewstage.result;
 const csv = ["refdes,qty,mpn,manufacturer,description"].concat(rv.lines.map(l => [q(l.refdes), l.qty_per_board, q(l.mpn), q(l.manufacturer), q(String(l.reason || "").slice(0, 80))].join(","))).join("\n");
-const out = await FIXTOOLS.prepare({ bomCsv: csv, buildQty: Number($ref.start.build_qty) || 10, rules: $ref.loadrules.rows, digikey: { clientId: $env.DIGIKEY_CLIENT_ID, clientSecret: $env.DIGIKEY_CLIENT_SECRET }, simCacheKey: $env.SIM_CACHE_KEY });
-return Object.assign(out, { red_count: out.items.length, detail: out.summary.red + " red lines enter the fix loop: " + out.items.map(i => i.lookup.mpn).join(", ") });
+const out = await FIXTOOLS.prepare({ bomCsv: csv, buildQty: Number($ref.start.build_qty) || 10, rules: $ref.rulessummary.result.rules, digikey: { clientId: ($ref.digikeykeycheck.result.backup ? $env.DIGIKEY_CLIENT_ID_BACKUP : $env.DIGIKEY_CLIENT_ID), clientSecret: ($ref.digikeykeycheck.result.backup ? $env.DIGIKEY_CLIENT_SECRET_BACKUP : $env.DIGIKEY_CLIENT_SECRET) }, simCacheKey: $env.SIM_CACHE_KEY });
+const __blk = x => /^lead_time:.*>|^lifecycle:|stock: stock \d+ < required|MPN not found|no DigiKey price|^rule:(?!.*stock gte)/i.test(String(x));
+const __nm = x => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const __w = new Set($ref.rulessummary.result.waived_mpns || []);
+const __ok = i => __w.has(__nm(i.lookup.mpn)) && (i.failing || []).some(x => /^rule:/i.test(String(x))) && !(i.failing || []).some(__blk);
+const __skipped = out.items.filter(__ok).map(i => i.lookup.mpn);
+out.items = out.items.filter(i => !__ok(i));
+return Object.assign(out, { red_count: out.items.length, waived_skipped: __skipped, detail: out.items.length + " red lines enter the fix loop: " + out.items.map(i => i.lookup.mpn).join(", ") + (__skipped.length ? " (skipped, waived by Maya's standing rule: " + __skipped.join(", ") + ")" : "") });
