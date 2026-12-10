@@ -85,7 +85,7 @@
   });
   window.hwLeave = boost;
   form.addEventListener("submit", () => { if (hasBom || /\n/.test(q.value) && /[,;\t]/.test(q.value.split("\n")[0])) boost(); });
-  document.querySelectorAll("#ex .list a").forEach((a) => a.addEventListener("click", async (e) => { e.preventDefault(); await boost(); location.href = a.href; }));
+  document.querySelectorAll("#ex .list a, header nav a[href^='run']").forEach((a) => a.addEventListener("click", async (e) => { e.preventDefault(); await boost(); location.href = a.href; }));
   addEventListener("pageshow", (e) => { if (e.persisted) { boosting = null; document.body.classList.remove("boost", "leave"); } });
   const setBtn = document.getElementById("set-btn"), setPop = document.getElementById("set-pop"), minIn = document.getElementById("min-stock");
   const showSet = (on) => { setPop.hidden = !on; setBtn.setAttribute("aria-expanded", on); setBtn.classList.toggle("on", on || minIn.value !== "100"); if (on) minIn.focus(); };
