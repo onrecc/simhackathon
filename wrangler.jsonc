@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hw-agent",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": "web",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true },
+  "vars": {
+    "SIM_BASE_URL": "https://www.sim.ai",
+    "SIM_WORKSPACE_ID": "7b81b770-63cb-4230-81c5-0382ae73c9c1",
+    "SIM_WORKFLOW_ID": "30dc880a-5880-4ca0-a93c-7364061db9ae",
+    // "deployed" (async API) or "draft" (needs a personal API key; sync run that continues in the background)
+    "SIM_RUN_SOURCE": "deployed"
+  }
+  // Secret: SIM_API_KEY (npx wrangler secret put SIM_API_KEY, or the dashboard). Local dev: .dev.vars
+}
