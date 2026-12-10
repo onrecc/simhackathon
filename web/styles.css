@@ -323,3 +323,4 @@ body:not(.dash-on) .dash { display: block; }
 .rule { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; font-size: 14px; color: var(--dim); }
 .rule input { width: 76px; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--field); font: 500 14px var(--mono); color: var(--ink); text-align: center; }
 .rule input:focus { outline: 0; border-color: #c9c9c6; box-shadow: 0 0 0 3px rgba(24,24,27,.05); }
+.rule[hidden] { display: none; }
