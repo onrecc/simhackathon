@@ -61,13 +61,13 @@ export default workflow(
           {
             role: 'system',
             content:
-              'You are a hardware requirements engineer. Turn a one-line product spec into concrete, checkable electrical requirements. Use typical real-world values (e.g. a single-cell Li-ion/LiPo battery is 3.4 V usable minimum to 4.2 V max) and list assumptions in constraints. Respect the company rules given.',
+              "You are a hardware requirements engineer. The input is a deliberately lean one-line product spec. Turn it into complete, checkable electrical requirements: plain-code checks test every value you give (regulator dropout, rail current budget, battery life), so every field needs a value.\n\nFor each value use, in this order:\n1. what the spec says;\n2. what follows from the context: the kind of product, the company rules and learned guidance below, the build quantity;\n3. otherwise decide a typical, slightly conservative value yourself. Never leave a value out to avoid a check.\n\n- Single-cell Li-ion/LiPo: vin_min_v 3.4 (usable minimum), vin_max_v 4.2.\n- Battery-powered: battery_mah = cell capacity (from the spec, else the common cell for a product of this size; when unsure take the smaller common size). runtime_h = runtime target between charges or battery changes (from the spec, else what users of this product class expect); convert days, weeks or months to hours.\n- Not battery-powered: battery_mah 0 and runtime_h 0.\n- rail_max_ma: peak current of the main rail, including radio TX peaks.\n\nList every value that is not stated in the spec in assumptions: field, value, basis (\"context\" if it follows from the spec, rules or guidance; \"decided\" if you chose a typical value), and why in one sentence. Put other design constraints in constraints. Respect the company rules.",
           },
           {
             role: 'user',
             content: t`Spec: ${start.spec_text}
-Build quantity: ${start.build_qty}
-Active company rules: ${rulesSummary.result.detail}`,
+Build quantity: ${start.build_qty} boards (minimum stock per part: ${start.min_stock})
+Active company rules and learned guidance: ${rulesSummary.result.detail}`,
           },
         ],
         model: 'claude-opus-5-5',
@@ -85,6 +85,22 @@ Active company rules: ${rulesSummary.result.detail}`,
               channels: { type: 'number' },
               interfaces: { type: 'array', items: { type: 'string' } },
               constraints: { type: 'array', items: { type: 'string' } },
+              battery_mah: { type: 'number', description: 'Battery capacity in mAh; 0 if not battery-powered' },
+              runtime_h: { type: 'number', description: 'Runtime target between charges/replacements in hours; 0 if not battery-powered' },
+              assumptions: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    field: { type: 'string' },
+                    value: { type: 'string' },
+                    basis: { type: 'string', enum: ['context', 'decided'] },
+                    why: { type: 'string' },
+                  },
+                  required: ['field', 'value', 'basis', 'why'],
+                  additionalProperties: false,
+                },
+              },
             },
             required: [
               'power_source',
@@ -95,6 +111,9 @@ Active company rules: ${rulesSummary.result.detail}`,
               'channels',
               'interfaces',
               'constraints',
+              'battery_mah',
+              'runtime_h',
+              'assumptions',
             ],
             additionalProperties: false,
           },
@@ -762,6 +781,7 @@ ${electricalFix1.result.revise_brief}`,
         regulator_attempts: buildBom.result.regulator_attempts,
         new_rules: extractRules.result.new_rules,
         rules_used: rulesSummary.result.rules,
+        assumptions: reqPack.result.assumptions,
       },
     })
     saveRun.to(done)
