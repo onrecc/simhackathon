@@ -101,12 +101,17 @@ const HW = (() => {
     };
     const stages = BOM_STEPS.map(([key, label, startsAt], i) => {
       const nextAt = BOM_STEPS[i + 1] ? BOM_STEPS[i + 1][2] : Infinity;
+      const ok = run.status === "completed";
       let t = "wait";
-      if (done && run.status === "completed") t = key === "score" && sum.redBefore ? "bad" : key === "signoff" && sum.redAfter ? "warn" : key === "fix_loop" && sum.needs_review ? "warn" : "ok";
-      else if (done) t = "bad";
+      if (ok) t = key === "score" && sum.redBefore ? "bad" : key === "signoff" && sum.redAfter ? "warn" : key === "fix_loop" && sum.needs_review ? "warn" : "ok";
+      else if (done) {
+        // Failed run: steps before the one that was running stay ok, that one is bad, later ones wait.
+        const runningAt = run.ended_at && run.started_at ? (Date.parse(run.ended_at) - Date.parse(run.started_at)) / 1000 : 0;
+        t = runningAt >= nextAt ? "ok" : runningAt >= startsAt ? "bad" : "wait";
+      }
       else if (elapsed >= nextAt) t = "ok";
       else if (elapsed >= startsAt) t = "run";
-      return { key, label, status: done ? run.status : "", tone: t, summary: done ? summaries[key] : "", detail: key === "lookup" ? (out.log || []).join("\n") : "", at: null };
+      return { key, label, status: done ? run.status : "", tone: t, summary: ok ? summaries[key] : "", detail: key === "lookup" ? (out.log || []).join("\n") : "", at: null };
     });
     const mistakes = lines.filter((l) => l.before.overall === "red" && (l.status === "fixed" || l.status === "normalized")).map((l) => {
       const last = (l.attempts || [])[l.attempts.length - 1] || {};
