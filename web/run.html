@@ -11,7 +11,7 @@
 <script src="app.js" defer></script>
 </head>
 <body class="dash-body">
-<div class="page fit">
+<div class="page">
   <header class="top">
     <a class="word" href="./"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.75" y="2.75" width="12.5" height="12.5" rx="2"/><path d="M6 2.75v-2M12 2.75v-2M6 17.25v-2M12 17.25v-2M2.75 6h-2M2.75 12h-2M17.25 6h-2M17.25 12h-2"/></svg>BOM Check</a>
     <nav><a href="./">New check</a><a href="https://github.com/onrecc/simhackathon">GitHub</a></nav>
@@ -109,8 +109,22 @@
       return `<tr class="${cls}"><td class="mono">${esc(Array.isArray(ref) ? ref.join(", ") : ref)}</td><td class="m">${r.was && r.was !== r.mpn ? `<s>${esc(r.was)}</s>` : ""}${esc(r.mpn || "—")}</td>
         <td>${v.done ? (rt ? `<span class="risk ${rt}"><i></i>${esc(rt)}</span>` : "") : `<span class="st">${st}</span>`}</td></tr>`;
     }).join("");
-    const dl = v.fixed_csv ? `<a class="dl" download="bom-fixed.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(v.fixed_csv)}">Download fixed BOM</a>` : `<small>${rows.length} lines</small>`;
+    const dl = `<small>${rows.length} lines</small>`;
     return `<section class="pn bomp"><h3>Bill of materials${dl}</h3><div class="scroll"><table class="bt"><thead><tr><th>Ref</th><th>Part</th><th>${v.done ? "Risk" : ""}</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
+  }
+
+  function workingView(v, run, title, state, failed) {
+    const live = liveNow(v, run), N = bomLines.length;
+    let h = `<div class="work"><div class="run-head"><h1>${esc(title)}</h1><span class="state">${mark(state[0])}${esc(state[1])}</span></div>`;
+    if (failed) h += `<p class="error">${esc(typeof v.error === "string" ? v.error : JSON.stringify(v.error || "The check failed."))} <a href="./">Try again</a></p>`;
+    h += `<ol class="panel steps">${v.stages.map((s) => `<li class="step ${s.tone}"><button type="button" disabled>${mark(s.tone)}<span class="name">${esc(s.label)}</span><span class="sum">${esc(s.summary || (s.tone === "wait" ? "Waiting" : ""))}</span><span class="chev"></span></button></li>`).join("")}</ol>`;
+    if (!failed) {
+      h += `<div class="panel live"><div class="live-head">${mark("run")}<span>${esc(live.now)}</span><span class="live-time">${fmt(live.elapsed)}</span></div>`;
+      if (N) h += `<ol class="live-lines">${bomLines.map((l, i) => { const st = i < live.idx ? "done" : i === live.idx ? "now" : "todo";
+        return `<li class="${st}"><span class="lr mono">${esc(l.ref)}</span><span class="lm mono">${esc(l.mpn || "—")}</span><span class="ld">${esc(l.desc)}</span><span class="ls">${st === "done" ? "✓" : st === "now" ? mark("run") : ""}</span></li>`; }).join("")}</ol>`;
+      h += `</div>`;
+    }
+    return h + `</div>`;
   }
 
   window.renderRun = (v, run) => {
@@ -121,25 +135,25 @@
     const need = (v.still_red || []).length;
     const ex = p.get("example");
     const title = ex ? NAMES[ex] || "Example BOM" : v.kind === "bom" ? "Your BOM" : "Your board";
-    const failed = v.error || v.status === "failed";
+    const failed = !!(v.error || v.status === "failed");
     const state = failed ? ["bad", "Failed"] : !v.done ? ["run", "Checking…"] : need ? ["warn", `Done: ${need} part${need > 1 ? "s" : ""} need${need > 1 ? "" : "s"} you`] : ["fixed", "Done, nothing needs you"];
-    const live = v.done ? null : liveNow(v, run);
-    const { fixed, open } = v.done && !failed ? Present.cards(v) : { fixed: [], open: [] };
+    document.body.classList.toggle("dash-on", v.done && !failed);
+    if (!v.done || failed) { el.innerHTML = workingView(v, run, title, state, failed); return; }
 
-    let left;
-    if (failed) {
-      left = `<section class="pn attn"><h3>The check failed</h3><div class="body"><p class="error">${esc(typeof v.error === "string" ? v.error : JSON.stringify(v.error || "Unknown error"))}</p><p><a href="./">Try again</a></p></div></section>`;
-    } else if (!v.done) {
-      left = `<section class="pn livep"><h3>${mark("run")}<span>${esc(live.now)}</span><span class="time">${fmt(live.elapsed)}</span></h3>
-        <div class="body"><p class="dim">Each line is looked up on DigiKey and scored for stock, lead time, lifecycle and your company rules. Anything red gets a drop-in replacement, which is checked again.</p></div></section>`;
-    } else {
-      left = (open.length ? `<section class="pn attn"><h3>Needs your decision<small>${open.length}</small></h3><div class="scroll">${open.map((c) => findRow(c, true)).join("")}</div></section>` : `<section class="pn allok"><h3>${mark("fixed")}Nothing needs your decision</h3></section>`)
-        + (fixed.length ? `<section class="pn quiet"><h3>Caught and fixed<small>${fixed.length}</small></h3><div class="scroll">${fixed.map((c) => findRow(c, false)).join("")}</div></section>` : "");
-    }
-
-    el.innerHTML = `<div class="dhead"><h1>${esc(title)}</h1><span class="state">${mark(state[0])}${esc(state[1])}</span></div>
-      ${kpis(v)}
-      <div class="cols"><div class="col c1">${left}</div><div class="col c2">${bom(v, live)}</div><div class="col c3">${v.done && v.parts.length ? riskBars(v) : ""}${steps(v)}${v.done && v.lessons.length ? `<section class="pn ctx"><h3>${v.kind === "bom" ? "Rules applied" : "Lessons"}</h3><ul class="lessons">${v.lessons.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></section>` : ""}</div></div>`;
+    const { fixed, open } = Present.cards(v);
+    const s = v.summary || {};
+    const facts = [];
+    if (s.redBefore != null) facts.push(`<b>${s.redBefore} → ${s.redAfter}</b> red parts`);
+    else if (v.mistakes.length) facts.push(`<b>${v.mistakes.length}</b> fixed`);
+    if (s.costPerBoard != null) facts.push(`<b>$${Number(s.costPerBoard).toFixed(2)}</b> per board${s.buildQty ? ` at ${s.buildQty}` : ""}`);
+    const csv = v.fixed_csv || (run?.output?.bom_csv) || "";
+    const exp = csv ? `<a class="btn" download="${esc((ex || "bom") + "-fixed.csv")}" href="data:text/csv;charset=utf-8,${encodeURIComponent(csv)}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>Export fixed BOM</a>` : "";
+    const stepsMini = `<ol class="stepper">${v.stages.map((st) => `<li class="${st.tone}" title="${esc(st.summary || "")}">${mark(st.tone)}<span>${esc(st.label)}</span></li>`).join("")}</ol>`;
+    const left = stepsMini
+      + (open.length ? `<section class="pn attn"><h3>Needs your decision<small>${open.length}</small></h3><div class="scroll">${open.map((c) => findRow(c, true)).join("")}</div></section>` : `<section class="pn allok"><h3>${mark("fixed")}Nothing needs your decision</h3></section>`)
+      + (fixed.length ? `<section class="pn quiet"><h3>Caught and fixed<small>${fixed.length}</small></h3><div class="scroll">${fixed.map((c) => findRow(c, false)).join("")}</div></section>` : "");
+    el.innerHTML = `<div class="dhead"><div><h1>${esc(title)}</h1><p class="facts"><span class="state">${mark(state[0])}${esc(state[1])}</span>${facts.map((f) => `<span>${f}</span>`).join("")}</p></div>${exp}</div>
+      <div class="cols"><div class="col c1">${left}</div><div class="col c2">${bom(v, null)}</div></div>`;
   };
 
   document.addEventListener("click", (e) => {

@@ -275,3 +275,21 @@ table.bt { width: 100%; border-collapse: collapse; font-size: 13px; }
 .c3 > .pn { flex: none; }
 .c3 > .pn:has(.lessons) { flex: 1 1 0; min-height: 90px; }
 .c3 .lessons { flex: 1; min-height: 0; }
+
+/* working view (centered) vs dashboard (one screen) */
+.work { width: 100%; max-width: 760px; margin: 0 auto; padding: 24px 0 64px; }
+.work .run-head { margin-bottom: 20px; }
+body.dash-on .page { height: 100vh; min-height: 0; }
+body:not(.dash-on) .dash { display: block; }
+.dhead { align-items: flex-end; }
+.dhead h1 { margin-bottom: 4px; }
+.facts { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--dim); align-items: center; }
+.facts b { color: var(--ink); font-weight: 600; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 9px; background: var(--ink); color: var(--bg); text-decoration: none; font-size: 14px; font-weight: 500; flex: none; }
+.btn:hover { background: #2e2e33; }
+.btn svg { width: 16px; height: 16px; }
+.cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.stepper { list-style: none; margin: 0; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; background: rgba(255,255,255,.7); border: 1px solid var(--line); border-radius: 10px; font-size: 12.5px; color: var(--dim); flex: none; }
+.stepper li { display: inline-flex; align-items: center; gap: 7px; }
+.stepper .mark { width: 8px; height: 8px; top: 0; }
+@media (max-width: 1000px) { body.dash-on .page { height: auto; min-height: 100vh; } .dhead { flex-direction: column; align-items: flex-start; gap: 12px; } }
