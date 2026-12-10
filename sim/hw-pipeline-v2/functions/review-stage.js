@@ -15,12 +15,37 @@ const DK_CACHE = {
 };
 const DK_HOST = "https://api.digikey.com";
 let __tok = null;
+// Primary DigiKey app, then the backup app once the primary's daily quota is used up (429).
+const DK_KEYS = [{ id: $env.DIGIKEY_CLIENT_ID, secret: $env.DIGIKEY_CLIENT_SECRET }, { id: $env.DIGIKEY_CLIENT_ID_BACKUP, secret: $env.DIGIKEY_CLIENT_SECRET_BACKUP }]
+  .filter(k => k.id && k.secret && !String(k.id).startsWith("{{"));
+let __key = 0; let __quotaOut = null; // set when every key is rate-limited
 async function dkToken() {
   if (__tok) return __tok;
-  const res = await fetch(DK_HOST + "/v1/oauth2/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: "client_id=" + encodeURIComponent($env.DIGIKEY_CLIENT_ID) + "&client_secret=" + encodeURIComponent($env.DIGIKEY_CLIENT_SECRET) + "&grant_type=client_credentials" });
-  if (!res.ok) throw new Error("DigiKey token " + res.status);
-  __tok = (await res.json()).access_token; return __tok;
+  while (__key < DK_KEYS.length) {
+    const k = DK_KEYS[__key];
+    const res = await fetch(DK_HOST + "/v1/oauth2/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "client_id=" + encodeURIComponent(k.id) + "&client_secret=" + encodeURIComponent(k.secret) + "&grant_type=client_credentials" });
+    if (res.status === 429) { __key++; continue; }
+    if (!res.ok) throw new Error("DigiKey token " + res.status);
+    __tok = (await res.json()).access_token; return __tok;
+  }
+  throw new Error(quotaMsg(null));
+}
+function quotaMsg(res) {
+  const reset = res && (res.headers.get("x-ratelimit-resettime") || res.headers.get("X-RateLimit-ResetTime"));
+  __quotaOut = __quotaOut || ("DigiKey API quota used up on all " + DK_KEYS.length + " key(s)" + (reset ? ", resets " + reset : "") + ": part not verified");
+  return __quotaOut;
+}
+// GET/POST to DigiKey; on 429 switch to the next key and retry; when all keys are out, say so.
+async function dkFetch(path, init) {
+  for (;;) {
+    const t = await dkToken();
+    const res = await fetch(DK_HOST + path, Object.assign({}, init, { headers: Object.assign({
+      Authorization: "Bearer " + t, "X-DIGIKEY-Client-Id": DK_KEYS[__key].id, "X-DIGIKEY-Locale-Site": "US", "X-DIGIKEY-Locale-Language": "en", "X-DIGIKEY-Locale-Currency": "USD", Accept: "application/json" }, (init || {}).headers || {}) }));
+    if (res.status !== 429) return res;
+    __key++; __tok = null;
+    if (__key >= DK_KEYS.length) throw new Error(quotaMsg(res));
+  }
 }
 function toLifecycle(s, p) { s = String(s || "").toLowerCase();
   if (s.includes("obsolete")) return "obsolete"; if (s.includes("last time")) return "last_time_buy";
@@ -62,9 +87,7 @@ async function dkLookup(mpn, qty) {
     const hit = await cacheGet(key);
     if (hit) { cacheStats.hits++; status = hit.status; body = hit.data; source = "digikey-cache"; }
     else {
-      const t = await dkToken();
-      const res = await fetch(DK_HOST + path, { headers: {
-        Authorization: "Bearer " + t, "X-DIGIKEY-Client-Id": $env.DIGIKEY_CLIENT_ID, "X-DIGIKEY-Locale-Site": "US", "X-DIGIKEY-Locale-Language": "en", "X-DIGIKEY-Locale-Currency": "USD", Accept: "application/json" } });
+      const res = await dkFetch(path, {});
       cacheStats.calls++; source = "digikey-live"; status = res.status;
       if (res.status === 404) await cacheSet(key, path, 404, null);
       else if (!res.ok) throw new Error("DigiKey " + res.status);
@@ -80,11 +103,9 @@ async function dkLookup(mpn, qty) {
       let kdata; const khit = await cacheGet(kkey);
       if (khit) { cacheStats.hits++; kdata = khit.data; }
       else {
-        const t = await dkToken();
-        const kres = await fetch(DK_HOST + kpath, { method: "POST", headers: {
-          Authorization: "Bearer " + t, "X-DIGIKEY-Client-Id": $env.DIGIKEY_CLIENT_ID, "X-DIGIKEY-Locale-Site": "US", "X-DIGIKEY-Locale-Language": "en", "X-DIGIKEY-Locale-Currency": "USD", Accept: "application/json", "Content-Type": "application/json" },
-          body: JSON.stringify(kbody) });
+        const kres = await dkFetch(kpath, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(kbody) });
         cacheStats.calls++; source = "digikey-live";
+        if (kres.status === 429) throw new Error(quotaMsg(kres));
         if (!kres.ok) return { mpn, notFound: true, source };
         kdata = DKCACHE.slimResponse(await kres.json()); await cacheSet(kkey, kpath, kres.status, kdata);
       }
@@ -139,12 +160,15 @@ function scorePart(p, required, rules) {
 }
 
 const rules = $ref.rulessummary.result.rules || [];
+const waived = new Set($ref.rulessummary.result.waived_mpns || []);
+const nm = x => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const b = $ref.buildbom.result;
 const out = [];
-for (const l of b.lines) { const req = l.qty_per_board * b.build_qty; const p = await dkLookup(l.mpn, req); const sc = scorePart(p, req, rules);
+for (const l of b.lines) { const req = l.qty_per_board * b.build_qty; const p = await dkLookup(l.mpn, req); const sc = scorePart(p, req, waived.has(nm(l.mpn)) ? rules.filter(r => r.field !== "stock" || r.op !== "gte") : rules);
   out.push(Object.assign({}, l, { required: req, part: p, overall: sc.overall, signals: sc.signals })); }
 const sum = { red: 0, yellow: 0, green: 0 }; for (const o of out) sum[o.overall]++;
 const live = out.filter(o => o.part.source === "digikey-live").length; // real DigiKey calls (cache hits are "digikey-cache")
 return { log_status: sum.red ? "failed" : "passed", lines: out, summary: sum, live_lookups: live,
   digikey_api_calls: cacheStats.calls, cache_hits: cacheStats.hits, cache_errors: cacheStats.errors,
-  detail: sum.red + " red / " + sum.yellow + " yellow / " + sum.green + " green (" + live + "/" + out.length + " live DigiKey lookups, " + cacheStats.hits + " from digikey_cache, " + cacheStats.errors + " cache errors). Red: " + out.filter(o => o.overall === "red").map(o => o.mpn + " [" + o.signals.filter(s => s.level === "red").map(s => s.reason).join("; ") + "]").join(", ") };
+  digikey_key: DK_KEYS.length ? (__key === 0 ? "primary" : __key === 1 ? "backup" : "none left") : "none configured", digikey_quota_out: __quotaOut,
+  detail: (__quotaOut ? "WARNING " + __quotaOut + ". " : (__key === 1 ? "DigiKey primary key used up, switched to backup. " : "")) + sum.red + " red / " + sum.yellow + " yellow / " + sum.green + " green (" + live + "/" + out.length + " live DigiKey lookups, " + cacheStats.hits + " from digikey_cache, " + cacheStats.errors + " cache errors). Red: " + out.filter(o => o.overall === "red").map(o => o.mpn + " [" + o.signals.filter(s => s.level === "red").map(s => s.reason).join("; ") + "]").join(", ") };
